@@ -30,6 +30,10 @@ class WaypointEntity {
   final String? note;
   final GpsPoint position;
   final bool synced;
+  /// Loại điểm mốc: water/camp/danger/viewpoint/shelter/summit/memory/general
+  final String category;
+  /// Đường dẫn ảnh kỷ niệm (nullable)
+  final String? photoPath;
 
   const WaypointEntity({
     required this.id,
@@ -38,6 +42,8 @@ class WaypointEntity {
     this.note,
     required this.position,
     this.synced = false,
+    this.category = 'general',
+    this.photoPath,
   });
 }
 

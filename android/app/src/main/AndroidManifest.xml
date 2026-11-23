@@ -21,6 +21,12 @@
     <!-- ── Storage (offline map tiles) ─────────────────────────── -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
+
+    <!-- ── Camera (ảnh kỷ niệm) ──────────────────────────────────── -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <!-- ── Vibration (alerts) ───────────────────────────────────── -->
     <uses-permission android:name="android.permission.VIBRATE"/>

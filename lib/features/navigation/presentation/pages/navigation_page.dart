@@ -1,14 +1,36 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
-
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:path_provider/path_provider.dart';
+
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/navigation_entities.dart';
 import '../widgets/waypoint_dialog.dart';
 
-/// Offline Map Navigation Screen
-/// Uses flutter_map + OpenStreetMap tiles
+// ─── Kết quả tìm kiếm địa điểm (Nominatim) ─────────────────────────────────
+class _SearchResult {
+  final String displayName;
+  final LatLng position;
+  const _SearchResult({required this.displayName, required this.position});
+}
+
+/// Màn hình Bản đồ Ngoại tuyến — TrekGuard AI
+/// Tính năng:
+///   • Vị trí GPS thực (blue animated dot + accuracy circle)
+///   • Ghi lại đường đi (live polyline)
+///   • Tìm kiếm địa điểm (Nominatim OSM)
+///   • Hiển thị đường đến điểm đến (OSRM → beeline fallback)
+///   • Ghim điểm mốc (long-press / FAB)
+///   • Chụp ảnh kỷ niệm → thumbnail tròn trên bản đồ
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
 
@@ -16,199 +38,1111 @@ class NavigationPage extends StatefulWidget {
   State<NavigationPage> createState() => _NavigationPageState();
 }
 
-class _NavigationPageState extends State<NavigationPage> {
-  final MapController _mapController = MapController();
+class _NavigationPageState extends State<NavigationPage>
+    with SingleTickerProviderStateMixin {
+  // ── Map ───────────────────────────────────────────────────────────────────
+  final _mapController = MapController();
+  static const _defaultCenter = LatLng(16.1189, 108.2782); // Sơn Trà
 
-  // Mặc định: Đỉnh Bàn Cờ, Bán đảo Sơn Trà, Đà Nẵng
-  static const _defaultCenter = LatLng(16.1189, 108.2782);
+  // ── GPS / Vị trí ──────────────────────────────────────────────────────────
+  LatLng? _currentPosition;
+  double? _currentAccuracy;
+  double? _currentSpeed;    // m/s
+  double? _currentAltitude;
+  StreamSubscription<Position>? _positionSub;
+  bool _isLockedToGPS = true; // lock camera theo GPS
 
+  // ── Ghi vết (Track Recording) ─────────────────────────────────────────────
   bool _isTracking = false;
   final List<LatLng> _trackPoints = [];
-  final List<Marker> _waypoints = [];
+  double _totalDistanceKm = 0.0;
+  DateTime? _trackStartTime;
+  Timer? _trackTimer;
+  Duration _trackElapsed = Duration.zero;
+
+  // ── Waypoints ─────────────────────────────────────────────────────────────
+  final List<WaypointEntity> _waypointEntities = [];
+
+  // ── Routing / Tìm đường ───────────────────────────────────────────────────
+  List<LatLng> _routePoints = [];
+  LatLng? _destinationPoint;
+  String? _destinationName;
+  bool _isLoadingRoute = false;
+
+  // ── Tìm kiếm ─────────────────────────────────────────────────────────────
+  bool _showSearch = false;
+  bool _isSearching = false;
+  List<_SearchResult> _searchResults = [];
+  Timer? _searchDebounce;
+  final _searchController = TextEditingController();
+
+  // ── Utilities ─────────────────────────────────────────────────────────────
+  final _dio = Dio();
+  final _picker = ImagePicker();
+
+  // ── Animation (blue dot pulse) ────────────────────────────────────────────
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnim;
+
+  // ── UI state ──────────────────────────────────────────────────────────────
+  bool _showGpsInfo = false;
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Lifecycle
+  // ───────────────────────────────────────────────────────────────────────────
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          // ── Map Layer ────────────────────────────────────────
-          FlutterMap(
-            mapController: _mapController,
-            options: const MapOptions(
-              initialCenter: _defaultCenter,
-              initialZoom: 14,
-              maxZoom: 18,
-              minZoom: 3,
-            ),
-            children: [
-              // Tile Layer — OSM (swap URL for offline tiles)
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.vku.trekguard',
-              ),
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+    _pulseAnim = Tween(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+    _startGPS();
+  }
 
-              // Track polyline
-              if (_trackPoints.length > 1)
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: _trackPoints,
-                      strokeWidth: 4,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ],
-                ),
+  @override
+  void dispose() {
+    _positionSub?.cancel();
+    _trackTimer?.cancel();
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    _pulseController.dispose();
+    _mapController.dispose();
+    _dio.close();
+    super.dispose();
+  }
 
-              // Waypoints layer
-              MarkerLayer(markers: _waypoints),
-            ],
-          ),
+  // ───────────────────────────────────────────────────────────────────────────
+  // GPS
+  // ───────────────────────────────────────────────────────────────────────────
 
-          // ── Top AppBar overlay ────────────────────────────────
-          Positioned(
-            top: 0, left: 0, right: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Card(
-                        color: const Color(0xFF1B2232).withAlpha(220),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.terrain_rounded, color: Colors.greenAccent, size: 20),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Sơn Trà (621m) · Offline',
-                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Colors.white),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.download_rounded, color: Colors.white70, size: 20),
-                                tooltip: 'Quản lý bản đồ ngoại tuyến',
-                                onPressed: () => context.push(AppRoutes.offlineMaps),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    // GPS Tracking toggle
-                    FloatingActionButton.small(
-                      heroTag: 'tracking_btn',
-                      backgroundColor: _isTracking
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.primary,
-                      onPressed: _toggleTracking,
-                      child: Icon(
-                        _isTracking
-                            ? Icons.stop_rounded
-                            : Icons.play_arrow_rounded,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+  Future<void> _startGPS() async {
+    // Xin quyền vị trí
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+    }
+    if (perm == LocationPermission.deniedForever || perm == LocationPermission.denied) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('⚠️ Cần quyền vị trí để hiển thị GPS')),
+        );
+      }
+      return;
+    }
 
-          // ── Bottom controls ───────────────────────────────────
-          Positioned(
-            bottom: 24, right: 16,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FloatingActionButton.small(
-                  heroTag: 'add_waypoint',
-                  tooltip: 'Tạo mốc toạ độ (Waypoint)',
-                  onPressed: _addWaypoint,
-                  child: const Icon(Icons.add_location_rounded),
-                ),
-                const SizedBox(height: 8),
-                FloatingActionButton.small(
-                  heroTag: 'my_location',
-                  tooltip: 'Căn giữa GPS',
-                  onPressed: _goToMyLocation,
-                  child: const Icon(Icons.my_location_rounded),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    const settings = LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 5, // cập nhật mỗi 5m
+    );
+
+    _positionSub = Geolocator.getPositionStream(locationSettings: settings).listen(
+      (pos) {
+        final newLatLng = LatLng(pos.latitude, pos.longitude);
+
+        // Tính khoảng cách tích lũy khi tracking
+        if (_isTracking && _currentPosition != null) {
+          _totalDistanceKm += _haversineKm(_currentPosition!, newLatLng);
+        }
+
+        setState(() {
+          _currentPosition = newLatLng;
+          _currentAccuracy = pos.accuracy;
+          _currentSpeed = pos.speed;
+          _currentAltitude = pos.altitude;
+          if (_isTracking) {
+            _trackPoints.add(newLatLng);
+          }
+        });
+
+        // Lock camera theo GPS nếu bật
+        if (_isLockedToGPS) {
+          _mapController.move(newLatLng, _mapController.camera.zoom);
+        }
+      },
+      onError: (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('❌ Lỗi GPS – kiểm tra cài đặt vị trí')),
+          );
+        }
+      },
     );
   }
 
+  void _centerOnLocation() {
+    if (_currentPosition == null) return;
+    setState(() => _isLockedToGPS = true);
+    _mapController.move(_currentPosition!, 16.5);
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Track Recording
+  // ───────────────────────────────────────────────────────────────────────────
+
   void _toggleTracking() {
-    setState(() => _isTracking = !_isTracking);
+    setState(() {
+      _isTracking = !_isTracking;
+      if (_isTracking) {
+        _trackPoints.clear();
+        _totalDistanceKm = 0;
+        _trackElapsed = Duration.zero;
+        _trackStartTime = DateTime.now();
+        // Thêm điểm bắt đầu ngay lập tức
+        if (_currentPosition != null) _trackPoints.add(_currentPosition!);
+        _trackTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (!mounted) return;
+          setState(() => _trackElapsed = DateTime.now().difference(_trackStartTime!));
+        });
+      } else {
+        _trackTimer?.cancel();
+        _trackTimer = null;
+      }
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_isTracking ? '🛰️ Bắt đầu ghi vết GPS ngầm...' : '⏹️ Đã tạm dừng ghi vết GPS'),
+        content: Text(_isTracking
+            ? '🛰️ Bắt đầu ghi vết – đang theo dõi đường đi'
+            : '⏹️ Dừng ghi vết – ${_trackPoints.length} điểm, ${_totalDistanceKm.toStringAsFixed(2)} km'),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
-  void _addWaypoint() {
-    final center = _mapController.camera.center;
-    final currentGps = GpsPoint(
-      latitude: center.latitude,
-      longitude: center.longitude,
-      altitude: 621.0,
-      accuracy: 3.0,
+  // ───────────────────────────────────────────────────────────────────────────
+  // Waypoints
+  // ───────────────────────────────────────────────────────────────────────────
+
+  void _addWaypointAt(LatLng position) {
+    final gpsPoint = GpsPoint(
+      latitude: position.latitude,
+      longitude: position.longitude,
+      altitude: _currentAltitude,
+      accuracy: _currentAccuracy,
       recordedAt: DateTime.now(),
     );
-
     showDialog(
       context: context,
       builder: (ctx) => WaypointDialog(
-        currentPosition: currentGps,
+        currentPosition: gpsPoint,
         onSave: (waypoint) {
-          setState(() {
-            _waypoints.add(Marker(
-              point: LatLng(waypoint.position.latitude, waypoint.position.longitude),
-              width: 44,
-              height: 44,
-              child: Tooltip(
-                message: '${waypoint.name}${waypoint.note != null ? '\n${waypoint.note}' : ''}',
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.amberAccent, width: 2),
-                  ),
-                  child: const Icon(
-                    Icons.location_on_rounded,
-                    color: Colors.amberAccent,
-                    size: 26,
-                  ),
-                ),
-              ),
-            ));
-          });
+          setState(() => _waypointEntities.add(waypoint));
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('📍 Đã ghim mốc "${waypoint.name}" lên bản đồ!')),
+            SnackBar(content: Text('📍 Đã ghim "${waypoint.name}"')),
           );
         },
       ),
     );
   }
 
-  void _goToMyLocation() {
-    // TODO: Get real GPS location
-    _mapController.move(_defaultCenter, 15);
+  void _addWaypoint() {
+    final pos = _currentPosition ?? _mapController.camera.center;
+    _addWaypointAt(pos);
   }
 
+  void _showWaypointInfo(WaypointEntity wp) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1B2232),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) {
+        final catInfo = _categoryInfo(wp.category);
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: catInfo.$2.withAlpha(40),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(catInfo.$1, color: catInfo.$2, size: 28),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(wp.name,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700)),
+                        Text(
+                          '${wp.position.latitude.toStringAsFixed(5)}, ${wp.position.longitude.toStringAsFixed(5)}',
+                          style: const TextStyle(color: Colors.white54, fontSize: 12, fontFamily: 'monospace'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              if (wp.note != null && wp.note!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(wp.note!, style: const TextStyle(color: Colors.white70)),
+              ],
+              if (wp.photoPath != null) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(File(wp.photoPath!), height: 180, width: double.infinity, fit: BoxFit.cover),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        setState(() => _waypointEntities.remove(wp));
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.dangerColor,
+                        side: const BorderSide(color: AppTheme.dangerColor),
+                      ),
+                      icon: const Icon(Icons.delete_rounded),
+                      label: const Text('Xóa mốc'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _fetchRoute(LatLng(wp.position.latitude, wp.position.longitude), wp.name);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.safeColor,
+                        foregroundColor: Colors.black,
+                      ),
+                      icon: const Icon(Icons.directions_rounded),
+                      label: const Text('Dẫn đường'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Chụp ảnh kỷ niệm
+  // ───────────────────────────────────────────────────────────────────────────
+
+  Future<void> _capturePhotoMemory() async {
+    final pos = _currentPosition;
+    if (pos == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('⚠️ Chưa có vị trí GPS – thử lại sau')),
+      );
+      return;
+    }
+
+    try {
+      final XFile? photo = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+        maxWidth: 1920,
+      );
+      if (photo == null) return;
+
+      // Lưu ảnh vào thư mục tài liệu ứng dụng
+      final appDir = await getApplicationDocumentsDirectory();
+      final photosDir = Directory('${appDir.path}/trek_photos');
+      if (!photosDir.existsSync()) photosDir.createSync(recursive: true);
+      final fileName = 'memory_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final savedPath = '${photosDir.path}/$fileName';
+      await File(photo.path).copy(savedPath);
+
+      final gpsPoint = GpsPoint(
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        altitude: _currentAltitude,
+        accuracy: _currentAccuracy,
+        recordedAt: DateTime.now(),
+      );
+
+      final wp = WaypointEntity(
+        id: 'mem_${DateTime.now().millisecondsSinceEpoch}',
+        tripId: 'active_trip',
+        name: 'Ảnh kỷ niệm ${DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')}',
+        position: gpsPoint,
+        category: 'memory',
+        photoPath: savedPath,
+        synced: false,
+      );
+
+      setState(() => _waypointEntities.add(wp));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('📸 Đã lưu ảnh kỷ niệm lên bản đồ!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Lỗi chụp ảnh: $e')),
+        );
+      }
+    }
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Tìm kiếm địa điểm (Nominatim)
+  // ───────────────────────────────────────────────────────────────────────────
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    if (query.trim().isEmpty) {
+      setState(() { _searchResults = []; _isSearching = false; });
+      return;
+    }
+    _searchDebounce = Timer(const Duration(milliseconds: 600), () => _searchLocations(query));
+  }
+
+  Future<void> _searchLocations(String query) async {
+    setState(() => _isSearching = true);
+    try {
+      final resp = await _dio.get(
+        'https://nominatim.openstreetmap.org/search',
+        queryParameters: {'q': query, 'format': 'json', 'limit': 8, 'accept-language': 'vi,en'},
+        options: Options(headers: {'User-Agent': 'TrekGuardAI/1.0'}),
+      );
+      if (!mounted) return;
+      final results = (resp.data as List).map((item) {
+        return _SearchResult(
+          displayName: item['display_name'] as String,
+          position: LatLng(
+            double.parse(item['lat'] as String),
+            double.parse(item['lon'] as String),
+          ),
+        );
+      }).toList();
+      setState(() { _searchResults = results; _isSearching = false; });
+    } catch (_) {
+      if (mounted) setState(() { _searchResults = []; _isSearching = false; });
+    }
+  }
+
+  void _selectSearchResult(_SearchResult result) {
+    _searchController.text = result.displayName.split(',').first.trim();
+    setState(() { _showSearch = false; _searchResults = []; });
+    _mapController.move(result.position, 15);
+    _fetchRoute(result.position, result.displayName.split(',').first.trim());
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Routing (OSRM → beeline fallback)
+  // ───────────────────────────────────────────────────────────────────────────
+
+  Future<void> _fetchRoute(LatLng destination, String name) async {
+    setState(() {
+      _destinationPoint = destination;
+      _destinationName = name;
+      _routePoints = [];
+      _isLoadingRoute = true;
+    });
+
+    final from = _currentPosition;
+    if (from == null) {
+      setState(() { _isLoadingRoute = false; _routePoints = [destination]; });
+      return;
+    }
+
+    try {
+      final url = 'https://router.project-osrm.org/route/v1/foot/'
+          '${from.longitude},${from.latitude};${destination.longitude},${destination.latitude}'
+          '?overview=full&geometries=geojson';
+      final resp = await _dio.get(url,
+          options: Options(
+            sendTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 8),
+          ));
+      final routes = (resp.data['routes'] as List);
+      if (routes.isNotEmpty) {
+        final coords = (routes[0]['geometry']['coordinates'] as List)
+            .map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble()))
+            .toList();
+        setState(() { _routePoints = coords; _isLoadingRoute = false; });
+        return;
+      }
+    } catch (_) {
+      // offline → beeline fallback
+    }
+
+    // Beeline fallback
+    setState(() {
+      _routePoints = [from, destination];
+      _isLoadingRoute = false;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('📡 Offline – hiển thị đường thẳng (beeline)')),
+      );
+    }
+  }
+
+  void _clearRoute() {
+    setState(() {
+      _routePoints = [];
+      _destinationPoint = null;
+      _destinationName = null;
+    });
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Math helpers
+  // ───────────────────────────────────────────────────────────────────────────
+
+  double _haversineKm(LatLng a, LatLng b) {
+    const r = 6371.0;
+    final dLat = _deg2rad(b.latitude - a.latitude);
+    final dLon = _deg2rad(b.longitude - a.longitude);
+    final sinDLat = math.sin(dLat / 2);
+    final sinDLon = math.sin(dLon / 2);
+    final x = sinDLat * sinDLat +
+        math.cos(_deg2rad(a.latitude)) * math.cos(_deg2rad(b.latitude)) * sinDLon * sinDLon;
+    return 2 * r * math.asin(math.sqrt(x));
+  }
+
+  double _deg2rad(double deg) => deg * math.pi / 180;
+
+  double _bearing(LatLng from, LatLng to) {
+    final lat1 = _deg2rad(from.latitude);
+    final lat2 = _deg2rad(to.latitude);
+    final dLon = _deg2rad(to.longitude - from.longitude);
+    final y = math.sin(dLon) * math.cos(lat2);
+    final x = math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
+    return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
+  }
+
+  String _bearingToCardinal(double deg) {
+    const dirs = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
+    return dirs[((deg + 22.5) / 45).floor() % 8];
+  }
+
+  String _formatDuration(Duration d) {
+    final h = d.inHours.toString().padLeft(2, '0');
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Category helpers
+  // ───────────────────────────────────────────────────────────────────────────
+
+  (IconData, Color) _categoryInfo(String cat) {
+    switch (cat) {
+      case 'water':     return (Icons.water_drop_rounded, Colors.blueAccent);
+      case 'camp':      return (Icons.cabin_rounded, AppTheme.safeColor);
+      case 'danger':    return (Icons.warning_rounded, AppTheme.dangerColor);
+      case 'viewpoint': return (Icons.photo_camera_rounded, Colors.purpleAccent);
+      case 'shelter':   return (Icons.roofing_rounded, Colors.orangeAccent);
+      case 'summit':    return (Icons.landscape_rounded, Colors.tealAccent);
+      case 'memory':    return (Icons.photo_rounded, Colors.pinkAccent);
+      default:          return (Icons.location_on_rounded, Colors.amberAccent);
+    }
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Build
+  // ───────────────────────────────────────────────────────────────────────────
+
   @override
-  void dispose() {
-    _mapController.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    final hasRoute = _routePoints.length >= 2;
+    final hasTrack = _trackPoints.length >= 2;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          // ═══════════════════════════════════════════
+          // 1. FLUTTER MAP
+          // ═══════════════════════════════════════════
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _defaultCenter,
+              initialZoom: 14,
+              maxZoom: 18.4,
+              minZoom: 3,
+              onPositionChanged: (camera, hasGesture) {
+                if (hasGesture && _isLockedToGPS) {
+                  setState(() => _isLockedToGPS = false);
+                }
+              },
+              onLongPress: (tapPos, latLng) => _addWaypointAt(latLng),
+            ),
+            children: [
+              // OSM Tile Layer
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.vku.trekguard',
+                maxNativeZoom: 19,
+              ),
+
+              // Route (đường đến điểm đến)
+              if (hasRoute)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: _routePoints,
+                      strokeWidth: 5,
+                      // beeline (offline fallback) dùng màu nhạt hơn để phân biệt
+                      color: _routePoints.length == 2
+                          ? Colors.deepPurpleAccent.withAlpha(120)
+                          : Colors.deepPurpleAccent.withAlpha(200),
+                    ),
+                  ],
+                ),
+
+              // Track (đường đã đi)
+              if (hasTrack)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: _trackPoints,
+                      strokeWidth: 4,
+                      color: AppTheme.safeColor.withAlpha(220),
+                    ),
+                  ],
+                ),
+
+              // Accuracy circle (GPS precision ring)
+              if (_currentPosition != null && _currentAccuracy != null)
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: _currentPosition!,
+                      radius: _currentAccuracy!,
+                      useRadiusInMeter: true,
+                      color: Colors.blue.withAlpha(30),
+                      borderColor: Colors.blue.withAlpha(100),
+                      borderStrokeWidth: 1.5,
+                    ),
+                  ],
+                ),
+
+              // Waypoints layer
+              MarkerLayer(
+                markers: _waypointEntities.map((wp) {
+                  final catInfo = _categoryInfo(wp.category);
+                  final isPhoto = wp.category == 'memory' && wp.photoPath != null;
+                  return Marker(
+                    point: LatLng(wp.position.latitude, wp.position.longitude),
+                    width: isPhoto ? 56 : 44,
+                    height: isPhoto ? 56 : 44,
+                    child: GestureDetector(
+                      onTap: () => _showWaypointInfo(wp),
+                      child: isPhoto
+                          ? _PhotoThumbnailMarker(photoPath: wp.photoPath!)
+                          : _WaypointMarker(icon: catInfo.$1, color: catInfo.$2),
+                    ),
+                  );
+                }).toList(),
+              ),
+
+              // Destination marker
+              if (_destinationPoint != null)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _destinationPoint!,
+                      width: 48,
+                      height: 48,
+                      child: const _DestinationMarker(),
+                    ),
+                  ],
+                ),
+
+              // Current position (animated blue dot)
+              if (_currentPosition != null)
+                AnimatedBuilder(
+                  animation: _pulseAnim,
+                  builder: (_, __) => MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: _currentPosition!,
+                        width: 24,
+                        height: 24,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.blue.withAlpha((_pulseAnim.value * 255).toInt()),
+                            border: Border.all(color: Colors.white, width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.blue.withAlpha(140),
+                                blurRadius: 8 * _pulseAnim.value,
+                                spreadRadius: 2 * _pulseAnim.value,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+
+          // ═══════════════════════════════════════════
+          // 2. TOP BAR (search + info)
+          // ═══════════════════════════════════════════
+          Positioned(
+            top: 0, left: 0, right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        // Search bar
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() => _showSearch = true),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1B2232).withAlpha(230),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: _showSearch ? AppTheme.safeColor : Colors.transparent,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: _showSearch
+                                  ? TextField(
+                                      controller: _searchController,
+                                      autofocus: true,
+                                      onChanged: _onSearchChanged,
+                                      style: const TextStyle(color: Colors.white),
+                                      decoration: InputDecoration(
+                                        hintText: 'Tìm kiếm địa điểm...',
+                                        hintStyle: const TextStyle(color: Colors.white38),
+                                        prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.safeColor),
+                                        suffixIcon: IconButton(
+                                          icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                                          onPressed: () => setState(() {
+                                            _showSearch = false;
+                                            _searchController.clear();
+                                            _searchResults = [];
+                                          }),
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                                      ),
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.search_rounded, color: Colors.white54, size: 20),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            _destinationName ?? 'Tìm kiếm địa điểm...',
+                                            style: TextStyle(
+                                              color: _destinationName != null ? Colors.white : Colors.white38,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        // Offline map button
+                        _MapIconButton(
+                          icon: Icons.download_rounded,
+                          tooltip: 'Bản đồ ngoại tuyến',
+                          onPressed: () => context.push(AppRoutes.offlineMaps),
+                        ),
+                      ],
+                    ),
+
+                    // Search results dropdown
+                    if (_searchResults.isNotEmpty || _isSearching)
+                      Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        constraints: const BoxConstraints(maxHeight: 240),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1B2232).withAlpha(240),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: _isSearching
+                            ? const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(child: CircularProgressIndicator(color: AppTheme.safeColor, strokeWidth: 2)),
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                shrinkWrap: true,
+                                itemCount: _searchResults.length,
+                                separatorBuilder: (_, __) => const Divider(height: 1, color: Colors.white10),
+                                itemBuilder: (_, i) {
+                                  final r = _searchResults[i];
+                                  return ListTile(
+                                    leading: const Icon(Icons.place_rounded, color: AppTheme.safeColor, size: 20),
+                                    title: Text(r.displayName.split(',').first.trim(), style: const TextStyle(color: Colors.white, fontSize: 14)),
+                                    subtitle: Text(r.displayName.split(',').skip(1).take(2).join(',').trim(), style: const TextStyle(color: Colors.white54, fontSize: 11), overflow: TextOverflow.ellipsis),
+                                    dense: true,
+                                    onTap: () => _selectSearchResult(r),
+                                  );
+                                },
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // ═══════════════════════════════════════════
+          // 3. RIGHT FABs
+          // ═══════════════════════════════════════════
+          Positioned(
+            bottom: 100,
+            right: 12,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // GPS follow lock
+                _MapFab(
+                  heroTag: 'gps_lock',
+                  icon: _isLockedToGPS ? Icons.gps_fixed_rounded : Icons.gps_not_fixed_rounded,
+                  color: _isLockedToGPS ? AppTheme.safeColor : Colors.white70,
+                  tooltip: 'Căn giữa vị trí',
+                  onPressed: _centerOnLocation,
+                ),
+                const SizedBox(height: 10),
+                // Track record
+                _MapFab(
+                  heroTag: 'track_toggle',
+                  icon: _isTracking ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                  color: _isTracking ? AppTheme.dangerColor : Colors.white70,
+                  tooltip: _isTracking ? 'Dừng ghi vết' : 'Ghi vết GPS',
+                  onPressed: _toggleTracking,
+                ),
+                const SizedBox(height: 10),
+                // Add waypoint (FAB)
+                _MapFab(
+                  heroTag: 'add_waypoint',
+                  icon: Icons.add_location_rounded,
+                  color: Colors.amberAccent,
+                  tooltip: 'Ghim điểm mốc',
+                  onPressed: _addWaypoint,
+                ),
+                const SizedBox(height: 10),
+                // Photo memory
+                _MapFab(
+                  heroTag: 'photo_memory',
+                  icon: Icons.photo_camera_rounded,
+                  color: Colors.pinkAccent,
+                  tooltip: 'Chụp ảnh kỷ niệm',
+                  onPressed: _capturePhotoMemory,
+                ),
+                const SizedBox(height: 10),
+                // GPS info panel toggle
+                _MapFab(
+                  heroTag: 'gps_info',
+                  icon: Icons.info_outline_rounded,
+                  color: _showGpsInfo ? Colors.blueAccent : Colors.white54,
+                  tooltip: 'Thông tin GPS',
+                  onPressed: () => setState(() => _showGpsInfo = !_showGpsInfo),
+                ),
+              ],
+            ),
+          ),
+
+          // ═══════════════════════════════════════════
+          // 4. TRACK STATS (bottom-left khi đang record)
+          // ═══════════════════════════════════════════
+          if (_isTracking)
+            Positioned(
+              bottom: 24,
+              left: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B2232).withAlpha(230),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppTheme.safeColor.withAlpha(100)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppTheme.dangerColor, shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                        const Text('GHI VẾT', style: TextStyle(color: AppTheme.safeColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    _StatRow(icon: Icons.timer_rounded, value: _formatDuration(_trackElapsed), color: Colors.white),
+                    _StatRow(icon: Icons.straighten_rounded, value: '${_totalDistanceKm.toStringAsFixed(2)} km', color: Colors.white),
+                    _StatRow(icon: Icons.location_pin, value: '${_trackPoints.length} điểm', color: Colors.white70),
+                  ],
+                ),
+              ),
+            ),
+
+          // ═══════════════════════════════════════════
+          // 5. ROUTE BANNER (bottom-center khi có route)
+          // ═══════════════════════════════════════════
+          if (_destinationPoint != null && !_isTracking)
+            Positioned(
+              bottom: 24,
+              left: 12,
+              right: 72,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B2232).withAlpha(230),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.deepPurpleAccent.withAlpha(120)),
+                ),
+                child: Row(
+                  children: [
+                    if (_isLoadingRoute)
+                      const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.deepPurpleAccent, strokeWidth: 2))
+                    else
+                      const Icon(Icons.directions_rounded, color: Colors.deepPurpleAccent, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_destinationName ?? 'Điểm đến',
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis),
+                          if (_currentPosition != null)
+                            Text(
+                              '${_haversineKm(_currentPosition!, _destinationPoint!).toStringAsFixed(2)} km · ${_bearingToCardinal(_bearing(_currentPosition!, _destinationPoint!))}',
+                              style: const TextStyle(color: Colors.white60, fontSize: 11),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: _clearRoute,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+          // ═══════════════════════════════════════════
+          // 6. GPS INFO PANEL
+          // ═══════════════════════════════════════════
+          if (_showGpsInfo && _currentPosition != null)
+            Positioned(
+              bottom: 24,
+              left: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0D1117).withAlpha(230),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.blueAccent.withAlpha(120)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('📡 GPS INFO', style: TextStyle(color: Colors.blueAccent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                    const SizedBox(height: 6),
+                    _StatRow(icon: Icons.my_location_rounded, value: '${_currentPosition!.latitude.toStringAsFixed(5)}, ${_currentPosition!.longitude.toStringAsFixed(5)}', color: Colors.white),
+                    if (_currentAltitude != null)
+                      _StatRow(icon: Icons.terrain_rounded, value: '${_currentAltitude!.toStringAsFixed(0)} m', color: Colors.white),
+                    if (_currentSpeed != null)
+                      _StatRow(icon: Icons.speed_rounded, value: '${(_currentSpeed! * 3.6).toStringAsFixed(1)} km/h', color: Colors.white),
+                    if (_currentAccuracy != null)
+                      _StatRow(icon: Icons.gps_fixed_rounded, value: '±${_currentAccuracy!.toStringAsFixed(0)} m', color: Colors.white70),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Helper widgets ──────────────────────────────────────────────────────────
+
+class _MapFab extends StatelessWidget {
+  final String heroTag;
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _MapFab({
+    required this.heroTag,
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: FloatingActionButton.small(
+        heroTag: heroTag,
+        backgroundColor: const Color(0xFF1B2232).withAlpha(230),
+        foregroundColor: color,
+        elevation: 4,
+        onPressed: onPressed,
+        child: Icon(icon, size: 22),
+      ),
+    );
+  }
+}
+
+class _MapIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _MapIconButton({required this.icon, required this.tooltip, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: const Color(0xFF1B2232).withAlpha(230),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, color: Colors.white70, size: 22),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final Color color;
+
+  const _StatRow({required this.icon, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white38, size: 14),
+          const SizedBox(width: 6),
+          Text(value, style: TextStyle(color: color, fontSize: 12, fontFamily: 'monospace')),
+        ],
+      ),
+    );
+  }
+}
+
+class _WaypointMarker extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _WaypointMarker({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Icon(icon, color: color, size: 22),
+    );
+  }
+}
+
+class _PhotoThumbnailMarker extends StatelessWidget {
+  final String photoPath;
+  const _PhotoThumbnailMarker({required this.photoPath});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.pinkAccent, width: 3),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6)],
+      ),
+      child: ClipOval(
+        child: Image.file(
+          File(photoPath),
+          width: 50,
+          height: 50,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_rounded, color: Colors.pinkAccent),
+        ),
+      ),
+    );
+  }
+}
+
+class _DestinationMarker extends StatelessWidget {
+  const _DestinationMarker();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            color: Colors.deepPurpleAccent.withAlpha(60),
+            shape: BoxShape.circle,
+          ),
+        ),
+        const Icon(Icons.flag_rounded, color: Colors.deepPurpleAccent, size: 32),
+      ],
+    );
   }
 }

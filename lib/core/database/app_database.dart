@@ -48,6 +48,10 @@ class Waypoints extends Table {
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
   RealColumn get altitude => real().nullable()();
+  /// Loại điểm mốc: water/camp/danger/viewpoint/shelter/summit/memory/general
+  TextColumn get category => text().withDefault(const Constant('general'))();
+  /// Đường dẫn ảnh kỷ niệm (nullable)
+  TextColumn get photoPath => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
 
@@ -97,7 +101,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,7 +109,11 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      await m.createAll();
+      if (from < 2) {
+        // Thêm 2 columns mới vào bảng waypoints (schema v2)
+        await m.addColumn(waypoints, waypoints.category);
+        await m.addColumn(waypoints, waypoints.photoPath);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

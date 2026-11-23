@@ -13,7 +13,7 @@ abstract class NavigationLocalDatasource {
   Future<GpsPoint> getCurrentPosition();
   Future<void> saveTrackPoint({required String tripId, required GpsPoint point});
   Future<List<GpsPoint>> getTrackPoints(String tripId);
-  Future<WaypointEntity> addWaypoint({required String tripId, required String name, required GpsPoint position, String? note});
+  Future<WaypointEntity> addWaypoint({required String tripId, required String name, required GpsPoint position, String? note, String category = 'general', String? photoPath});
   Future<List<WaypointEntity>> getWaypoints(String tripId);
   Future<void> deleteWaypoint(String waypointId);
   Future<List<int>> getUnsyncedTrackPointIds();
@@ -133,6 +133,8 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
     required String name,
     required GpsPoint position,
     String? note,
+    String category = 'general',
+    String? photoPath,
   }) async {
     final id = _uuid.v4();
     await db.into(db.waypoints).insert(WaypointsCompanion(
@@ -143,8 +145,10 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
       latitude: Value(position.latitude),
       longitude: Value(position.longitude),
       altitude: Value(position.altitude),
+      category: Value(category),
+      photoPath: Value(photoPath),
     ));
-    return WaypointEntity(id: id, tripId: tripId, name: name, note: note, position: position);
+    return WaypointEntity(id: id, tripId: tripId, name: name, note: note, position: position, category: category, photoPath: photoPath);
   }
 
   @override
@@ -159,6 +163,8 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
       note: r.note,
       position: GpsPoint(latitude: r.latitude, longitude: r.longitude, altitude: r.altitude, recordedAt: DateTime.now()),
       synced: r.synced,
+      category: r.category,
+      photoPath: r.photoPath,
     )).toList();
   }
 
