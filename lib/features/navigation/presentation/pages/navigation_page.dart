@@ -42,13 +42,37 @@ class _NavigationPageState extends State<NavigationPage>
     with SingleTickerProviderStateMixin {
   // ── Map ───────────────────────────────────────────────────────────────────
   final _mapController = MapController();
-  static const _defaultCenter = LatLng(16.1189, 108.2782); // Sơn Trà
+
+  /// Vị trí mặc định: Bán đảo Sơn Trà, Đà Nẵng
+  static const _defaultCenter = LatLng(16.1189, 108.2782);
+
+  /// Cung đường mẫu Sơn Trà để mô phỏng di chuyển khi demo trên máy ảo
+  static const List<LatLng> _mockTrail = [
+    LatLng(16.1189, 108.2782), // Đỉnh Bàn Cờ
+    LatLng(16.1194, 108.2789),
+    LatLng(16.1201, 108.2798),
+    LatLng(16.1208, 108.2808),
+    LatLng(16.1215, 108.2819),
+    LatLng(16.1223, 108.2831),
+    LatLng(16.1232, 108.2844),
+    LatLng(16.1241, 108.2858),
+    LatLng(16.1250, 108.2871),
+    LatLng(16.1258, 108.2885),
+    LatLng(16.1265, 108.2898),
+    LatLng(16.1272, 108.2912),
+  ];
+
+  // ── Chế độ vị trí: Mô phỏng Đà Nẵng vs GPS Thực ─────────────────────────────
+  /// Mặc định bật chế độ Đà Nẵng để tránh bị máy ảo Android kéo sang Mountain View, Mỹ
+  bool _useMockDaNang = true;
+  int _mockStepIndex = 0;
 
   // ── GPS / Vị trí ──────────────────────────────────────────────────────────
-  LatLng? _currentPosition;
-  double? _currentAccuracy;
-  double? _currentSpeed;    // m/s
-  double? _currentAltitude;
+  /// Khởi tạo ngay tại Đà Nẵng thay vì null — blue dot hiển thị ngay
+  LatLng _currentPosition = _defaultCenter;
+  double? _currentAccuracy = 5.0;
+  double? _currentSpeed = 0.0; // m/s
+  double? _currentAltitude = 621.0; // mét
   StreamSubscription<Position>? _positionSub;
   bool _isLockedToGPS = true; // lock camera theo GPS
 
@@ -117,8 +141,31 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // GPS
+  // GPS & Location Mode
   // ───────────────────────────────────────────────────────────────────────────
+
+  /// Chuyển đổi giữa chế độ Cố định Sơn Trà (Demo) và GPS Thực
+  void _toggleLocationMode() {
+    setState(() {
+      _useMockDaNang = !_useMockDaNang;
+      if (_useMockDaNang) {
+        _currentPosition = _defaultCenter;
+        _currentAltitude = 621.0;
+        _currentSpeed = 0.0;
+        _currentAccuracy = 3.0;
+        _mapController.move(_defaultCenter, 15.5);
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_useMockDaNang
+            ? '📍 Chế độ DEMO: Cố định vị trí tại Bán đảo Sơn Trà, Đà Nẵng'
+            : '🛰️ Chế độ GPS THỰC: Đang lấy tọa độ GPS từ thiết bị'),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
 
   Future<void> _startGPS() async {
     // Xin quyền vị trí
@@ -129,7 +176,7 @@ class _NavigationPageState extends State<NavigationPage>
     if (perm == LocationPermission.deniedForever || perm == LocationPermission.denied) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('⚠️ Cần quyền vị trí để hiển thị GPS')),
+          const SnackBar(content: Text('⚠️ Quyền vị trí chưa cấp – đang dùng vị trí Đà Nẵng')),
         );
       }
       return;
@@ -142,11 +189,30 @@ class _NavigationPageState extends State<NavigationPage>
 
     _positionSub = Geolocator.getPositionStream(locationSettings: settings).listen(
       (pos) {
+        // Kiểm tra xem tọa độ có bị nằm ngoài Việt Nam không (Máy ảo Android US: lat ~37.4, lon ~-122.0)
+        final isOutsideVietnam = pos.latitude < 8.0 || pos.latitude > 24.0 ||
+                                pos.longitude < 102.0 || pos.longitude > 110.0;
+
+        // Nếu đang bật chế độ Demo Đà Nẵng HOẶC tọa độ nhận được ở nước ngoài (máy ảo)
+        if (_useMockDaNang || isOutsideVietnam) {
+          if (!_useMockDaNang && isOutsideVietnam && mounted) {
+            // Tự động giữ Đà Nẵng để tránh bị nhảy sang Mỹ
+            setState(() => _useMockDaNang = true);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('📍 Phát hiện máy ảo ở nước ngoài: Tự động giữ vị trí tại Đà Nẵng để demo!'),
+                duration: Duration(seconds: 3),
+              ),
+            );
+          }
+          return; // Bỏ qua cập nhật từ máy ảo nước ngoài
+        }
+
         final newLatLng = LatLng(pos.latitude, pos.longitude);
 
         // Tính khoảng cách tích lũy khi tracking
-        if (_isTracking && _currentPosition != null) {
-          _totalDistanceKm += _haversineKm(_currentPosition!, newLatLng);
+        if (_isTracking) {
+          _totalDistanceKm += _haversineKm(_currentPosition, newLatLng);
         }
 
         setState(() {
@@ -167,7 +233,7 @@ class _NavigationPageState extends State<NavigationPage>
       onError: (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('❌ Lỗi GPS – kiểm tra cài đặt vị trí')),
+            const SnackBar(content: Text('❌ Lỗi GPS – đang giữ vị trí Đà Nẵng')),
           );
         }
       },
@@ -175,9 +241,8 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   void _centerOnLocation() {
-    if (_currentPosition == null) return;
     setState(() => _isLockedToGPS = true);
-    _mapController.move(_currentPosition!, 16.5);
+    _mapController.move(_currentPosition, 16.5);
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -192,23 +257,48 @@ class _NavigationPageState extends State<NavigationPage>
         _totalDistanceKm = 0;
         _trackElapsed = Duration.zero;
         _trackStartTime = DateTime.now();
+        _mockStepIndex = 0;
+
         // Thêm điểm bắt đầu ngay lập tức
-        if (_currentPosition != null) _trackPoints.add(_currentPosition!);
-        _trackTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _trackPoints.add(_currentPosition);
+
+        _trackTimer = Timer.periodic(const Duration(seconds: 2), (_) {
           if (!mounted) return;
-          setState(() => _trackElapsed = DateTime.now().difference(_trackStartTime!));
+
+          setState(() {
+            _trackElapsed = DateTime.now().difference(_trackStartTime!);
+
+            // Nếu đang ở chế độ Demo Đà Nẵng: Tự động mô phỏng bước đi dạo Sơn Trà sinh động
+            if (_useMockDaNang) {
+              _mockStepIndex++;
+              final nextPoint = _mockTrail[_mockStepIndex % _mockTrail.length];
+              _totalDistanceKm += _haversineKm(_currentPosition, nextPoint);
+              _currentPosition = nextPoint;
+              _currentAltitude = 621.0 - (_mockStepIndex % 6) * 8.0;
+              _currentSpeed = 1.1; // ~4 km/h
+              _currentAccuracy = 3.0;
+              _trackPoints.add(nextPoint);
+
+              if (_isLockedToGPS) {
+                _mapController.move(nextPoint, _mapController.camera.zoom);
+              }
+            }
+          });
         });
       } else {
         _trackTimer?.cancel();
         _trackTimer = null;
       }
     });
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(_isTracking
-            ? '🛰️ Bắt đầu ghi vết – đang theo dõi đường đi'
+            ? (_useMockDaNang
+                ? '🛰️ Đang ghi vết – Mô phỏng di chuyển trekking quanh Sơn Trà!'
+                : '🛰️ Bắt đầu ghi vết – đang theo dõi đường đi GPS thực tế')
             : '⏹️ Dừng ghi vết – ${_trackPoints.length} điểm, ${_totalDistanceKm.toStringAsFixed(2)} km'),
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -240,8 +330,7 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   void _addWaypoint() {
-    final pos = _currentPosition ?? _mapController.camera.center;
-    _addWaypointAt(pos);
+    _addWaypointAt(_currentPosition);
   }
 
   void _showWaypointInfo(WaypointEntity wp) {
@@ -776,6 +865,18 @@ class _NavigationPageState extends State<NavigationPage>
                           ),
                         ),
                         const SizedBox(width: 8),
+                        // Nút chuyển đổi: Mô phỏng Sơn Trà (Demo) vs GPS Thực
+                        _MapIconButton(
+                          icon: _useMockDaNang
+                              ? Icons.location_city_rounded
+                              : Icons.satellite_alt_rounded,
+                          color: _useMockDaNang ? AppTheme.safeColor : Colors.white70,
+                          tooltip: _useMockDaNang
+                              ? 'Đang ở chế độ Demo Đà Nẵng (Chạm để đổi sang GPS Thực)'
+                              : 'Đang dùng GPS Thiết bị (Chạm để đổi sang Demo Đà Nẵng)',
+                          onPressed: _toggleLocationMode,
+                        ),
+                        const SizedBox(width: 8),
                         // Offline map button
                         _MapIconButton(
                           icon: Icons.download_rounded,
@@ -942,11 +1043,10 @@ class _NavigationPageState extends State<NavigationPage>
                           Text(_destinationName ?? 'Điểm đến',
                               style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                               overflow: TextOverflow.ellipsis),
-                          if (_currentPosition != null)
-                            Text(
-                              '${_haversineKm(_currentPosition!, _destinationPoint!).toStringAsFixed(2)} km · ${_bearingToCardinal(_bearing(_currentPosition!, _destinationPoint!))}',
-                              style: const TextStyle(color: Colors.white60, fontSize: 11),
-                            ),
+                          Text(
+                            '${_haversineKm(_currentPosition, _destinationPoint!).toStringAsFixed(2)} km · ${_bearingToCardinal(_bearing(_currentPosition, _destinationPoint!))}',
+                            style: const TextStyle(color: Colors.white60, fontSize: 11),
+                          ),
                         ],
                       ),
                     ),
@@ -964,7 +1064,7 @@ class _NavigationPageState extends State<NavigationPage>
           // ═══════════════════════════════════════════
           // 6. GPS INFO PANEL
           // ═══════════════════════════════════════════
-          if (_showGpsInfo && _currentPosition != null)
+          if (_showGpsInfo)
             Positioned(
               bottom: 24,
               left: 12,
@@ -981,7 +1081,7 @@ class _NavigationPageState extends State<NavigationPage>
                   children: [
                     const Text('📡 GPS INFO', style: TextStyle(color: Colors.blueAccent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
                     const SizedBox(height: 6),
-                    _StatRow(icon: Icons.my_location_rounded, value: '${_currentPosition!.latitude.toStringAsFixed(5)}, ${_currentPosition!.longitude.toStringAsFixed(5)}', color: Colors.white),
+                    _StatRow(icon: Icons.my_location_rounded, value: '${_currentPosition.latitude.toStringAsFixed(5)}, ${_currentPosition.longitude.toStringAsFixed(5)}', color: Colors.white),
                     if (_currentAltitude != null)
                       _StatRow(icon: Icons.terrain_rounded, value: '${_currentAltitude!.toStringAsFixed(0)} m', color: Colors.white),
                     if (_currentSpeed != null)
@@ -1035,8 +1135,14 @@ class _MapIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+  final Color? color;
 
-  const _MapIconButton({required this.icon, required this.tooltip, required this.onPressed});
+  const _MapIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1050,7 +1156,7 @@ class _MapIconButton extends StatelessWidget {
           onTap: onPressed,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: Colors.white70, size: 22),
+            child: Icon(icon, color: color ?? Colors.white70, size: 22),
           ),
         ),
       ),
