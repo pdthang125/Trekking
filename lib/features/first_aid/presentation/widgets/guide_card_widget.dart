@@ -73,7 +73,7 @@ class GuideCardWidget extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withAlpha(180),
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 12),
@@ -106,7 +106,7 @@ class GuideCardWidget extends StatelessWidget {
                   ],
                   const Spacer(),
                   Icon(Icons.chevron_right_rounded,
-                      color: theme.colorScheme.onSurface.withAlpha(100)),
+                      color: theme.colorScheme.onSurfaceVariant),
                 ],
               ),
             ],

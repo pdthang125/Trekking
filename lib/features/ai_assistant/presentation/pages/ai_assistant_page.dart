@@ -177,12 +177,12 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
                             const SizedBox(height: 12),
                             Text(
                               'Nhập triệu chứng hoặc thắc mắc dã ngoại',
-                              style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface.withAlpha(160)),
+                              style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Hệ thống tự động chuyển giữa Cloud Gemini và Local Model',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withAlpha(120)),
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -282,8 +282,8 @@ class _ChatBubble extends StatelessWidget {
             bottomLeft: !isUser ? const Radius.circular(4) : null,
           ),
           border: !isUser && message.source == MessageSource.localModel
-              ? Border.all(color: AppTheme.warningColor.withAlpha(120))
-              : null,
+              ? Border.all(color: AppTheme.warningColor.withAlpha(140))
+              : (!isUser ? Border.all(color: theme.colorScheme.outline) : null),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

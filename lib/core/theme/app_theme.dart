@@ -14,10 +14,12 @@ class AppTheme {
   static const Color _warningYellow = Color(0xFFF1C40F);
   static const Color _safeBlue = Color(0xFF3498DB);
 
-  static const Color _darkSurface = Color(0xFF1A1F2E);
-  static const Color _darkCard = Color(0xFF242A38);
+  static const Color _darkSurface = Color(0xFF181E2C);
+  static const Color _darkCard = Color(0xFF20283A);
   static const Color _darkBackground = Color(0xFF0F1320);
-  static const Color _darkBorder = Color(0xFF2D3547);
+  static const Color _darkBorder = Color(0xFF313B52);
+  static const Color _darkTextPrimary = Color(0xFFF4F7FA);
+  static const Color _darkTextSecondary = Color(0xFFB0BAC9);
 
   static const Color _lightSurface = Color(0xFFF8FFFE);
   static const Color _lightCard = Color(0xFFFFFFFF);
@@ -29,6 +31,7 @@ class AppTheme {
   static const Color safeColor = _primaryGreen;
   static const Color infoColor = _safeBlue;
   static const Color accentColor = _accentOrange;
+  static const Color textSecondary = _darkTextSecondary;
 
   // ─── Typography ───────────────────────────────────────────────────
   static TextTheme _buildTextTheme(Color textColor) {
@@ -78,21 +81,25 @@ class AppTheme {
       primary: _primaryGreen,
       onPrimary: Colors.black,
       primaryContainer: _primaryDark,
+      onPrimaryContainer: Colors.white,
       secondary: _accentOrange,
       onSecondary: Colors.black,
       error: _dangerRed,
+      onError: Colors.white,
       surface: _darkSurface,
-      onSurface: const Color(0xFFE8EDF2),
+      onSurface: _darkTextPrimary,
+      onSurfaceVariant: _darkTextSecondary,
       surfaceContainerHighest: _darkCard,
       outline: _darkBorder,
-      shadow: Colors.black.withAlpha(100),
+      shadow: Colors.black.withAlpha(120),
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: _darkBackground,
-      textTheme: _buildTextTheme(const Color(0xFFE8EDF2)),
+      textTheme: _buildTextTheme(_darkTextPrimary),
+      iconTheme: const IconThemeData(color: _darkTextPrimary),
       cardTheme: CardTheme(
         color: _darkCard,
         elevation: 0,
@@ -103,20 +110,86 @@ class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: _darkBackground,
-        foregroundColor: const Color(0xFFE8EDF2),
+        foregroundColor: _darkTextPrimary,
+        iconTheme: const IconThemeData(color: _darkTextPrimary),
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: GoogleFonts.outfit(
-          fontSize: 18, fontWeight: FontWeight.w600,
-          color: const Color(0xFFE8EDF2),
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: _darkTextPrimary,
         ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: _darkSurface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: _primaryGreen.withAlpha(45),
+        height: 68,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: _primaryGreen, size: 24);
+          }
+          return const IconThemeData(color: _darkTextSecondary, size: 22);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return GoogleFonts.outfit(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: _primaryGreen,
+            );
+          }
+          return GoogleFonts.outfit(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: _darkTextSecondary,
+          );
+        }),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: _darkCard,
         selectedItemColor: _primaryGreen,
-        unselectedItemColor: Color(0xFF6B7A99),
+        unselectedItemColor: _darkTextSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
+      ),
+      dialogTheme: DialogTheme(
+        backgroundColor: _darkCard,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: GoogleFonts.outfit(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: _darkTextPrimary,
+        ),
+        contentTextStyle: GoogleFonts.outfit(
+          fontSize: 14,
+          color: _darkTextSecondary,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: _darkBorder),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: _darkCard,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: const Color(0xFF283248),
+        contentTextStyle: GoogleFonts.outfit(
+          color: _darkTextPrimary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: _darkBorder),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -128,13 +201,15 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: GoogleFonts.outfit(
-            fontSize: 15, fontWeight: FontWeight.w600,
+            fontSize: 15, fontWeight: FontWeight.w700,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: _darkCard,
+        hintStyle: const TextStyle(color: Color(0xFF8C99AE)),
+        labelStyle: const TextStyle(color: _darkTextSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: _darkBorder),

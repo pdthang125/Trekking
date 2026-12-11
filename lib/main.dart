@@ -44,7 +44,8 @@ class TrekGuardApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      // Ưu tiên Dark Mode tương phản cao ngoài trời — đồng bộ chữ sáng / nền tối trên mọi màn hình
+      themeMode: ThemeMode.dark,
       routerConfig: AppRouter.router,
     );
   }

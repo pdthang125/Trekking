@@ -816,10 +816,10 @@ class _NavigationPageState extends State<NavigationPage>
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1B2232).withAlpha(230),
+                                color: const Color(0xFF161C2A).withAlpha(242),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: _showSearch ? AppTheme.safeColor : Colors.transparent,
+                                  color: _showSearch ? AppTheme.safeColor : Colors.white24,
                                   width: 1.5,
                                 ),
                               ),
@@ -831,10 +831,10 @@ class _NavigationPageState extends State<NavigationPage>
                                       style: const TextStyle(color: Colors.white),
                                       decoration: InputDecoration(
                                         hintText: 'Tìm kiếm địa điểm...',
-                                        hintStyle: const TextStyle(color: Colors.white38),
+                                        hintStyle: const TextStyle(color: Color(0xFFB0BAC9)),
                                         prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.safeColor),
                                         suffixIcon: IconButton(
-                                          icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                                          icon: const Icon(Icons.close_rounded, color: Colors.white70),
                                           onPressed: () => setState(() {
                                             _showSearch = false;
                                             _searchController.clear();
@@ -849,12 +849,12 @@ class _NavigationPageState extends State<NavigationPage>
                                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.search_rounded, color: Colors.white54, size: 20),
+                                          const Icon(Icons.search_rounded, color: Colors.white70, size: 20),
                                           const SizedBox(width: 8),
                                           Text(
                                             _destinationName ?? 'Tìm kiếm địa điểm...',
                                             style: TextStyle(
-                                              color: _destinationName != null ? Colors.white : Colors.white38,
+                                              color: _destinationName != null ? Colors.white : const Color(0xFFB0BAC9),
                                               fontSize: 14,
                                             ),
                                           ),
@@ -972,7 +972,7 @@ class _NavigationPageState extends State<NavigationPage>
                 _MapFab(
                   heroTag: 'gps_info',
                   icon: Icons.info_outline_rounded,
-                  color: _showGpsInfo ? Colors.blueAccent : Colors.white54,
+                  color: _showGpsInfo ? Colors.blueAccent : Colors.white,
                   tooltip: 'Thông tin GPS',
                   onPressed: () => setState(() => _showGpsInfo = !_showGpsInfo),
                 ),
@@ -1121,9 +1121,10 @@ class _MapFab extends StatelessWidget {
       message: tooltip,
       child: FloatingActionButton.small(
         heroTag: heroTag,
-        backgroundColor: const Color(0xFF1B2232).withAlpha(230),
+        backgroundColor: const Color(0xFF161C2A).withAlpha(242),
         foregroundColor: color,
         elevation: 4,
+        shape: CircleBorder(side: BorderSide(color: Colors.white.withAlpha(45))),
         onPressed: onPressed,
         child: Icon(icon, size: 22),
       ),
@@ -1149,14 +1150,17 @@ class _MapIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: const Color(0xFF1B2232).withAlpha(230),
-        borderRadius: BorderRadius.circular(10),
+        color: const Color(0xFF161C2A).withAlpha(242),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: Colors.white.withAlpha(45)),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: onPressed,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: color ?? Colors.white70, size: 22),
+            child: Icon(icon, color: color ?? Colors.white, size: 22),
           ),
         ),
       ),
@@ -1178,7 +1182,7 @@ class _StatRow extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white38, size: 14),
+          Icon(icon, color: const Color(0xFFB0BAC9), size: 14),
           const SizedBox(width: 6),
           Text(value, style: TextStyle(color: color, fontSize: 12, fontFamily: 'monospace')),
         ],

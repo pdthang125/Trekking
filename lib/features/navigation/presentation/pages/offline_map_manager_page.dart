@@ -117,10 +117,16 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
       backgroundColor: const Color(0xFF0F1320),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
         title: const Text(
           'BẢN ĐỒ NGOẠI TUYẾN',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: Colors.white,
+          ),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -217,7 +223,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
           const SizedBox(height: 8),
           const Text(
             'Giới hạn tối đa 500 MB để bảo vệ bộ nhớ máy. Bản đồ cũ sẽ tự động xoá nếu đầy.',
-            style: TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: Color(0xFFB0BAC9), fontSize: 12),
           ),
         ],
       ),
@@ -273,7 +279,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                     const SizedBox(height: 4),
                     Text(
                       '${pack['location']} · ${pack['trailsCount']} cung đường · ${pack['sizeMb']} MB · ${pack['zoomRange']}',
-                      style: const TextStyle(fontSize: 12, color: Colors.white60),
+                      style: const TextStyle(fontSize: 12, color: Color(0xFFB0BAC9)),
                     ),
                   ],
                 ),
@@ -322,13 +328,14 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                   ),
                 ] else ...[
                   const Spacer(),
-                  ElevatedButton.icon(
-                    onPressed: () => _startDownload(pack['id'] as String),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white12,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                    ElevatedButton.icon(
+                      onPressed: () => _startDownload(pack['id'] as String),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2B354B),
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white24),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
                     icon: const Icon(Icons.download_rounded, size: 16),
                     label: Text('Tải về (${pack['sizeMb']} MB)', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   ),

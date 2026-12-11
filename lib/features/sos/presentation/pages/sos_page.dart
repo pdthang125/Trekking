@@ -108,10 +108,16 @@ class _SosPageState extends State<SosPage> with TickerProviderStateMixin {
       backgroundColor: _isEmergencyActive ? const Color(0xFF200A0A) : const Color(0xFF0F1320),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
         title: const Text(
           'TRUNG TÂM CỨU NẠN SOS',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.5,
+            color: Colors.white,
+          ),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -215,7 +221,7 @@ class _SosPageState extends State<SosPage> with TickerProviderStateMixin {
           const SizedBox(height: 4),
           Text(
             'Độ cao: ${_mockAlt.toStringAsFixed(0)}m · Đỉnh Bàn Cờ, Bán đảo Sơn Trà',
-            style: const TextStyle(fontSize: 13, color: Colors.white60),
+            style: const TextStyle(fontSize: 13, color: Color(0xFFB0BAC9)),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -224,7 +230,7 @@ class _SosPageState extends State<SosPage> with TickerProviderStateMixin {
               onPressed: _copyGpsCoordinates,
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white24),
+                side: const BorderSide(color: Colors.white38),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               icon: const Icon(Icons.copy_rounded, size: 16),

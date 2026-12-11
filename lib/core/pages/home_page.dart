@@ -119,7 +119,7 @@ class _SplashPageState extends State<SplashPage>
                   style: TextStyle(
                     fontFamily: 'Outfit',
                     fontSize: 12,
-                    color: Colors.white.withAlpha(120),
+                    color: Colors.white.withAlpha(200),
                   ),
                 ),
               ],
@@ -149,11 +149,13 @@ class HomeDashboardPage extends StatelessWidget {
         slivers: [
           // ── SliverAppBar ────────────────────────────────────
           SliverAppBar(
-            expandedHeight: 160,
+            expandedHeight: 150,
             pinned: true,
+            backgroundColor: const Color(0xFF0F1320),
+            foregroundColor: Colors.white,
             actions: [
               IconButton(
-                icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white70),
+                icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white),
                 tooltip: 'Bản đồ ngoại tuyến',
                 onPressed: () => context.push(AppRoutes.offlineMaps),
               ),
@@ -164,9 +166,13 @@ class HomeDashboardPage extends StatelessWidget {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
               title: const Text(
                 'TrekGuard AI',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
               ),
               background: Container(
                 decoration: BoxDecoration(
@@ -175,15 +181,20 @@ class HomeDashboardPage extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       const Color(0xFF0F1320),
-                      AppTheme.safeColor.withAlpha(80),
+                      const Color(0xFF172B24),
+                      AppTheme.safeColor.withAlpha(65),
                     ],
                   ),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.terrain_rounded,
-                    size: 60,
-                    color: Colors.white24,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 24, top: 20),
+                    child: Icon(
+                      Icons.terrain_rounded,
+                      size: 68,
+                      color: AppTheme.safeColor.withAlpha(45),
+                    ),
                   ),
                 ),
               ),
@@ -198,16 +209,16 @@ class HomeDashboardPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => context.push(AppRoutes.sos),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppTheme.dangerColor.withAlpha(30),
+                    color: const Color(0xFF2B1419),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.dangerColor.withAlpha(100)),
+                    border: Border.all(color: AppTheme.dangerColor.withAlpha(180), width: 1.5),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.emergency_rounded, color: AppTheme.dangerColor, size: 28),
-                      const SizedBox(width: 12),
+                      Icon(Icons.emergency_rounded, color: AppTheme.dangerColor, size: 30),
+                      SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,18 +228,19 @@ class HomeDashboardPage extends StatelessWidget {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 13,
-                                letterSpacing: 0.5,
+                                fontSize: 14,
+                                letterSpacing: 0.4,
                               ),
                             ),
+                            SizedBox(height: 2),
                             Text(
                               'Toạ độ GPS ngoại tuyến, chớp đèn Flash mã Morse, còi hú',
-                              style: TextStyle(color: Colors.white70, fontSize: 11),
+                              style: TextStyle(color: Color(0xFFE8C4C8), fontSize: 12),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.arrow_forward_ios_rounded, color: AppTheme.dangerColor, size: 14),
+                      Icon(Icons.arrow_forward_ios_rounded, color: AppTheme.dangerColor, size: 16),
                     ],
                   ),
                 ),
@@ -307,7 +319,7 @@ class HomeDashboardPage extends StatelessWidget {
                             Text(
                               'AI sơ cứu + Bản đồ đã được tải về thiết bị',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface.withAlpha(150),
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -370,8 +382,8 @@ class _QuickActionCard extends StatelessWidget {
                   ),
                   Text(subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
-                      fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
                     ),
                   ),
                 ],

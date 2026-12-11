@@ -153,8 +153,8 @@ class _StatCard extends StatelessWidget {
               ),
               Text(label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -196,7 +196,9 @@ class _WaypointsList extends StatelessWidget {
               ),
             ),
             title: Text(wp.name, style: Theme.of(context).textTheme.titleSmall),
-            subtitle: Text('Độ cao: ${wp.alt}'),
+            subtitle: Text('Độ cao: ${wp.alt}',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
             trailing: Text(wp.time,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
