@@ -46,7 +46,8 @@ CI/CD:        Fastlane + GitHub Actions
 ### Setup
 
 ```bash
-# 1. Clone repository
+# 1. Clone repository with Git LFS
+git lfs install
 git clone https://github.com/pdthang125/Trekking
 cd Trekking
 git lfs pull
@@ -67,7 +68,15 @@ Tab **AI** tra cứu trên máy ngay cả khi mất mạng. Để dùng đồng 
 
 Khi phát triển, có thể đặt `GROQ_API_KEY` và `GROQ_MODEL` trong `.env` rồi chạy `flutter run --dart-define-from-file=.env`. Vẫn cần bật Groq trên giao diện. Không dùng khóa dùng chung trong bản phân phối.
 
-Xem [báo cáo tính năng AI](docs/ai_pipeline/TONG_QUAN_AI.md) và [quy trình tạo và kiểm thử model local](docs/ai_pipeline/QUY_TRINH_TAO_MODEL_LOCAL.mod).
+Mã xử lý nằm trong `lib/features/ai_assistant` và `lib/features/first_aid`. Bộ suy luận, tài nguyên và pipeline Python nằm trong `lib/models`. Khi đã tải đủ tài nguyên bằng Git LFS, bạn có thể chạy ứng dụng mà không cần sinh lại dữ liệu hoặc cài Python.
+
+Sau bước sinh mã, chạy kiểm thử AI từ thư mục gốc bằng lệnh sau.
+
+```bash
+flutter test lib/models/test/first_aid_pipeline_test.dart test/unit/features/first_aid test/unit/features/ai_assistant
+```
+
+Xem [báo cáo tổng quan AI](docs/ai_pipeline/TONG_QUAN_AI.md) và [quy trình tạo model local, kiểm thử ONNX thật và đối chiếu 100 câu](docs/ai_pipeline/QUY_TRINH_TAO_MODEL_LOCAL.mod).
 
 ### Supabase Setup
 1. Tạo project tại [supabase.com](https://supabase.com)
