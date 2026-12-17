@@ -13,7 +13,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 
-import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/navigation_entities.dart';
 import '../widgets/waypoint_dialog.dart';
@@ -39,7 +38,14 @@ class _SearchResult {
 ///   • Ghim điểm mốc (long-press / FAB)
 ///   • Chụp ảnh kỷ niệm → thumbnail tròn trên bản đồ
 class NavigationPage extends StatefulWidget {
-  const NavigationPage({super.key});
+  /// Creates the navigation map page.
+  const NavigationPage({
+    super.key,
+    this.showOfflineMapsButton = true,
+  });
+
+  /// Whether to show the button for opening Offline Maps.
+  final bool showOfflineMapsButton;
 
   @override
   State<NavigationPage> createState() => _NavigationPageState();
@@ -1284,12 +1290,12 @@ class _NavigationPageState extends State<NavigationPage>
                         const SizedBox(width: 8),
 
                         // Offline map button
-                        _MapIconButton(
-                          icon: Icons.download_rounded,
-                          tooltip: 'Bản đồ ngoại tuyến',
-                          onPressed: () => context.push(AppRoutes.offlineMaps),
-                          
-                        ),
+                        if (widget.showOfflineMapsButton)
+                          _MapIconButton(
+                            icon: Icons.download_rounded,
+                            tooltip: 'Bản đồ ngoại tuyến',
+                            onPressed: () => context.push('/offline-maps'),
+                          ),
                       ],
                     ),
 
