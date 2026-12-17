@@ -2,7 +2,7 @@
 
 > **Người thực hiện:** Member 2 — AI & Backend Specialist  
 > **Dự án:** TrekGuard AI — Capstone VKU  
-> **Cập nhật lần cuối:** 2026-11-10  
+> **Cập nhật lần cuối:** 2026-12-17
 
 ---
 
@@ -107,61 +107,9 @@ Cập nhật:
 
 ---
 
-### 7. 📚 First Aid Data — `assets/data/first_aid_guides.json`
+### 7. Chức năng AI
 
-Mở rộng từ **4 bệnh lý → 15 bệnh lý** chuyên sâu y tế dã ngoại:
-
-| # | ID | Tên tiếng Việt | Độ nguy hiểm |
-|---|-----|----------------|--------------|
-| 1 | `snake-bite-001` | Rắn Cắn | 🔴 danger |
-| 2 | `sprained-ankle-001` | Trẹo Mắt Cá Chân | 🟡 warning |
-| 3 | `heat-exhaustion-001` | Kiệt Sức Do Nóng | 🟡 warning |
-| 4 | `hypothermia-001` | Hạ Thân Nhiệt | 🔴 danger |
-| 5 | `altitude-sickness-001` | Say Độ Cao (AMS/HACE/HAPE) | 🔴 danger |
-| 6 | `dehydration-001` | Mất Nước Nặng | 🟡 warning |
-| 7 | `blunt-trauma-001` | Gãy Xương / Chấn Thương | 🔴 danger |
-| 8 | `wound-bleeding-001` | Chảy Máu Nặng / Vết Thương Hở | 🔴 danger |
-| 9 | `bee-sting-001` | Ong Đốt | 🟡 warning |
-| 10 | `anaphylaxis-001` | Sốc Phản Vệ | 🔴 danger |
-| 11 | `drowning-001` | Đuối Nước | 🔴 danger |
-| 12 | `food-poisoning-001` | Ngộ Độc Thực Phẩm | 🟡 warning |
-| 13 | `burn-001` | Bỏng | 🟡 warning |
-| 14 | `lightning-strike-001` | Sét Đánh | 🔴 danger |
-| 15 | `eye-injury-001` | Chấn Thương Mắt | 🟡 warning |
-| 16 | `heat-stroke-001` | Sốc Nhiệt (Nặng) | 🔴 danger |
-
-Mỗi bệnh lý có đầy đủ: `steps[]`, `doNots[]`, `doNotsVi[]`, `whenToEvacuate`, `tags[]` (từ khoá tiếng Việt + tiếng Anh)
-
----
-
-### 8. 🤖 Chatbot AI Hybrid Routing Engine — `lib/features/ai_assistant/` (**MỚI**)
-
-Hiện thực hoá chính xác luồng rẽ nhánh thông minh theo sơ đồ kiến trúc:
-
-```
-[Người dùng nhập triệu chứng / Câu hỏi]
-                 │
-        ┌────────┴────────┐
-        ▼                 ▼
- [Có kết nối Mạng?]   [Mất kết nối Mạng]
-        │                 │
-   ┌────┴────┐            │
-   ▼         ▼            │
-[Mạng nhanh] [Timeout/Yếu]│
-   │         │            │
-   ▼         └─────┬──────┘
-(Gemini Cloud)     ▼
-   │         (Local Model Slot - Đã chừa chỗ)
-   └───────────────┬──────┘
-                   ▼
-               [Kết quả]
-```
-
-- **Cloud API (`ai_remote_datasource.dart`)**: Tích hợp Google Gemini (`gemini-1.5-flash`) với timeout 5 giây. Nếu mạng yếu / timeout hoặc không có API key thì kích hoạt fallback ngay mà không làm đơ giao diện.
-- **Local Model Slot (`ai_local_datasource.dart`)**: Đã đánh dấu comment `TODO (Member 2)` rõ ràng để bạn cắm model tự huấn luyện vào. Trong thời gian chưa nhúng model, hệ thống tự động fallback qua tra cứu 16 bệnh lý dã ngoại từ SQLite để ứng dụng chạy mượt 100%.
-- **Decision Dispatcher (`ai_assistant_repository_impl.dart`)**: Kiểm tra `NetworkInfo.isConnected` và xử lý toàn bộ logic rẽ nhánh.
-- **UI Badge**: Mỗi bong bóng phản hồi hiển thị rõ nguồn gốc `Gemini Cloud` (icon đám mây xanh) hoặc `Local Model (On-Device)` (icon chip vi xử lý cam) để người dùng phân biệt.
-
+Xem [báo cáo tổng quan AI](ai_pipeline/TONG_QUAN_AI.md) và [quy trình tạo model ngoại tuyến](ai_pipeline/QUY_TRINH_TAO_MODEL_LOCAL.mod).
 
 ---
 
@@ -214,9 +162,9 @@ lib/
         repositories/
           sos_repository_impl.dart          ← MỚI
 
-assets/
-  data/
-    first_aid_guides.json                   ← CẬP NHẬT (4 → 16 bệnh lý)
+  models/                                   ← dữ liệu, pipeline, ONNX và bộ suy luận
+  features/ai_assistant/                    ← Groq và local
+  features/first_aid/                       ← xác nhận triệu chứng và cẩm nang
 ```
 
 ---

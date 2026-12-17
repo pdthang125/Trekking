@@ -4,7 +4,7 @@
 > **Giảng viên hướng dẫn:** TS. Nguyễn Thanh Tuấn  
 > **Mã nguồn GitHub:** [https://github.com/pdthang125/Trekking](https://github.com/pdthang125/Trekking)  
 > **Thời lượng thực hiện:** 7 Tuần
-> **Chiến lược phân bổ:** Member 1 (Leader) trực tiếp nắm giữ 4 lõi kỹ thuật khó nhất trên Mobile (TFLite Inference Engine, Background GPS Engine, Offline Map Tile Caching, Hardware SOS Controller).
+> **Chiến lược phân bổ:** Member 1 (Leader) trực tiếp nắm giữ 4 lõi kỹ thuật khó nhất trên Mobile (ONNX Runtime, Background GPS Engine, Offline Map Tile Caching, Hardware SOS Controller).
 
 ---
 
@@ -40,7 +40,7 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 * **Cơ sở dữ liệu nội địa (`lib/core/database/app_database.dart`)**:
   * Sử dụng thư viện **Drift (SQLite)** tối ưu cho Flutter.
   * Đã định nghĩa 4 bảng dữ liệu hoạt động ngoại tuyến:
-    1. `FirstAidGuides`: Lưu trữ hướng dẫn sơ cứu, các bước xử lý khẩn cấp, độ nguy cấp (`emergency`, `urgent`, `moderate`), tài nguyên media.
+    1. `FirstAidGuides`: Bảng cũ được giữ để tương thích. Ứng dụng đọc cẩm nang từ tài nguyên đóng gói.
     2. `TrackPoints`: Ghi lại lộ trình GPS theo thời gian thực (vĩ độ, kinh độ, độ cao, vận tốc, độ chính xác).
     3. `OfflineWaypoints`: Đánh dấu điểm mốc quan trọng (nguồn nước, trạm cứu hộ, điểm cắm trại, vị trí nguy hiểm).
     4. `SyncQueue`: Hàng đợi dữ liệu để tự động đồng bộ lên đám mây khi điện thoại bắt lại được sóng 4G/Wifi.
@@ -52,7 +52,7 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 * **Định tuyến ứng dụng (`lib/core/router/app_router.dart`)**:
   * Sử dụng **GoRouter** với 5 tab điều hướng chính:
     1. `/home`: Bảng điều khiển tổng quan, nút kích hoạt SOS khẩn cấp, tóm tắt chuyến đi.
-    2. `/first-aid`: Tra cứu & chẩn đoán sơ cứu khẩn cấp.
+    2. `/first-aid`: Tra cứu và xác nhận gợi ý sơ cứu.
     3. `/navigation`: Bản đồ ngoại tuyến và ghi nhận lộ trình GPS.
     4. `/trail`: Phân tích cung đường và đồ thị độ cao (Altitude Profile).
     5. `/assistant`: Trợ lý AI cứu sinh và lập kế hoạch dã ngoại.
@@ -71,20 +71,9 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 
 ### 1.2. Tính Năng Sơ Cứu Khẩn Cấp (`lib/features/first_aid/`)
 
-* **Tầng Domain (`domain/`)**:
-  * Thực thể `FirstAidGuide`, `FirstAidStep`, `FirstAidMedia`.
-  * Hợp đồng `FirstAidRepository`.
-  * 3 UseCases: `GetGuidesBySymptomUseCase`, `GetAllGuidesUseCase`, `GetGuideByIdUseCase`.
-* **Tầng Data (`data/`)**:
-  * `FirstAidLocalDatasource`: Đọc từ SQLite và tự động nạp dữ liệu mồi từ file JSON nếu DB trống.
-  * `FirstAidRemoteDatasource`: Truy vấn cập nhật cẩm nang mới từ Supabase.
-  * `FirstAidRepositoryImpl`: Chiến lược ưu tiên Offline trước.
-* **Tầng Presentation (`presentation/`)**:
-  * `FirstAidBloc` & `FirstAidBlocHandler`: Quản lý trạng thái tìm kiếm, lọc theo triệu chứng, xử lý giọng nói Text-to-Speech (TTS).
-  * `FirstAidPage`: Giao diện tìm kiếm, danh mục khẩn cấp (Hạ thân nhiệt, Say nắng, Rắn cắn, Gãy xương/Bong gân).
-  * `FirstAidDetailPage`: Hiển thị chi tiết từng bước sơ cứu từng bước (step-by-step checklist) kèm nút đọc giọng nói hướng dẫn khi người dùng đang hoảng loạn hoặc tay bị thương.
-* **Tập dữ liệu sơ cứu mồi (`assets/data/first_aid_guides.json`)**:
-  * Bộ dữ liệu song ngữ Việt - Anh chuẩn y khoa dã ngoại cho 4 tình huống nguy cấp hàng đầu.
+* `FirstAidAiService` nạp dữ liệu tĩnh trong `lib/models/data` và chạy bộ trích xuất ba tầng trong isolate.
+* `FirstAidPage` cho phép nhập văn bản tiếng Việt, xác nhận triệu chứng, chọn bối cảnh và tra cứu 36 hướng dẫn ngoại tuyến.
+* `FirstAidDetailPage` hiển thị cảnh báo, các bước, những việc cần tránh và điều kiện di tản. Người dùng có thể bật đọc hướng dẫn.
 
 ---
 
@@ -110,7 +99,7 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 ### 1.5. Tính Năng Xác Thực & Trợ Lý (`lib/features/auth/` & `lib/features/ai_assistant/`)
 
 * `AuthPage`: Hỗ trợ 3 chế độ: Đăng nhập email, Đăng ký mới, và **Chế độ Ẩn danh (Guest Mode)** cho phép dùng ngay lập tức khi không có mạng mà không bắt buộc tạo tài khoản.
-* `AiAssistantPage`: Giao diện trò chuyện AI với Gemini API trực tuyến khi có mạng và danh mục câu hỏi sinh tồn có sẵn khi offline.
+* `AiAssistantPage` tra cẩm nang trên máy. Khi người dùng bật Groq và có mạng, hai nguồn trả kết quả riêng cho cùng một câu hỏi. Xem [báo cáo AI](ai_pipeline/TONG_QUAN_AI.md).
 
 ---
 
@@ -118,8 +107,7 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 
 1. **Android Manifest (`android/app/src/main/AndroidManifest.xml`)**:
    * Cấp đủ toàn bộ quyền khẩn cấp: Định vị chính xác (`ACCESS_FINE_LOCATION`), định vị ngầm (`ACCESS_BACKGROUND_LOCATION`), chạy dịch vụ ngầm (`FOREGROUND_SERVICE_LOCATION`), ghi âm giọng nói (`RECORD_AUDIO`), chống tắt màn hình (`WAKE_LOCK`).
-2. **Kịch bản huấn luyện AI (`docs/ai_pipeline/pipeline_guide.py`)**:
-   * Pipeline hoàn chỉnh bằng Python: Chuẩn hóa dữ liệu triệu chứng, huấn luyện mô hình phân loại intent, lượng tử hóa INT8 và xuất file `.tflite` kích thước siêu nhẹ (< 25MB).
+2. [Quy trình tạo model local](ai_pipeline/QUY_TRINH_TAO_MODEL_LOCAL.mod) mô tả dữ liệu, hiệu chỉnh ngưỡng và xuất ONNX INT8 trong `lib/models/pipeline`.
 3. **Mã nguồn Cơ sở dữ liệu Cloud (`docs/supabase/schema.sql`)**:
    * Cấu hình PostgreSQL + PostGIS, hệ thống bảo mật phân quyền Row Level Security (RLS) cho người dùng cá nhân.
 4. **Hệ thống Scripts & CI/CD**:
@@ -134,13 +122,13 @@ Dự án đã được khởi tạo hoàn chỉnh theo mô hình **Clean Archite
 Do thời gian rút ngắn còn **7 tuần**, Leader (Member 1) không chỉ làm kiến trúc nền mà trực tiếp đảm nhận **4 mô-đun kỹ thuật nặng nhất trên Mobile** để tránh nghẽn tiến độ và khẳng định vai trò kỹ thuật nòng cốt trước Hội đồng chấm thi VKU.
 
 ### 👑 MEMBER 1: LEADER / FULL-STACK MOBILE ARCHITECT (Bạn)
-> **Trách nhiệm chính:** Kiến trúc Clean Architecture, Bộ máy suy luận On-Device TFLite, Background GPS Engine, Offline Map Tile Caching, Hardware SOS Alert, Tích hợp & Đóng gói Release.
+> **Trách nhiệm chính:** Kiến trúc Clean Architecture, Bộ máy suy luận On-Device ONNX, Background GPS Engine, Offline Map Tile Caching, Hardware SOS Alert, Tích hợp & Đóng gói Release.
 
 | Tuần | Giai đoạn | Chi tiết công việc cụ thể | File/Mô-đun phụ trách |
 | :---: | :--- | :--- | :--- |
 | **Tuần 1** | ✅ Khởi tạo Nền tảng | - Dựng khung Clean Architecture 3 lớp chuẩn.<br>- Cấu hình Drift SQLite 4 bảng, BLoC, GoRouter 5 tab, Dark Theme.<br>- Viết test mồi, cấu hình CI/CD và đẩy mã nguồn lên GitHub. | `lib/core/`<br>`lib/features/`<br>`pubspec.yaml` |
-| **Tuần 2** | Code Gen & TFLite Tokenizer | - Chạy `build_runner` sinh mã Drift DB & Injectable DI.<br>- Viết `TfliteTokenizer` bằng ngôn ngữ Dart để tiền xử lý văn bản tiếng Việt/Anh (tách từ, padding sequence) tương thích với mô hình AI của Member 2. | `lib/core/di/`<br>`lib/core/database/`<br>`lib/features/first_aid/data/datasources/tflite_tokenizer.dart` |
-| **Tuần 3** | TFLite On-Device Inference Engine | - Nhận model `.tflite` từ Member 2, nạp qua `tflite_flutter`.<br>- Tự tay viết code xử lý Input/Output Tensors, ánh xạ xác suất chẩn đoán ra cẩm nang sơ cứu trong `FirstAidBlocHandler`.<br>- Kết nối Micro (Speech-to-Text) và Loa (Text-to-Speech) hoạt động ngoại tuyến. | `lib/features/first_aid/data/datasources/first_aid_ai_service.dart`<br>`lib/features/first_aid/presentation/bloc/` |
+| **Tuần 2** | Code Gen & SentencePiece | Sinh mã Drift, Injectable và đối chiếu tokenizer tiếng Việt với Python. | `lib/models/src/sentencepiece_tokenizer.dart` |
+| **Tuần 3** | Suy luận trên máy | Nạp ONNX INT8, trích xuất triệu chứng, xếp hạng sau xác nhận và tích hợp đọc hướng dẫn. | `lib/features/first_aid/` |
 | **Tuần 4** | Offline Map Tile Storage Engine | - Xây dựng cơ chế tải và lưu đệm gạch bản đồ OpenStreetMap theo Bounding Box địa lý (`flutter_map_cache`).<br>- Quản lý lưu trữ SQLite/file gạch bản đồ trong bộ nhớ máy, xử lý tự động xoá cache cũ nếu vượt quá 500MB. | `lib/features/navigation/data/datasources/tile_cache_manager.dart` |
 | **Tuần 5** | Background GPS Engine & Pin | - Tối ưu Foreground Service chạy ngầm định vị liên tục khi tắt màn hình bằng `flutter_foreground_task`.<br>- Xử lý Wakelock và thuật toán lọc nhiễu toạ độ GPS (Kalman/Distance filter) để tiết kiệm pin tối đa cho chuyến đi dài ngày. | `lib/features/navigation/data/datasources/gps_service.dart` |
 | **Tuần 6** | Hardware SOS & Auto Cloud Sync | - Viết bộ điều khiển phần cứng: Kích hoạt đèn Flash camera chớp mã Morse SOS (`... --- ...`) và còi hú cứu nạn âm lượng cực đại qua loa ngoài.<br>- Kiểm thử `SyncService` tự động đồng bộ toạ độ lên Supabase khi phát hiện sóng 4G. | `lib/features/sos/`<br>`lib/core/network/sync_service.dart` |
@@ -149,14 +137,14 @@ Do thời gian rút ngắn còn **7 tuần**, Leader (Member 1) không chỉ là
 ---
 
 ### 🧠 MEMBER 2: AI ON-DEVICE & BACKEND SPECIALIST
-> **Trách nhiệm chính:** Thu thập và chuẩn hoá Dataset sơ cứu, Huấn luyện mô hình Intent NLP, Lượng tử hóa TFLite INT8, Thiết lập Cloud Supabase PostGIS, API thời tiết & độ cao.
+> **Trách nhiệm chính:** Thu thập và chuẩn hoá Dataset sơ cứu, Hiệu chỉnh ngưỡng và lượng tử hóa E5 sang ONNX INT8, Thiết lập Cloud Supabase PostGIS, API thời tiết & độ cao.
 
 | Tuần | Giai đoạn | Chi tiết công việc cụ thể | File/Mô-đun phụ trách |
 | :---: | :--- | :--- | :--- |
-| **Tuần 1** | Chuẩn bị dữ liệu sơ cứu | - Thu thập & gán nhãn 150+ mẫu câu miêu tả triệu chứng dã ngoại (tiếng Việt & Anh): hạ thân nhiệt, say độ cao, rắn cắn, sốc nhiệt, trật khớp... | `assets/data/first_aid_dataset.json` |
-| **Tuần 2** | Huấn luyện mô hình NLP & Export | - Chạy pipeline `pipeline_guide.py` huấn luyện mô hình phân loại intent triệu chứng (Accuracy ≥ 85%).<br>- Lượng tử hóa mô hình sang INT8 `.tflite` (< 20MB) và xuất file `labels.txt`, `vocab.txt` bàn giao cho Member 1. | `docs/ai_pipeline/`<br>`assets/models/` |
+| **Tuần 1** | Chuẩn bị dữ liệu sơ cứu | Xây dựng danh mục triệu chứng, bối cảnh, tần suất và câu mẫu tiếng Việt. | `lib/models/data/` |
+| **Tuần 2** | Hiệu chỉnh và xuất model | Đánh giá bộ trích xuất ba tầng và xuất E5 INT8, từ vựng, chỉ mục và ca đối chiếu. | `lib/models/pipeline/` và `lib/models/build_assets/` |
 | **Tuần 3** | Triển khai Supabase PostGIS | - Khởi tạo project Supabase Cloud, chạy `docs/supabase/schema.sql` kích hoạt extension `postgis`.<br>- Cấu hình Row Level Security (RLS) và viết truy vấn không gian toạ độ mẫu. | Supabase Dashboard<br>`docs/supabase/` |
-| **Tuần 4** | Độ cao & Mở rộng Cẩm nang | - Tích hợp Open-Elevation API / OpenTopography lấy dữ liệu độ cao bổ trợ cho bản đồ.<br>- Mở rộng cẩm nang từ 4 bệnh lên 15+ quy trình sơ cứu y khoa dã ngoại chuyên sâu. | `assets/data/first_aid_guides.json`<br>API Services |
+| **Tuần 4** | Độ cao & Mở rộng Cẩm nang | - Tích hợp Open-Elevation API / OpenTopography lấy dữ liệu độ cao bổ trợ cho bản đồ.<br>- Mở rộng cẩm nang từ 4 bệnh lên 15+ quy trình sơ cứu y khoa dã ngoại chuyên sâu. | `lib/models/data/first_aid.json`<br>API Services |
 | **Tuần 5** | Đo lường hiệu năng AI & Giọng nói | - Đo đạc độ trễ suy luận AI trên máy Android thật (yêu cầu Latency < 150ms).<br>- Tinh chỉnh cấu hình âm sắc tiếng Việt mượt mà cho `flutter_tts` và `speech_to_text`. | AI Benchmark Report |
 | **Tuần 6** | Stress Test Backend & Báo cáo AI | - Kiểm tra tải Supabase khi nhận đồng loạt 1000+ điểm GPS.<br>- Viết chương báo cáo chuyên sâu: "Kiến trúc mô hình On-Device AI và kỹ thuật lượng tử hoá". | Báo cáo Capstone |
 | **Tuần 7** | Phản biện AI & Hỗ trợ Hội đồng | - Chuẩn bị bảng số liệu so sánh mô hình gốc vs bản nén INT8 (dung lượng, tốc độ, độ chính xác) để phản biện trước Hội đồng. | Buổi bảo vệ |

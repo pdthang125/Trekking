@@ -10,9 +10,7 @@ abstract class FirstAidRemoteDatasource {
 
 @Injectable(as: FirstAidRemoteDatasource)
 class FirstAidRemoteDatasourceImpl implements FirstAidRemoteDatasource {
-  final SupabaseClient client;
-
-  FirstAidRemoteDatasourceImpl(this.client);
+  SupabaseClient get client => Supabase.instance.client;
 
   @override
   Future<List<FirstAidGuide>> getAllGuides() async {
@@ -27,7 +25,8 @@ class FirstAidRemoteDatasourceImpl implements FirstAidRemoteDatasource {
   @override
   Future<List<FirstAidGuide>> predictFromSymptoms(String symptomText) async {
     // Full-text search on Vietnamese text via Supabase
-    final keywords = symptomText.toLowerCase()
+    final keywords = symptomText
+        .toLowerCase()
         .split(RegExp(r'[\s,]+'))
         .where((w) => w.length > 2)
         .join(' | ');
@@ -43,12 +42,14 @@ class FirstAidRemoteDatasourceImpl implements FirstAidRemoteDatasource {
 
   FirstAidGuide _mapToGuide(dynamic row) {
     final map = row as Map<String, dynamic>;
-    final steps = (map['steps_json'] as List? ?? []).map((s) => FirstAidStep(
-      stepNumber: s['stepNumber'] as int,
-      instruction: s['instruction'] as String,
-      instructionVi: s['instructionVi'] as String,
-      isWarning: (s['isWarning'] as bool?) ?? false,
-    )).toList();
+    final steps = (map['steps_json'] as List? ?? [])
+        .map((s) => FirstAidStep(
+              stepNumber: s['stepNumber'] as int,
+              instruction: s['instruction'] as String,
+              instructionVi: s['instructionVi'] as String,
+              isWarning: (s['isWarning'] as bool?) ?? false,
+            ))
+        .toList();
 
     return FirstAidGuide(
       id: map['id'] as String,
@@ -67,8 +68,8 @@ class FirstAidRemoteDatasourceImpl implements FirstAidRemoteDatasource {
   }
 
   SeverityLevel _parseSeverity(String s) => switch (s) {
-    'danger' => SeverityLevel.danger,
-    'warning' => SeverityLevel.warning,
-    _ => SeverityLevel.safe,
-  };
+        'danger' => SeverityLevel.danger,
+        'warning' => SeverityLevel.warning,
+        _ => SeverityLevel.safe,
+      };
 }

@@ -1,34 +1,47 @@
-import 'package:equatable/equatable.dart';
+import 'package:trekguard_ai/features/first_aid/domain/entities/first_aid_entities.dart';
 
-/// Nguồn xử lý câu trả lời
-enum MessageSource {
-  user,
-  geminiCloud, // Xử lý trực tuyến qua Gemini API
-  localModel,  // Xử lý ngoại tuyến bằng On-Device Model (Member 2 train riêng)
-  system,      // Thông báo hệ thống / chuyển luồng
+enum MessageSource { localModel, groqCloud }
+
+enum ReplyStatus {
+  loading,
+  ready,
+  noMatch,
+  offline,
+  timedOut,
+  invalidKey,
+  rateLimited,
+  unavailable,
+  stopped
 }
 
-/// Thực thể tin nhắn trong chatbot
-class ChatMessageEntity extends Equatable {
-  final String id;
-  final String text;
-  final bool isUser;
-  final MessageSource source;
-  final DateTime timestamp;
-  final double? confidence; // Độ tin cậy nếu đến từ local model
-  final String? matchedConditionId; // ID bệnh lý sơ cứu nếu khớp
+class AiReply {
+  const AiReply(this.source, this.status, {this.text = '', this.guide});
 
+  final MessageSource source;
+  final ReplyStatus status;
+  final String text;
+  final FirstAidGuide? guide;
+
+  bool get pending => status == ReplyStatus.loading;
+}
+
+/// One turn has fixed slots so a late reply cannot replace the other source.
+class ChatMessageEntity {
   const ChatMessageEntity({
-    required this.id,
-    required this.text,
-    required this.isUser,
-    required this.source,
-    required this.timestamp,
-    this.confidence,
-    this.matchedConditionId,
+    required this.query,
+    this.local = const AiReply(MessageSource.localModel, ReplyStatus.loading),
+    this.cloud,
   });
 
-  @override
-  List<Object?> get props => [id, text, isUser, source, timestamp];
-}
+  final String query;
+  final AiReply local;
+  final AiReply? cloud;
 
+  bool get pending => local.pending || (cloud?.pending ?? false);
+
+  ChatMessageEntity withReply(AiReply reply) => ChatMessageEntity(
+        query: query,
+        local: reply.source == MessageSource.localModel ? reply : local,
+        cloud: reply.source == MessageSource.groqCloud ? reply : cloud,
+      );
+}

@@ -1,0 +1,4 @@
+**/__pycache__/
+build_assets/_hf_tokenizer_tmp/
+build_assets/e5_small_fp32.onnx
+build_assets/symptom_embeddings_f32.bin

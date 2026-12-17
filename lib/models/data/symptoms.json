@@ -1,0 +1,1797 @@
+[
+  {
+    "id": "ctx_trauma_fall",
+    "name": "Té ngã / Va đập mạnh",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "té ngã",
+      "bị ngã",
+      "trượt chân ngã",
+      "ngã dốc",
+      "va đập mạnh",
+      "lật cổ chân",
+      "trẹo chân",
+      "rơi từ trên cao",
+      "té sấp",
+      "đập người xuống đá",
+      "hụt chân ngã",
+      "trượt ngã",
+      "ngã lăn",
+      "cú rơi",
+      "đập đầu",
+      "đập lưng",
+      "ngã từ"
+    ],
+    "phrases": [
+      "vừa bị trượt chân ngã xuống dốc",
+      "vua bi truot chan nga xuong doc",
+      "va mạnh thân người vào vách đá",
+      "Té nặng quá!",
+      "ta ngai nang",
+      "luc chan roi",
+      "Chân tì không nổi",
+      "Nước mắt muốn trào"
+    ]
+  },
+  {
+    "id": "ctx_hot_sun",
+    "name": "Đi dưới nắng gắt / Trời nóng bức",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "nắng gắt",
+      "trời nắng nóng",
+      "đi giữa trưa nắng",
+      "nắng chang chang",
+      "nóng bức",
+      "phơi nắng lâu",
+      "say nắng",
+      "nắng nóng gay gắt"
+    ],
+    "phrases": [
+      "đang đi giữa trưa nắng gắt trên đồi trọc",
+      "di duoi nang gat ca buoi trua",
+      "Nắng gắt quá!",
+      "Mặt đỏ bừng lên.",
+      "nang gay qua",
+      "nong khong chiu dc",
+      "Trời hôm nay oi bức thật."
+    ]
+  },
+  {
+    "id": "ctx_cold_wet",
+    "name": "Trời rét / Dầm mưa ướt lạnh",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "trời rét",
+      "lạnh cóng",
+      "dầm mưa",
+      "ướt sũng",
+      "gió rét",
+      "sương muối",
+      "ngâm nước lạnh",
+      "nhiệt độ xuống thấp",
+      "lạnh buốt"
+    ],
+    "phrases": [
+      "mưa rừng tầm tã làm ướt hết quần áo",
+      "trời lạnh cóng gió thổi buốt trên đỉnh",
+      "bi dam mua uot sung het nguoi",
+      "troi ret buot xuong duoi 5 do",
+      "gio lua lanh cat da cat thit",
+      "chịu rét ngoài trời suốt mấy tiếng",
+      "lạnh co ro luon"
+    ]
+  },
+  {
+    "id": "ctx_high_altitude",
+    "name": "Ở độ cao lớn (leo núi cao)",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "lên độ cao",
+      "độ cao lớn",
+      "trên 2500m",
+      "trên 3000m",
+      "lên đỉnh cao",
+      "không khí loãng",
+      "leo núi cao",
+      "lên núi cao",
+      "trên núi cao",
+      "đỉnh núi cao",
+      "cắm trại ở độ cao",
+      "độ cao"
+    ],
+    "phrases": [
+      "vừa leo lên độ cao gần 3000 mét",
+      "lên tới điểm cắm trại trên 2800m thì thấy mệt",
+      "vua len do cao tren 3000m",
+      "leo len dinh cao nhanh qua chua kip thich nghi",
+      "dang o do cao 3200m so voi muc nuoc bien",
+      "đang trek cung núi cao vùng tây bắc",
+      "Lên đỉnh cao quá rồi!",
+      "Không thở nổi ở đây!",
+      "Oxy loang mat het",
+      "Đi qua đoạn trên 2500m là chân nặng như đeo đá.",
+      "Càng lên cao, đầu óc cứ mơ màng không tỉnh táo.",
+      "Ở khu vực không khí loãng này, tim đập nhanh bất thường."
+    ]
+  },
+  {
+    "id": "ctx_animal_bite",
+    "name": "Bị rắn / động vật cắn",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "rắn cắn",
+      "bị rắn cắn",
+      "rắn mổ",
+      "động vật cắn",
+      "chó rừng cắn",
+      "khỉ cắn",
+      "rắn lục cắn",
+      "rắn hổ mang cắn"
+    ],
+    "phrases": [
+      "vừa bị con rắn trong bụi rậm lao ra cắn",
+      "vua bi ran can vao bap chan",
+      "Chó rừng cắn chân",
+      "bi ra den mo em",
+      "Có hai vết đỏ trên chân"
+    ]
+  },
+  {
+    "id": "ctx_insect_sting",
+    "name": "Bị ong đốt / côn trùng chích",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "ong đốt",
+      "ong chích",
+      "ong vò vẽ đốt",
+      "bọ cạp chích",
+      "rết cắn",
+      "côn trùng đốt",
+      "kiến ba khoang",
+      "tổ ong",
+      "bị chích"
+    ],
+    "phrases": [
+      "vừa bị đàn ong rừng đốt mấy nốt",
+      "vua bi ong dot vao mat va co",
+      "bi con trung la chich luc ngu trong leu",
+      "bị con rết hoặc bọ cạp chích khi xỏ giày",
+      "ngồi nghỉ dưới gốc cây bị kiến lửa đốt nhiều",
+      "phát hiện có con côn trùng găm vào da",
+      "Ong đốt rồi!",
+      "Đau rát quá trời.",
+      "ong doat roi dc",
+      "rết can chan toi"
+    ]
+  },
+  {
+    "id": "ctx_leech_forest",
+    "name": "Đi rừng ẩm / lội suối có vắt đỉa",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "vắt cắn",
+      "bị vắt cắn",
+      "đỉa cắn",
+      "vắt rừng",
+      "lội suối có đỉa",
+      "vắt bám",
+      "rừng ẩm nhiều vắt"
+    ],
+    "phrases": [
+      "lội qua suối trong rừng ẩm thấy vắt bám đầy chân",
+      "bi vat rung can o bap chan",
+      "kiểm tra tất thấy mấy con vắt no máu",
+      "bạn mình bị vắt cắn ở sau tai",
+      "Sao có vắt ở đây vậy?",
+      "lo suoi gap vay",
+      "Máu chảy ra từ vết đen trên da."
+    ]
+  },
+  {
+    "id": "ctx_plant_contact",
+    "name": "Chạm lá rừng / cây lạ",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "chạm lá ngứa",
+      "quệt lá han",
+      "cây sơn rừng",
+      "lá rừng độc",
+      "va vào bụi cây lạ",
+      "dính nhựa cây"
+    ],
+    "phrases": [
+      "vô tình quệt tay vào bụi lá han ven đường",
+      "quet trung la han trong rung",
+      "cham phai cay la khong ro ten bi ngua",
+      "nhựa cây nhỏ từ trên cành xuống cổ",
+      "Da bỏng rát ngay!",
+      "da ngoi mat het",
+      "Dính thứ gì đó dính dính",
+      "Cảm giác nóng ran nhẹ"
+    ]
+  },
+  {
+    "id": "ctx_burn_exposure",
+    "name": "Tiếp xúc lửa / nước sôi / vật nóng",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "bị bỏng",
+      "bỏng nước sôi",
+      "bỏng lửa trại",
+      "đụng nồi nóng",
+      "tràn nước sôi",
+      "nước sôi",
+      "lửa trại táp",
+      "lửa bén",
+      "phỏng"
+    ],
+    "phrases": [
+      "vô ý làm đổ ca nước sôi lên mu bàn tay",
+      "bi bong nuoc soi luc nau mi o trai",
+      "do noi nuoc nong vao chan",
+      "chạm vào vỉ nướng đang đỏ lửa",
+      "Bỏng lửa trại rồi!",
+      "Da tê cóng rồi đau nhói."
+    ]
+  },
+  {
+    "id": "ctx_enclosed_tent_stove",
+    "name": "Đốt bếp / sưởi trong lều kín",
+    "group": "Bối cảnh",
+    "is_context": true,
+    "synonyms": [
+      "nấu trong lều kín",
+      "đốt than trong lều",
+      "bếp gas trong lều",
+      "lều đóng kín",
+      "trong lều kín",
+      "sưởi than trong lều",
+      "ngạt khí trong lều"
+    ],
+    "phrases": [
+      "kéo kín khóa lều rồi đun bếp gas mini bên trong",
+      "dot bep ga mini trong leu dong kin cua",
+      "cả 3 người ngủ trong lều kín đặt nồi than sưởi",
+      "Than hồng lều bít bùng."
+    ]
+  },
+  {
+    "id": "sym_joint_pain_swelling",
+    "name": "Đau và sưng khớp (cổ chân/gối/cổ tay)",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "sưng cổ chân",
+      "đau cổ chân",
+      "sưng khớp gối",
+      "đau đầu gối",
+      "đau nhức khớp gối",
+      "nhức khớp gối",
+      "sưng mắt cá chân",
+      "đau khớp cổ tay",
+      "sưng tấy khớp",
+      "khớp sưng to",
+      "đau nhức khớp"
+    ],
+    "phrases": [
+      "cổ chân sưng vù lên và đau nhức lắm",
+      "co chan sung vu dau nhuc qua",
+      "sờ vào quanh mắt cá thấy phù nề mềm và buốt",
+      "Cổ tay sưng to.",
+      "Đi một đoạn là phải dừng lại vì đau gối."
+    ]
+  },
+  {
+    "id": "sym_unable_bear_weight",
+    "name": "Không đi được / Không chịu lực được",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "không đi được",
+      "không đứng vững",
+      "không bước được",
+      "không chịu lực được",
+      "không chống chân được",
+      "đi khập khiễng",
+      "không nhấc chân lên nổi",
+      "không cử động được chân"
+    ],
+    "phrases": [
+      "chân không chống xuống đất được chút nào",
+      "khong di duoc nua dau qua",
+      "cố bước thử một bước mà chân nhói muốn ngã",
+      "phải có hai người dìu mới nhích đi từng chút",
+      "Chân tê liệt rồi!",
+      "Không bước nổi nữa!",
+      "di khap khieng luon",
+      "chan bi toi chan"
+    ]
+  },
+  {
+    "id": "sym_limb_deformity",
+    "name": "Biến dạng chi / Xương lệch trục",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "biến dạng chi",
+      "xương lệch",
+      "tay bị cong",
+      "chân bị gập",
+      "trật khớp lệch",
+      "chân vẹo hẳn",
+      "bất thường hình dạng xương"
+    ],
+    "phrases": [
+      "cánh tay nhìn bị cong gập hẳn sang một bên",
+      "canh tay bi cong veo nhin rat ghe",
+      "Xương nó lệch hẳn!"
+    ]
+  },
+  {
+    "id": "sym_bone_protrusion",
+    "name": "Lộ đầu xương qua vết thương hở",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "lộ xương",
+      "lồi đầu xương",
+      "xương đâm ra ngoài",
+      "gãy xương hở",
+      "thấy đầu xương trắng"
+    ],
+    "phrases": [
+      "thấy đầu xương trắng lòi ra ngoài da luôn",
+      "lo dau xuong trang ra ngoai vet rach",
+      "gay xuong ho that day",
+      "Nó sưng to rồi có vật nhọn thò ra ngoài."
+    ]
+  },
+  {
+    "id": "sym_crepitus_grating",
+    "name": "Nghe tiếng rắc / lạo xạo xương khi chấn thương",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "nghe tiếng rắc",
+      "kêu răng rắc",
+      "kêu rắc",
+      "lạo xạo",
+      "tiếng lạo xạo xương",
+      "nghe tiếng gãy",
+      "lục cục trong xương"
+    ],
+    "phrases": [
+      "lúc ngã nghe rõ tiếng rắc một cái ở chân",
+      "chạm nhẹ thấy lạo xạo như hai đầu xương cọ vào nhau",
+      "luc nga nghe keu rac mot tieng lon",
+      "so vao thay lao xao duoi da",
+      "Xương kêu răng rắc!",
+      "nghe tieng gay",
+      "keo rac trong chan"
+    ]
+  },
+  {
+    "id": "sym_muscle_cramp_spasm",
+    "name": "Chuột rút / Co cứng bắp cơ đột ngột",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "chuột rút",
+      "vọp bẻ",
+      "co cứng cơ",
+      "căng cơ",
+      "rút cơ bắp chân",
+      "chuột rút đùi",
+      "co rút cơ"
+    ],
+    "phrases": [
+      "bị chuột rút cứng đơ cả bắp chân",
+      "bi chuot rut bap chan dau qua",
+      "Đi được vài bước là phải dừng."
+    ]
+  },
+  {
+    "id": "sym_back_neck_pain",
+    "name": "Đau cột sống cổ hoặc đau lưng dữ dội",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "đau cổ",
+      "đau cổ gáy",
+      "cổ gáy đau",
+      "đau đốt sống cổ",
+      "đau đốt sống",
+      "đau cột sống",
+      "đau thắt lưng dữ dội",
+      "đau dọc sống lưng",
+      "gãy cột sống",
+      "cứng cổ sau ngã"
+    ],
+    "phrases": [
+      "đau nhói dọc cột sống lưng sau khi ngã ngửa",
+      "dau cot song co du doi sau khi te",
+      "Đau cổ gáy lắm!",
+      "co cung khong xoay dc",
+      "Cổ gáy cứng như khúc gỗ"
+    ]
+  },
+  {
+    "id": "sym_limb_numbness_paralysis",
+    "name": "Tê bì / Yếu liệt tay chân",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "tê tay chân",
+      "tê bì",
+      "mất cảm giác",
+      "liệt chân",
+      "liệt tay",
+      "không có cảm giác",
+      "tê rần",
+      "yếu liệt chi"
+    ],
+    "phrases": [
+      "hai chân tê rần không còn cảm giác gì nữa",
+      "hai chan mat cam giac khong cu dong duoc",
+      "Tê hết cả tay rồi!",
+      "Tay không nhấc nổi.",
+      "tay te bi luon",
+      "Đi rừng mà chân như gỗ."
+    ]
+  },
+  {
+    "id": "sym_minor_skin_scrape",
+    "name": "Trầy xước da nhẹ / Rớm máu ít",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "trầy xước",
+      "xước da",
+      "rớm máu",
+      "trợt da",
+      "xây xát nhẹ",
+      "trầy đầu gối",
+      "trầy tay",
+      "chảy ít máu"
+    ],
+    "phrases": [
+      "chỉ bị trầy xước ngoài da ở đầu gối, rớm chút máu",
+      "bi tray xuoc nhe o dau goi",
+      "Xuat da nhieu mau."
+    ]
+  },
+  {
+    "id": "sym_deep_laceration",
+    "name": "Vết rách da sâu / Rộng",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "vết rách sâu",
+      "rách da rộng",
+      "vết cắt sâu",
+      "đứt sâu",
+      "rách toạc da",
+      "há miệng vết thương",
+      "rách thịt"
+    ],
+    "phrases": [
+      "vết rách rất sâu ở bắp chân nhìn thấy lớp mỡ bên trong",
+      "cạnh đá sắc cứa rách toạc một mảng dài ở tay",
+      "vet rach da sau va rong o cang chan",
+      "Da rách toạc luôn!",
+      "Da bị xé rộng ra"
+    ]
+  },
+  {
+    "id": "sym_profuse_bleeding",
+    "name": "Chảy máu nhiều, phun thành tia hoặc không cầm được",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "chảy máu nhiều",
+      "máu chảy không cầm",
+      "máu phun thành tia",
+      "chảy máu ồ ạt",
+      "máu ra như suối",
+      "không cầm được máu",
+      "mất máu nhiều"
+    ],
+    "phrases": [
+      "máu chảy ồ ạt thấm ướt hết cả áo buộc rồi",
+      "chay mau nhieu khong cam duoc",
+      "bang ep may lop van tham dam mau",
+      "Máu phun ra kìm không nổi!"
+    ]
+  },
+  {
+    "id": "sym_headache",
+    "name": "Đau đầu",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "đau đầu",
+      "đầu đau",
+      "nhức đầu",
+      "đau thái dương",
+      "nặng đầu",
+      "nhức óc",
+      "đau nửa đầu"
+    ],
+    "phrases": [
+      "đầu cứ đau âm ỉ hai bên thái dương",
+      "bi dau dau nhuc hai ben thai duong",
+      "Nhức óc ghê.",
+      "dau dau qua"
+    ]
+  },
+  {
+    "id": "sym_severe_worsening_headache",
+    "name": "Đau đầu dữ dội tăng dần",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "đau đầu dữ dội",
+      "đau đầu như búa bổ",
+      "đau đầu tăng dần",
+      "nhức đầu khủng khiếp",
+      "vỡ đầu",
+      "đau đầu không chịu nổi"
+    ],
+    "phrases": [
+      "đầu đau như búa bổ càng lúc càng nặng hơn",
+      "dau dau du doi nhu bua bo",
+      "cang luc dau cang dau tang len khong giam",
+      "nhức óc dữ dội không chịu thấu",
+      "Vỡ đầu ra rồi."
+    ]
+  },
+  {
+    "id": "sym_dizziness_vertigo",
+    "name": "Chóng mặt / Choáng váng / Tối sầm mặt",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "chóng mặt",
+      "choáng váng",
+      "tối sầm mặt",
+      "hoa mắt chóng mặt",
+      "quay cuồng",
+      "xây xẩm",
+      "muốn xỉu",
+      "sắp xỉu",
+      "muốn ngất",
+      "choáng",
+      "sây sẩm"
+    ],
+    "phrases": [
+      "mắt tối sầm lại mọi thứ quay cuồng hết cả",
+      "đứng dậy là xây xẩm mặt mày muốn ngã",
+      "chong mat quay cuong khong dung vung",
+      "mat toi sam lai choang vang qua",
+      "cảm giác sàn đất dưới chân cứ tròng trành",
+      "Choáng váng quá!"
+    ]
+  },
+  {
+    "id": "sym_confusion_disorientation",
+    "name": "Lú lẫn / Mất phương hướng / Nói sảng",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "lú lẫn",
+      "mất phương hướng",
+      "nói sảng",
+      "nói nhảm",
+      "lơ mơ",
+      "không nhớ gì",
+      "ngơ ngác",
+      "rối loạn ý thức",
+      "quên mất mình đang ở đâu"
+    ],
+    "phrases": [
+      "hỏi tên với đang ở đâu mà bạn ấy không nhớ gì cả",
+      "bi lu lan khong nho minh dang o dau",
+      "trả lời lung tung lẫn lộn hết ngày giờ và tên bạn bè",
+      "cứ lặp đi lặp lại một câu hỏi vừa mới hỏi xong",
+      "tinh thần lơ mơ đờ đẫn phản ứng sai hết",
+      "không nhận thức được xung quanh đang nguy hiểm",
+      "Anh ấy đang nói sảng.",
+      "Nói nhảm lung tung.",
+      "anh a no sang lan",
+      "mat phuong huong roi",
+      "khong nho gi ca",
+      "Đi vòng vòng không ra được."
+    ]
+  },
+  {
+    "id": "sym_loss_of_consciousness",
+    "name": "Bất tỉnh / Ngất xỉu",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "bất tỉnh",
+      "ngất xỉu",
+      "ngất đi",
+      "ngất",
+      "bị xỉu",
+      "xỉu ngang",
+      "hôn mê",
+      "mất ý thức",
+      "gọi không thưa",
+      "lịm đi"
+    ],
+    "phrases": [
+      "bạn ấy ngất xỉu nằm bất động trên đất rồi",
+      "gọi lay mãi mà không mở mắt không phản ứng gì",
+      "bi ngat xiu bat tinh roi",
+      "goi khong thua lay khong day",
+      "người mềm nhũn ngất lịm trong tay đồng đội",
+      "ngat xiu tu luc trua den gio van mo mang",
+      "mất tri giác hoàn toàn sau va đập",
+      "Bà ấy ngất rồi!",
+      "Xỉu ngang đường.",
+      "mang no di dc"
+    ]
+  },
+  {
+    "id": "sym_ataxia_loss_balance",
+    "name": "Đi loạng choạng / Mất thăng bằng",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "đi loạng choạng",
+      "mất thăng bằng",
+      "đi xiêu vẹo",
+      "chân nam đá chân chiêu",
+      "đứng không vững",
+      "vấp ngã liên tục",
+      "lảo đảo"
+    ],
+    "phrases": [
+      "đi đứng loạng choạng như người say rượu",
+      "bước đi xiêu vẹo cứ nghiêng ngả sang hai bên",
+      "mất thăng bằng hoàn toàn không đi thẳng được trên đường bằng",
+      "di loang choang nhu nguoi say ruou",
+      "tay chân phối hợp vụng về hay làm rơi đồ",
+      "Chân em xiêu vẹo quá!",
+      "Đứng không nổi, giúp em!",
+      "chan nam da chan chieu",
+      "vap nga khong dung"
+    ]
+  },
+  {
+    "id": "sym_foot_blister",
+    "name": "Phồng rộp da / Bóng nước bàn chân",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "phồng rộp chân",
+      "bóng nước",
+      "rộp chân",
+      "phồng gót chân",
+      "phồng ngón chân",
+      "mụn nước bàn chân",
+      "trầy rộp giày"
+    ],
+    "phrases": [
+      "gót chân bị giày cọ phồng rộp thành cục bóng nước to",
+      "got chan bi phong rop bong nuoc",
+      "Bóng nước to quá, đau lắm!"
+    ]
+  },
+  {
+    "id": "sym_pus_warm_wound",
+    "name": "Vết thương sưng nóng, đỏ lan rộng hoặc chảy mủ",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "vết thương chảy mủ",
+      "sưng mủ",
+      "nhiễm trùng vết thương",
+      "vết thương sưng nóng đỏ",
+      "rỉ mủ vàng",
+      "vết thương có mùi hôi",
+      "đỏ lan rộng quanh vết thương"
+    ],
+    "phrases": [
+      "vết xước hôm qua nay sưng nóng đỏ lan rộng ra xung quanh",
+      "vet thuong cu bi sung do chay mu vang",
+      "có mùi hôi khó chịu bốc ra từ chỗ vết thương",
+      "Chảy mủ vàng kìa!",
+      "sung no do lan ra",
+      "mu hôi xoc vao mui",
+      "Cục thịt bên ngoài phồng lên và nóng ran."
+    ]
+  },
+  {
+    "id": "sym_burn_blister_redness",
+    "name": "Da đỏ rát hoặc phồng rộp do bỏng",
+    "group": "Chấn thương",
+    "is_context": false,
+    "synonyms": [
+      "da bỏng rát",
+      "phồng rộp do bỏng",
+      "đỏ rát bỏng",
+      "bỏng phồng nước",
+      "tuột da bỏng",
+      "cháy sém da"
+    ],
+    "phrases": [
+      "vùng da tay đỏ ửng rát bỏng và nổi nhiều bóng nước",
+      "da tay do rat noi bong nuoc vi bong",
+      "bọng nước to tướng nổi lên ngay chỗ vừa chạm than",
+      "Đỏ rát quá trời!",
+      "do rat chong chan",
+      "chay sem da roi"
+    ]
+  },
+  {
+    "id": "sym_abdominal_pain",
+    "name": "Đau bụng / Đau quặn bụng",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "đau bụng",
+      "đau quặn bụng",
+      "đau râm ran bụng",
+      "đau bụng dưới",
+      "quặn ruột",
+      "lâm râm đau bụng"
+    ],
+    "phrases": [
+      "bụng đau quặn từng cơn rất khó chịu",
+      "dau bung quan tung con kho chiu qua",
+      "bi dau bung ram ran suot tu sang",
+      "dau buong râm ran",
+      "buong co that"
+    ]
+  },
+  {
+    "id": "sym_epigastric_burning",
+    "name": "Đau rát vùng thượng vị / Ợ chua",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "đau thượng vị",
+      "đau dạ dày",
+      "đau bao tử",
+      "nóng rát thượng vị",
+      "ợ chua",
+      "trào ngược",
+      "nóng cổ họng",
+      "đau vùng ức"
+    ],
+    "phrases": [
+      "đau nóng rát vùng trên rốn dưới xương ức kèm ợ chua",
+      "dau da day nong rat vung thuong vi",
+      "o hoi o chua lien tuc tu chieu",
+      "bụng trên xót cồn cào muốn ăn mà nuốt không trôi"
+    ]
+  },
+  {
+    "id": "sym_nausea",
+    "name": "Buồn nôn / Khó chịu dạ dày",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "buồn nôn",
+      "mắc ói",
+      "muốn nôn",
+      "lợm giọng",
+      "nao nao",
+      "buồn ói",
+      "khó chịu dạ dày"
+    ],
+    "phrases": [
+      "người cứ nôn nao lợm giọng chỉ muốn ói ra",
+      "buon non qua nguoi cu nao nao",
+      "cu oi khan vai cai roi thoi",
+      "Buồn nôn quá!",
+      "muon oi luon",
+      "Ăn gì cũng thấy chướng."
+    ]
+  },
+  {
+    "id": "sym_vomiting",
+    "name": "Nôn ói nhiều",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "nôn ói",
+      "nôn mửa",
+      "ói mửa",
+      "nôn ra mật",
+      "nôn thốc tháo",
+      "ói liên tục",
+      "bị ói"
+    ],
+    "phrases": [
+      "vừa nôn thốc tháo hết toàn bộ thức ăn ra ngoài",
+      "ói liên tục từ tối đến giờ đến mức ra cả dịch vàng đắng",
+      "non oi nhieu qua ra het thuc an roi",
+      "oi lien tuc tu chieu toi gio",
+      "cứ 30 phút lại ói một trận",
+      "noi oi nhieu lan"
+    ]
+  },
+  {
+    "id": "sym_watery_diarrhea",
+    "name": "Tiêu chảy / Đi ngoài phân lỏng nhiều lần",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "tiêu chảy",
+      "đi ngoài",
+      "ỉa chảy",
+      "đi cầu phân lỏng",
+      "tiêu lỏng",
+      "tào tháo đuổi",
+      "đi ngoài nhiều lần",
+      "phân toàn nước"
+    ],
+    "phrases": [
+      "đi ngoài phân lỏng toàn nước năm sáu lần từ sáng",
+      "bị Tào Tháo đuổi liên tục phải dừng vào bụi suốt",
+      "tiêu chảy ồ ạt như tháo cống không nhịn được",
+      "di ngoai phan long nhieu lan tu sang",
+      "dau bung di ia chay lien tuc",
+      "Chạy toilet gấp.",
+      "tào tháo đuổi dc chưa",
+      "Đắt đi liên tục."
+    ]
+  },
+  {
+    "id": "sym_bloody_mucus_stool",
+    "name": "Phân có máu hoặc nhầy",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "phân có máu",
+      "máu trong phân",
+      "đi ngoài ra máu",
+      "phân nhầy máu",
+      "phân máu nhầy",
+      "đi cầu ra máu",
+      "kiết lỵ",
+      "phân lẫn máu mũi"
+    ],
+    "phrases": [
+      "đi ngoài thấy trong phân có lẫn máu đỏ và chất nhầy",
+      "đi cầu ra máu tươi kèm đau quặn mót rặn",
+      "di ngoai phan co lan mau va nhay",
+      "mau trong phan",
+      "Khuấy động vùng hậu môn",
+      "Có cảm giác nóng rát"
+    ]
+  },
+  {
+    "id": "sym_poor_oral_intake",
+    "name": "Không ăn uống được / Nôn hết nước uống vào",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "không uống được nước",
+      "nôn hết nước",
+      "không ăn uống được",
+      "uống vào là ói",
+      "không nuốt nổi nước",
+      "từ chối uống nước"
+    ],
+    "phrases": [
+      "uống ngụm nước nào vào là ói ra sạch ngụm đó",
+      "không thể giữ được chút nước hay đồ ăn nào trong bụng",
+      "cố đút thìa Oresol cũng nôn thốc ra ngay lập tức",
+      "uong nuoc vao la oi ra het khong giu duoc",
+      "Nôn hết nước rồi!",
+      "no het nuoc uong roi",
+      "an uong khong dc gi ca",
+      "Thấy đồ ăn là muốn chạy"
+    ]
+  },
+  {
+    "id": "sym_dry_mouth_thirst",
+    "name": "Khát nước dữ dội / Khô môi khô miệng",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "khát nước",
+      "khô miệng",
+      "khô môi",
+      "khát cháy cổ",
+      "háo nước",
+      "môi nứt nẻ",
+      "lưỡi khô"
+    ],
+    "phrases": [
+      "miệng khô khốc lưỡi rít lại khát nước dữ dội",
+      "khat nuoc du doi kho het ca moi mieng",
+      "người háo nước cực độ không nói nổi thành tiếng",
+      "Cần nước gấp!",
+      "mo khô run rẩy",
+      "can nuoc gap"
+    ]
+  },
+  {
+    "id": "sym_dark_low_urine",
+    "name": "Tiểu ít hoặc nước tiểu sẫm màu",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "tiểu ít",
+      "nước tiểu sẫm màu",
+      "nước tiểu vàng đậm",
+      "không đi tiểu",
+      "bí tiểu",
+      "nước tiểu màu trà",
+      "cả ngày chưa đi tiểu"
+    ],
+    "phrases": [
+      "từ sáng đến tối đi tiểu có một chút mà nước tiểu vàng sậm",
+      "tieu it nuoc tieu vang dam sam mau",
+      "Tiểu ít quá!",
+      "tieu it qua"
+    ]
+  },
+  {
+    "id": "sym_bloating_indigestion",
+    "name": "Đầy hơi / Chướng bụng",
+    "group": "Tiêu hóa",
+    "is_context": false,
+    "synonyms": [
+      "đầy hơi",
+      "chướng bụng",
+      "đầy bụng",
+      "khó tiêu",
+      "bụng căng tức",
+      "ăn không tiêu"
+    ],
+    "phrases": [
+      "bụng căng phình đầy hơi rất khó chịu không muốn ăn",
+      "day hoi chuong bung kho tieu qua",
+      "buong chang dc"
+    ]
+  },
+  {
+    "id": "sym_shortness_of_breath",
+    "name": "Khó thở / Thở hụt hơi",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "khó thở",
+      "thở hụt hơi",
+      "hụt hơi",
+      "thở không ra hơi",
+      "khó thở quá",
+      "thở gấp",
+      "thiếu oxy",
+      "ngộp thở",
+      "thở không nổi"
+    ],
+    "phrases": [
+      "khó thở quá hít vào không đủ hơi",
+      "kho tho qua tho khong ra hoi",
+      "bi kho tho tu luc chieu cang luc cang tang",
+      "Hụt hơi rồi!",
+      "Hap hoi dem",
+      "Bên tai nghe tim đập thình thịch"
+    ]
+  },
+  {
+    "id": "sym_dyspnea_at_rest",
+    "name": "Khó thở dữ dội ngay cả khi nghỉ ngơi",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "khó thở khi nghỉ",
+      "ngồi yên cũng khó thở",
+      "nằm xuống không thở được",
+      "khó thở dữ dội",
+      "suy hô hấp"
+    ],
+    "phrases": [
+      "dừng lại ngồi nghỉ cả tiếng rồi mà vẫn khó thở dữ dội",
+      "ngoi nghi ma van kho tho du doi",
+      "tho gap qua, mat luc"
+    ]
+  },
+  {
+    "id": "sym_wheezing",
+    "name": "Thở khò khè / Co thắt đường thở",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "thở khò khè",
+      "khò khè",
+      "thở rít",
+      "lên cơn hen",
+      "lên cơn suyễn",
+      "rít phế quản"
+    ],
+    "phrases": [
+      "nghe tiếng thở khò khè rít lên rõ ràng trong cổ và ngực",
+      "tho kho khe rit len trong hong",
+      "bạn ấy có tiền sử hen giờ đang khò khè dữ dội",
+      "Thở rít quá!",
+      "tho ri qua ma",
+      "len con hen roi"
+    ]
+  },
+  {
+    "id": "sym_cough_frothy_sputum",
+    "name": "Ho nhiều / Ho khạc đờm bọt hồng",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "ho bọt hồng",
+      "khạc đờm bọt hồng",
+      "ho ra máu bọt",
+      "ho sù sụ",
+      "ho nhiều đờm",
+      "tiếng lọc xọc trong ngực"
+    ],
+    "phrases": [
+      "ho liên tục khạc ra đờm có bọt màu hồng nhạt",
+      "ho khac ra dom bot hong",
+      "ho khong ngot co lan tia mau hong trong dom",
+      "ho liên hồi không thể ngừng được",
+      "Ho ra bọt hồng!",
+      "Cứ ho ra thứ gì đỏ đỏ.",
+      "Nghe trong ngực sủi sủi nước."
+    ]
+  },
+  {
+    "id": "sym_rapid_breathing",
+    "name": "Thở nhanh, nông gấp gáp",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "thở nhanh",
+      "thở gấp",
+      "thở nông",
+      "thở dốc",
+      "thở hổn hển",
+      "nhịp thở tăng nhanh"
+    ],
+    "phrases": [
+      "nhịp thở rất nhanh và nông, thở dốc gấp gáp liên tục",
+      "tho nhanh nong gap gap lien tuc",
+      "Thở gấp quá!",
+      "tho non lam",
+      "Người cứ phập phồng liên tục.",
+      "Mỗi hơi chỉ vào được một chút."
+    ]
+  },
+  {
+    "id": "sym_chest_pain_pressure",
+    "name": "Đau thắt ngực / Tức nặng ngực",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "đau ngực",
+      "đau thắt ngực",
+      "tức ngực",
+      "nặng ngực",
+      "đè ép ngực",
+      "bóp nghẹt ngực",
+      "đau nhói ngực trái"
+    ],
+    "phrases": [
+      "đau thắt dữ dội ở giữa ngực như có tảng đá đè nặng lên",
+      "dau that nguc nhu bi bop nghet",
+      "Nguc doc thiet đau lằm.",
+      "Nguc trong trong, nằng nặc.",
+      "Cứ tưởng tim mình bị bóp nghẹt."
+    ]
+  },
+  {
+    "id": "sym_radiating_chest_pain",
+    "name": "Đau ngực lan lên vai, cổ, hàm hoặc tay trái",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "đau lan lên vai",
+      "đau lan tay trái",
+      "đau lan lên cổ hàm",
+      "tê buốt cánh tay trái",
+      "đau từ ngực ra sau lưng"
+    ],
+    "phrases": [
+      "cơn đau ngực lan thẳng lên vai trái rồi chạy xuống cánh tay trái",
+      "dau nguc lan len vai va tay trai",
+      "Cổ và hàm đau buốt.",
+      "Tay trái tê cứng hết."
+    ]
+  },
+  {
+    "id": "sym_rapid_palpitations",
+    "name": "Tim đập nhanh, hồi hộp đánh trống ngực",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "tim đập nhanh",
+      "đánh trống ngực",
+      "hồi hộp",
+      "nhịp tim nhanh",
+      "tim đập thình thịch",
+      "tim đập loạn nhịp"
+    ],
+    "phrases": [
+      "tim đập thình thịch như muốn nhảy ra khỏi lồng ngực",
+      "tim dap nhanh thinh thich khong giam",
+      "hoi hop danh trong nguc qua troi",
+      "Đang hồi hộp dữ lắm."
+    ]
+  },
+  {
+    "id": "sym_cyanosis_pale_lips",
+    "name": "Môi hoặc đầu ngón tay tím tái / Tái nhợt",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "môi tím tái",
+      "tím môi",
+      "đầu ngón tay tím",
+      "da tái nhợt",
+      "mặt trắng bệch",
+      "tím tái",
+      "xanh tái"
+    ],
+    "phrases": [
+      "hai môi và đầu ngón tay chuyển màu tím tái rõ rệt",
+      "moi tim tai dau ngon tay xanh tim",
+      "nhìn sắc mặt xám xịt tái mét rất đáng lo",
+      "sac mat trang bech lanh ngat",
+      "Ngón tay tím ngắt!",
+      "moi tim tai roi"
+    ]
+  },
+  {
+    "id": "sym_throat_swelling_hoarse",
+    "name": "Khàn tiếng / Nghẹn cổ họng / Khó nuốt",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "nghẹn cổ họng",
+      "khàn tiếng",
+      "sưng họng",
+      "khó nuốt",
+      "sưng lưỡi",
+      "tắc cổ họng",
+      "cứng họng"
+    ],
+    "phrases": [
+      "cổ họng như sưng nghẹn lại nói chuyện bỗng khàn đặc",
+      "nghen co hong khan tieng kho nuot qua",
+      "Mất tiếng, nuốt khan!",
+      "Uống nước lọc cũng thấy đau rát vùng họng.",
+      "Đang đi rừng mà nuốt cơm thấy khó trôi."
+    ]
+  },
+  {
+    "id": "sym_facial_lip_swelling",
+    "name": "Sưng phù mặt, môi hoặc mí mắt",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "sưng mặt",
+      "sưng môi",
+      "phù mắt",
+      "sưng húp mắt",
+      "phù mặt",
+      "môi sưng vều"
+    ],
+    "phrases": [
+      "môi trên môi dưới sưng vều lên rất nhanh",
+      "sung phu mat va moi len nhanh qua",
+      "khuôn mặt phình to phù nề cấp tính",
+      "Da mặt căng cứng hết!",
+      "moi sung to xiu",
+      "da mat canh chet",
+      "Cứ như bị ong đốt vậy."
+    ]
+  },
+  {
+    "id": "sym_cold_clammy_sweat",
+    "name": "Vã mồ hôi lạnh / Da lạnh ẩm",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "vã mồ hôi lạnh",
+      "mồ hôi lạnh",
+      "đổ mồ hôi lạnh",
+      "toát mồ hôi lạnh",
+      "da lạnh ẩm",
+      "lạnh toát"
+    ],
+    "phrases": [
+      "trán và lòng bàn tay vã mồ hôi lạnh toát",
+      "va mo hoi lanh toat khap nguoi"
+    ]
+  },
+  {
+    "id": "sym_trembling_shakiness",
+    "name": "Run rẩy chân tay / Bủn rủn người",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "run tay chân",
+      "run rẩy",
+      "bủn rủn",
+      "chân tay bủn rủn",
+      "run lẩy bẩy",
+      "chân tay run"
+    ],
+    "phrases": [
+      "tay chân run lẩy bẩy cầm chai nước cũng bị đổ",
+      "chan tay run ray bun run het ca nguoi",
+      "cảm giác bủn rủn từ trong xương thịt ra",
+      "run tay không điều khiển được động tác nhỏ",
+      "Chân tay em run lẩy bẩy quá!"
+    ]
+  },
+  {
+    "id": "sym_extreme_weakness",
+    "name": "Mệt lả / Kiệt sức toàn thân",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "mệt lả",
+      "kiệt sức",
+      "rã rời",
+      "đuối sức",
+      "mệt quá",
+      "hết sức",
+      "suy kiệt",
+      "mệt rũ"
+    ],
+    "phrases": [
+      "người mệt lả rã rời không nhấc tay chân lên nổi nữa",
+      "met la nguoi kiet suc hoan toan roi",
+      "cạn sạch năng lượng toàn thân mềm nhũn",
+      "Kiệt sức rồi!",
+      "het luc roi",
+      "mat luc toan than",
+      "rat moi ko di duoc",
+      "Đứng đâu đó mà thở thôi.",
+      "Tay chân nặng như chì."
+    ]
+  },
+  {
+    "id": "sym_hunger_sweating_hypo",
+    "name": "Đói cồn cào kèm choáng váng, vã mồ hôi",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "đói cồn cào",
+      "tụt đường huyết",
+      "hạ đường huyết",
+      "tụt huyết áp",
+      "bủn rủn vì đói",
+      "đói lả"
+    ],
+    "phrases": [
+      "bụng đói cồn cào kèm choáng váng vã mồ hôi hột",
+      "doi con cao kem choang vang va mo hoi",
+      "tụt đường tay run bần bật",
+      "Cơ thể rã rời, không còn sức."
+    ]
+  },
+  {
+    "id": "sym_cherry_red_or_drowsy",
+    "name": "Lơ mơ buồn ngủ bất thường trong lều kín",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "lơ mơ buồn ngủ",
+      "buồn ngủ lơ mơ",
+      "ngủ li bì",
+      "môi đỏ bất thường",
+      "ngạt khí lều",
+      "li bì khó đánh thức",
+      "mê man trong lều"
+    ],
+    "phrases": [
+      "cả nhóm trong lều tự nhiên buồn ngủ rũ và lơ mơ bất thường",
+      "lo mo buon ngu bat thuong trong leu kin",
+      "trạng thái lờ đờ chậm chạp khi đun nấu trong không gian kín",
+      "Lơ mơ buồn ngủ quá!",
+      "Ngạt khí trong lều!",
+      "ngu li bi kho thuc",
+      "Mình cứ chợp mắt hoài không dậy nổi."
+    ]
+  },
+  {
+    "id": "sym_vision_blurring",
+    "name": "Mờ mắt / Hoa mắt / Nhìn đôi",
+    "group": "Hô hấp/Tim mạch",
+    "is_context": false,
+    "synonyms": [
+      "mờ mắt",
+      "nhìn đôi",
+      "nhìn không rõ",
+      "nhìn mờ",
+      "quáng gà",
+      "mắt nhòe",
+      "hoa mắt mờ mắt"
+    ],
+    "phrases": [
+      "mắt bỗng dưng nhìn mờ nhòe đi không thấy rõ đường mòn",
+      "mat bi mo nhin khong ro gi ca",
+      "mat nhoe di khong doc duoc chu tren dien thoai",
+      "Mắt tôi nhòe hết cả!",
+      "Sao nhìn đôi thế này?",
+      "Mình đang quáng gà giữa rừng"
+    ]
+  },
+  {
+    "id": "sym_high_fever",
+    "name": "Sốt cao / Ớn lạnh",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "sốt cao",
+      "bị sốt",
+      "nóng sốt",
+      "ớn lạnh",
+      "sốt 39 độ",
+      "sốt 40 độ",
+      "người nóng ran"
+    ],
+    "phrases": [
+      "người nóng hầm hập sốt cao phải 39-40 độ rồi",
+      "sot cao nong ham hap kem on lanh",
+      "nguoi nong ran sot 39 40 do",
+      "nằm trong lều mà sốt cao mê man",
+      "sốt đùng đùng từ tối qua tới sáng nay",
+      "Rét run, sốt không hạ.",
+      "hot 39 do, run lap lap"
+    ]
+  },
+  {
+    "id": "sym_hot_dry_skin",
+    "name": "Da nóng bừng và khô (không còn ra mồ hôi)",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "da nóng khô",
+      "không ra mồ hôi",
+      "ngừng đổ mồ hôi",
+      "da khô nóng bừng",
+      "nóng rực khô ran"
+    ],
+    "phrases": [
+      "trời nắng gắt mà da nóng bừng khô ran không còn giọt mồ hôi nào",
+      "da nong bung va kho ran khong ra mo hoi",
+      "ngung do mo hoi du troi nang nong",
+      "het mo hoi ma than nhiet tang vot",
+      "Da khô nóng, sợ quá!",
+      "het mo hoi da rat",
+      "da kho nhiet buong luc"
+    ]
+  },
+  {
+    "id": "sym_heavy_sweating",
+    "name": "Đổ mồ hôi đầm đìa dưới nắng",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "đổ mồ hôi nhiều",
+      "mồ hôi đầm đìa",
+      "vã mồ hôi như tắm",
+      "mồ hôi ướt sũng",
+      "tuôn mồ hôi"
+    ],
+    "phrases": [
+      "mồ hôi đổ ra đầm đìa ướt sũng cả áo và balo",
+      "do mo hoi dam dia uot sung ao",
+      "chay mo hoi rong rong suot buoi trua"
+    ]
+  },
+  {
+    "id": "sym_uncontrollable_shivering",
+    "name": "Run cầm cập không kiểm soát",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "run cầm cập",
+      "rét run",
+      "run lập cập",
+      "răng đánh lập cập",
+      "run bần bật vì lạnh",
+      "lạnh run người"
+    ],
+    "phrases": [
+      "rét run cầm cập hai hàm răng va vào nhau lập cập",
+      "người run bần bật không thể nào tự kìm lại được vì quá lạnh",
+      "ret run cam cap khong kiem soat duoc",
+      "cả người rung lên cầm cập trong bộ đồ ướt",
+      "nằm trong lều vẫn run cầm cập suốt nửa tiếng",
+      "Lang run nguoi kiu.",
+      "Rang danh lap cap.",
+      "Nhanh tao tao, tay ko cầm nổi."
+    ]
+  },
+  {
+    "id": "sym_stopped_shivering_stiff",
+    "name": "Ngừng run dù vẫn lạnh cóng, cơ cứng đơ",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "ngừng run",
+      "hết run nhưng vẫn lạnh",
+      "cơ cứng đơ",
+      "người cứng đơ vì lạnh",
+      "không còn run nữa",
+      "cứng khớp vì lạnh"
+    ],
+    "phrases": [
+      "nãy còn run cầm cập giờ tự nhiên ngừng run hẳn dù người vẫn lạnh ngắt",
+      "ngung run du troi van rat lanh co cung do",
+      "hết run trong giá rét kèm lơ mơ",
+      "Hết run rồi!",
+      "Cơ cứng đơ quá.",
+      "het run roi"
+    ]
+  },
+  {
+    "id": "sym_slurred_speech",
+    "name": "Nói lắp / Nói ngọng / Phản ứng chậm chạp",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "nói lắp",
+      "nói ngọng",
+      "nói líu lưỡi",
+      "phản ứng chậm",
+      "lờ đờ",
+      "nói không rõ chữ"
+    ],
+    "phrases": [
+      "nói năng líu nhíu ngọng nghịu như lưỡi bị cứng lại",
+      "noi ngong noi lap phan ung cham chap",
+      "trả lời câu hỏi rất chậm lờ đờ thiếu sức sống",
+      "Nó nói lắp quá!",
+      "loi no liu luan",
+      "mieng lo do qua",
+      "no ngong bat thuong",
+      "Nó mở miệng ra là chữ không thành câu."
+    ]
+  },
+  {
+    "id": "sym_seizure",
+    "name": "Co giật",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "co giật",
+      "lên cơn co giật",
+      "giật kinh phong",
+      "tay chân co giật",
+      "cắn chặt răng",
+      "sùi bọt mép"
+    ],
+    "phrases": [
+      "bạn ấy đang lên cơn co giật đùng đùng cả tay chân",
+      "bi co giat tay chan giat lien hoi",
+      "Tay chân nó giật dữ!",
+      "Nó đang quằn quại trên đất.",
+      "Thân hình bạn đang rung lên."
+    ]
+  },
+  {
+    "id": "sym_puncture_fang_marks",
+    "name": "Có 2 dấu răng nanh / vết cắn nhỏ trên da",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "dấu răng nanh",
+      "2 chấm răng",
+      "hai lỗ răng nanh",
+      "vết răng rắn",
+      "hai vết chấm nhỏ"
+    ],
+    "phrases": [
+      "trên cổ chân thấy rõ hai lỗ chấm nhỏ như dấu răng nanh song song",
+      "có hai vết răng sâu cách nhau khoảng một centimet rỉ máu",
+      "co 2 dau rang nanh tren mat ca chan",
+      "Trời ơi, hai chấm đỏ!",
+      "Răng nanh in lên da."
+    ]
+  },
+  {
+    "id": "sym_rapid_limb_swelling",
+    "name": "Sưng nề lan nhanh quanh vết cắn/đốt",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "sưng lan nhanh",
+      "sưng phù nhanh",
+      "sưng tấy lan rộng",
+      "bắp chân sưng vù",
+      "vết cắn sưng to nhanh"
+    ],
+    "phrases": [
+      "chỗ bị cắn sưng phù lên rất nhanh và đang lan dần lên bắp chân",
+      "vet can sung ne lan nhanh len tren",
+      "ngón tay sưng tấy lan qua mu bàn tay lên cổ tay",
+      "Sưng lan nhanh quá!",
+      "chan sung vu roi",
+      "vet can tay do",
+      "lan rong khong dong"
+    ]
+  },
+  {
+    "id": "sym_local_pain_burning",
+    "name": "Đau buốt / Nóng rát tại chỗ bị cắn hoặc đốt",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "đau buốt tại chỗ",
+      "nóng rát vết cắn",
+      "nhức buốt vết đốt",
+      "đau nhói vết chích",
+      "rát bỏng vết cắn",
+      "đau rát tại chỗ"
+    ],
+    "phrases": [
+      "chỗ bị cắn đau buốt nhức nhối như có lửa đốt bên trong",
+      "dau buot nong rat ngay tai cho bi can",
+      "cảm giác châm chích nóng rát rất mạnh ở vết thương",
+      "Đau buốt quá!",
+      "doi buot chet dc",
+      "nong rat that chet"
+    ]
+  },
+  {
+    "id": "sym_oozing_bleeding_bite",
+    "name": "Vết cắn rỉ máu lâu không tự cầm",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "vết cắn rỉ máu",
+      "máu rỉ không đông",
+      "chảy máu rỉ rả",
+      "máu loãng không cầm",
+      "rỉ máu mãi"
+    ],
+    "phrases": [
+      "vết cắn nhỏ xíu mà máu cứ rỉ ra hoài không chịu đông",
+      "vet can ri mau lau khong tu cam duoc",
+      "vet can mau chay loan",
+      "ban roi ma van ri",
+      "ri mau tu nay gio"
+    ]
+  },
+  {
+    "id": "sym_ptosis_droopy_eyelids",
+    "name": "Sụp mí mắt / Khó mở mắt sau khi bị cắn",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "sụp mí mắt",
+      "mí mắt sụp xuống",
+      "khó mở mắt",
+      "mắt trĩu xuống",
+      "sụp mi"
+    ],
+    "phrases": [
+      "hai mí mắt tự nhiên trĩu sụp xuống không mở to ra được nữa",
+      "sup mi mat khong mo to mat duoc",
+      "Mắt sụp rồi!",
+      "Mat trong qua",
+      "Mi sap het roi"
+    ]
+  },
+  {
+    "id": "sym_hives_widespread_rash",
+    "name": "Nổi mề đay / Mẩn đỏ ngứa toàn thân",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "nổi mề đay",
+      "mẩn đỏ toàn thân",
+      "nổi ban đỏ ngứa",
+      "dị ứng nổi mẩn",
+      "nổi cục ngứa khắp người",
+      "nổi mẩn khắp người"
+    ],
+    "phrases": [
+      "khắp người nổi từng mảng mề đay đỏ rực và ngứa điên cuồng",
+      "ngực lưng tay chân nổi đầy mẩn đỏ sần sùi lan cực nhanh",
+      "noi me day man do ngua khap nguoi",
+      "noi ban do khap toan than rat ngua",
+      "Dị ứng nổi ban đỏ!",
+      "man do ngua ca than",
+      "di ung noi ban do"
+    ]
+  },
+  {
+    "id": "sym_local_redness_itch",
+    "name": "Đỏ ngứa, sưng nốt nhỏ tại chỗ",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "đỏ ngứa tại chỗ",
+      "sưng nốt nhỏ",
+      "nốt cắn đỏ ngứa",
+      "ngứa chỗ bị đốt",
+      "sưng một cục nhỏ",
+      "đỏ tấy nhẹ tại chỗ"
+    ],
+    "phrases": [
+      "ngay chỗ bị đốt nổi một nốt sưng đỏ bằng đầu ngón tay và hơi ngứa",
+      "do ngua sung mot not nho tai cho",
+      "Đỏ ngứa quá!",
+      "cho bi dot do",
+      "sungs nhoc mat",
+      "Có cục nhỏ nổi lên.",
+      "Cảm giác châm chích tại chỗ."
+    ]
+  },
+  {
+    "id": "sym_stinger_embedded",
+    "name": "Còn ngòi ong dính trên da",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "còn ngòi ong",
+      "ngòi ong dính trên da",
+      "còn kim ong",
+      "sót ngòi ong",
+      "thấy ngòi đen trên da"
+    ],
+    "phrases": [
+      "nhìn kỹ chỗ ong đốt vẫn thấy cái ngòi đen còn cắm trên da",
+      "con ngoi ong dinh cam tren da",
+      "còn ngòi đốt kẹt trên da",
+      "Ngòi đen dính da!"
+    ]
+  },
+  {
+    "id": "sym_attached_worm_sucker",
+    "name": "Có vắt hoặc đỉa bám hút máu trên da",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "vắt bám trên da",
+      "đỉa bám",
+      "vắt hút máu",
+      "con vắt còn dính",
+      "vắt chui vào người"
+    ],
+    "phrases": [
+      "có hai con vắt đen đang bám chặt hút máu căng tròn trên bắp chân",
+      "kéo ống quần lên thấy một con đỉa bám dính chặt vào da",
+      "co con vat dang bam hut mau tren chan",
+      "Trời ơi, vắt bám chân!",
+      "dia hut mau kia",
+      "vac con dinh da",
+      "Cảm giác có con gì bò trên da"
+    ]
+  },
+  {
+    "id": "sym_attached_tick",
+    "name": "Có con ve bám chặt vào da",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "ve bám vào da",
+      "con ve găm vào da",
+      "bị ve chó bám",
+      "ve rừng cắn dính chặt",
+      "thấy con ve trên người"
+    ],
+    "phrases": [
+      "có con ve rừng nhỏ xíu găm chặt đầu vào da bụng không rớt ra",
+      "co con ve bam chat dau vao da",
+      "Ve bám rồi!",
+      "bi ve cho ghep",
+      "Cái gì đó cứng ngắc găm vào người."
+    ]
+  },
+  {
+    "id": "sym_contact_blisters_itch",
+    "name": "Phồng rộp, nổi ban đỏ ngứa rát vùng da chạm cây",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "viêm da tiếp xúc",
+      "ngứa rát chạm lá",
+      "nổi mụn nước theo vệt",
+      "đỏ rát lá han",
+      "phồng da do nhựa cây",
+      "ngứa điên vùng chạm cây"
+    ],
+    "phrases": [
+      "vùng da cánh tay chỗ chạm bụi lá đỏ ửng thành vệt và ngứa rát kinh khủng",
+      "da do ung noi mun nuoc ngua rat cho cham cay",
+      "Đỏ rát quá!",
+      "Da phồng rộp k?",
+      "no muc nuoc theo vet",
+      "phong da do sua cay",
+      "ban do rat buoc",
+      "Có mấy cái bọng nước li ti.",
+      "Cảm giác châm chích khi chạm vào."
+    ]
+  },
+  {
+    "id": "sym_insomnia_altitude",
+    "name": "Khó ngủ / Mất ngủ khi lên cao",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "mất ngủ",
+      "khó ngủ",
+      "trằn trọc không ngủ được",
+      "giật mình tỉnh giấc",
+      "ngủ chập chờn"
+    ],
+    "phrases": [
+      "lên tới lán trên cao nằm trằn trọc cả đêm không ngủ nổi",
+      "kho ngu mat ngu trang dem khi len cao",
+      "thức trắng suốt đêm đầu tiên ở độ cao 3000m",
+      "Giật mình liên tục.",
+      "ko ng duoc cai",
+      "ng chap chon thoi",
+      "giat minh tinh lai"
+    ]
+  },
+  {
+    "id": "sym_loss_of_appetite",
+    "name": "Chán ăn / Mất cảm giác ngon miệng",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "chán ăn",
+      "ăn không ngon",
+      "ngán đồ ăn",
+      "không muốn ăn",
+      "biếng ăn",
+      "mất cảm giác thèm ăn"
+    ],
+    "phrases": [
+      "tới bữa mà nhìn đồ ăn thấy ngán tận cổ không nuốt nổi miếng nào",
+      "chan an khong muon an bat cu thu gi",
+      "bieng an chan an tu luc len tram",
+      "chán ăn kéo dài suốt từ trưa",
+      "Coi đồ ăn là rác.",
+      "Ngán ngẩm quá trời.",
+      "ngan doc an cam nang",
+      "muc vao la nua non",
+      "thay com la che mat",
+      "Cầm đũa lên rồi lại đặt xuống."
+    ]
+  },
+  {
+    "id": "sym_bruising_hematoma",
+    "name": "Bầm tím vùng tổn thương",
+    "group": "Môi trường/Côn trùng",
+    "is_context": false,
+    "synonyms": [
+      "bầm tím",
+      "tụ máu bầm",
+      "vết bầm",
+      "thâm tím",
+      "bầm đen",
+      "tụ máu dưới da"
+    ],
+    "phrases": [
+      "quanh mắt cá chân nổi một mảng bầm tím tụ máu rất lớn",
+      "chỗ bị đập xuống đá sưng và thâm tím đen lại dưới da",
+      "bam tim tu mau mot mang lon duoi da",
+      "Bầm tím rồi!",
+      "da bam tim nua",
+      "tham den het roi"
+    ]
+  }
+]

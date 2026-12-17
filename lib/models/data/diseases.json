@@ -1,0 +1,290 @@
+[
+  {
+    "id": "ankle_sprain",
+    "name": "Bong gân cổ chân / khớp",
+    "category": "Chấn thương",
+    "short_desc": "Tổn thương giãn hoặc rách dây chằng quanh khớp do bước hụt, lật cổ chân khi di chuyển trên địa hình gồ ghề.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "muscle_strain_cramp",
+    "name": "Chuột rút / Căng cơ",
+    "category": "Chấn thương",
+    "short_desc": "Co rút cơ đột ngột gây đau nhói, thường ở bắp chân hoặc đùi do gắng sức kéo dài, thiếu nước và điện giải.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "suspected_fracture",
+    "name": "Nghi ngờ gãy xương kín / Trật khớp",
+    "category": "Chấn thương",
+    "short_desc": "Gãy xương hoặc sai khớp không rách da sau té ngã mạnh, gây đau dữ dội, biến dạng và mất khả năng vận động chi.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_trauma_fall"]
+  },
+  {
+    "id": "open_fracture",
+    "name": "Gãy xương hở",
+    "category": "Chấn thương",
+    "short_desc": "Xương gãy đâm thủng qua da gây chảy máu và nguy cơ nhiễm trùng nặng, cần bất động và chuyển cấp cứu khẩn cấp.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_trauma_fall"]
+  },
+  {
+    "id": "minor_wound_abrasion",
+    "name": "Trầy xước / Vết thương phần mềm nhẹ",
+    "category": "Chấn thương",
+    "short_desc": "Tổn thương nông ngoài da do quệt đá, cành cây hoặc té nhẹ, chảy máu ít và không ảnh hưởng gân xương.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "severe_bleeding",
+    "name": "Chảy máu nhiều / Vết thương sâu",
+    "category": "Chấn thương",
+    "short_desc": "Vết cắt sâu hoặc rách mạch máu khiến máu chảy ồ ạt, khó cầm, có nguy cơ sốc mất máu.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "head_injury_concussion",
+    "name": "Chấn thương đầu / Chấn động não",
+    "category": "Chấn thương",
+    "short_desc": "Va đập vùng đầu gây đau đầu dữ dội, choáng váng, buồn nôn, lú lẫn hoặc mất ý thức thoáng qua.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_trauma_fall"]
+  },
+  {
+    "id": "spinal_injury_suspected",
+    "name": "Nghi ngờ chấn thương cột sống",
+    "category": "Chấn thương",
+    "short_desc": "Tổn thương vùng cổ hoặc lưng sau ngã cao, va đập mạnh kèm tê bì hoặc yếu liệt tay chân.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_trauma_fall"]
+  },
+  {
+    "id": "knee_overuse_pain",
+    "name": "Đau khớp gối khi leo / xuống dốc",
+    "category": "Chấn thương",
+    "short_desc": "Quá tải gân bánh chè và khớp gối do đi dốc dài mang balo nặng, gây đau tức quanh đầu gối.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "blister_foot",
+    "name": "Phồng rộp chân (Bóng nước)",
+    "category": "Chấn thương",
+    "short_desc": "Tổn thương ma sát giữa giày tất ẩm ướt và da bàn chân tạo bọng nước gây rát đau khi bước đi.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "heat_exhaustion",
+    "name": "Kiệt sức vì nóng (Say nắng nhẹ)",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Cơ thể mất nước và muối qua mồ hôi nhiều khi leo dốc dưới trời nắng nóng, gây mệt lả và choáng váng.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_hot_sun"]
+  },
+  {
+    "id": "heat_stroke",
+    "name": "Sốc nhiệt (Say nắng nặng)",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Tình trạng cấp cứu đe dọa tính mạng khi thân nhiệt tăng quá cao, rối loạn ý thức và mất khả năng điều nhiệt.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_hot_sun"]
+  },
+  {
+    "id": "hypothermia_mild",
+    "name": "Hạ thân nhiệt nhẹ đến vừa",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Cơ thể mất nhiệt nhanh do gió lạnh, mưa ướt, biểu hiện run rẩy liên tục và chậm chạp.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_cold_wet"]
+  },
+  {
+    "id": "hypothermia_severe",
+    "name": "Hạ thân nhiệt nặng",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Thân nhiệt tụt sâu khiến cơ thể ngừng run, cứng đơ, lú lẫn hoặc hôn mê, cần ủ ấm thận trọng và cấp cứu.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_cold_wet"]
+  },
+  {
+    "id": "dehydration",
+    "name": "Mất nước & Rối loạn điện giải",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Thiếu hụt nước và muối khoáng do vận động kéo dài không bù đủ nước, gây khát khô, tiểu ít và mệt mỏi.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "ams_altitude_sickness",
+    "name": "Say độ cao cấp (AMS)",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Phản ứng của cơ thể khi lên độ cao lớn quá nhanh khiến oxy giảm, gây đau đầu, buồn nôn, mất ngủ.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_high_altitude"]
+  },
+  {
+    "id": "hape_altitude",
+    "name": "Phù phổi độ cao (HAPE)",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Biến chứng nguy hiểm ở độ cao lớn khi dịch tích tụ trong phổi, gây khó thở khi nghỉ và ho đờm bọt hồng.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_high_altitude"]
+  },
+  {
+    "id": "hace_altitude",
+    "name": "Phù não độ cao (HACE)",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Biến chứng tối khẩn cấp do phù não ở độ cao lớn, biểu hiện đi loạng choạng, lú lẫn và đau đầu dữ dội.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_high_altitude"]
+  },
+  {
+    "id": "venomous_snakebite",
+    "name": "Nghi ngờ rắn độc cắn",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Vết cắn có dấu răng nanh, sưng nề lan nhanh, đau buốt hoặc kèm dấu hiệu toàn thân như sụp mí, khó thở.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_animal_bite"]
+  },
+  {
+    "id": "non_venomous_bite",
+    "name": "Vết cắn rắn không độc / Động vật nhỏ",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Vết cắn nông không có dấu hiệu nhiễm độc lan rộng hay sưng nề nặng, cần rửa sạch và theo dõi sát.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_animal_bite"]
+  },
+  {
+    "id": "bee_wasp_sting",
+    "name": "Ong đốt / Côn trùng chích thông thường",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Phản ứng sưng, đỏ, đau buốt tại chỗ sau khi bị ong hoặc côn trùng rừng chích đốt.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_insect_sting"]
+  },
+  {
+    "id": "anaphylaxis",
+    "name": "Sốc phản vệ (Dị ứng nặng)",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Phản ứng dị ứng cấp tính đe dọa tính mạng do ong đốt, thức ăn hoặc thuốc, gây phù mặt, nghẹn họng, khó thở.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "leech_bite",
+    "name": "Vắt / Đỉa cắn",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Vết cắn của vắt rừng hoặc đỉa suối tiết chất chống đông khiến máu rỉ kéo dài và ngứa nhẹ quanh vết cắn.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_leech_forest"]
+  },
+  {
+    "id": "tick_bite",
+    "name": "Ve rừng / Bọ chét cắn",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Ve rừng găm đầu bám vào da hút máu, cần gắp đúng kỹ thuật để tránh sót đầu ve gây nhiễm trùng.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "poisonous_plant_dermatitis",
+    "name": "Viêm da tiếp xúc do lá ngứa / cây độc",
+    "category": "Môi trường/Côn trùng",
+    "short_desc": "Kích ứng da gây đỏ rát, ngứa dữ dội hoặc nổi mụn nước sau khi chạm phải lá han, sơn rừng hoặc cây lạ.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_plant_contact"]
+  },
+  {
+    "id": "acute_diarrhea",
+    "name": "Tiêu chảy cấp / Rối loạn tiêu hóa nhẹ",
+    "category": "Tiêu hóa",
+    "short_desc": "Đi ngoài phân lỏng nhiều lần kèm đau bụng nhẹ do thay đổi nguồn nước, thức ăn hoặc lạnh bụng.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "food_poisoning",
+    "name": "Ngộ độc thực phẩm",
+    "category": "Tiêu hóa",
+    "short_desc": "Buồn nôn, nôn ói dữ dội và đau quặn bụng sau khi ăn thực phẩm ôi thiu hoặc nước suối chưa xử lý.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "severe_gi_dehydration",
+    "name": "Tiêu chảy mất nước nặng / Nghi tả lỵ",
+    "category": "Tiêu hóa",
+    "short_desc": "Tiêu chảy ồ ạt hoặc phân nhầy máu kèm không uống được nước, khát lả, tiểu ít và tụt huyết áp.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "gastritis_reflux",
+    "name": "Đau dạ dày cấp / Trào ngược khi leo núi",
+    "category": "Tiêu hóa",
+    "short_desc": "Đau rát vùng thượng vị, ợ chua, buồn nôn do ăn uống thất thường, nhịn đói hoặc gắng sức.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "wound_infection",
+    "name": "Nhiễm trùng vết thương ngoài da",
+    "category": "Chấn thương",
+    "short_desc": "Vết thương cũ trở nên sưng nóng, đỏ lan rộng, đau tăng hoặc rỉ mủ và có thể kèm sốt.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "asthma_bronchospasm",
+    "name": "Cơn hen phế quản / Co thắt phế quản",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Đường thở co thắt do không khí lạnh, bụi phấn hoa hoặc gắng sức gây thở khò khè và khó thở cấp.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "hypoglycemia",
+    "name": "Hạ đường huyết",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Đường huyết tụt thấp khi vận động mạnh mà không nạp đủ năng lượng, gây run tay, vã mồ hôi lạnh và lú lẫn.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "cardiac_chest_pain",
+    "name": "Đau thắt ngực nghi tim mạch",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Cơn đau ép ngực dữ dội có thể lan lên vai, cổ, cánh tay kèm khó thở và vã mồ hôi lạnh.",
+    "is_dangerous": true,
+    "required_contexts": []
+  },
+  {
+    "id": "syncope_fainting",
+    "name": "Ngất xỉu thoáng qua do gắng sức",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Choáng váng, tối sầm mắt rồi ngất nhanh và tỉnh lại sau khi nằm nghỉ, thường do mệt và tụt huyết áp tư thế.",
+    "is_dangerous": false,
+    "required_contexts": []
+  },
+  {
+    "id": "thermal_burn",
+    "name": "Bỏng nhiệt (Lửa trại / Nước sôi)",
+    "category": "Chấn thương",
+    "short_desc": "Tổn thương da do tiếp xúc lửa trại, nồi nấu nóng hoặc nước sôi khi cắm trại.",
+    "is_dangerous": false,
+    "required_contexts": ["ctx_burn_exposure"]
+  },
+  {
+    "id": "carbon_monoxide_poisoning",
+    "name": "Ngộ độc khí CO trong lều kín",
+    "category": "Hô hấp/Tim mạch",
+    "short_desc": "Hít phải khí CO do đốt bếp gas hoặc than củi trong lều đóng kín, gây đau đầu, buồn nôn, lơ mơ và ngạt thở.",
+    "is_dangerous": true,
+    "required_contexts": ["ctx_enclosed_tent_stove"]
+  }
+]

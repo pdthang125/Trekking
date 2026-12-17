@@ -1,8 +1,5 @@
-import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
-import 'package:uuid/uuid.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/error/failures.dart';
 import 'package:dartz/dartz.dart';
 import '../../domain/entities/first_aid_entities.dart';

@@ -1,0 +1,805 @@
+[
+  {
+    "disease_id": "ankle_sprain",
+    "emergency_note": "",
+    "steps": [
+      "Ngừng di chuyển ngay, giúp người bị nạn ngồi hoặc nằm ở nơi an toàn, bằng phẳng.",
+      "Cố định nhẹ khớp cổ chân; nếu có gạc hoặc băng thun, quấn băng ép vừa phải từ bàn chân lên trên cổ chân (không quấn quá chặt gây tê tím ngón chân).",
+      "Chườm lạnh vùng sưng bằng túi nước suối lạnh hoặc khăn mát trong 15–20 phút (lót lớp vải mỏng, không áp trực tiếp đá lên da).",
+      "Kê cao chân hơn mức tim khi nghỉ ngơi để giảm sưng nề."
+    ],
+    "do_not": [
+      "Không xoa bóp mạnh, nắn bẻ khớp hoặc chườm nóng/rượu thuốc trong 48 giờ đầu.",
+      "Không cố chạy nhảy hoặc tì toàn bộ trọng lượng lên chân đau nếu chưa băng cố định."
+    ],
+    "when_to_evacuate": [
+      "Không thể bước đi quá 4 bước dù đã nghỉ ngơi.",
+      "Khớp biến dạng rõ rệt, sưng bầm lan nhanh hoặc ngón chân tê lạnh, tím tái."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Sprains and Strains)",
+      "WMS Wilderness First Aid — Musculoskeletal Injuries"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "muscle_strain_cramp",
+    "emergency_note": "",
+    "steps": [
+      "Dừng leo dốc, ngồi xuống và duỗi nhẹ nhàng nhóm cơ đang bị co rút (với chuột rút bắp chân: duỗi thẳng gối và kéo nhẹ các ngón chân về phía đầu gối).",
+      "Xoa bóp nhẹ dọc theo chiều bó cơ để giúp cơ thư giãn.",
+      "Bổ sung nước lọc hoặc nước pha điện giải (Oresol) từng ngụm nhỏ.",
+      "Nghỉ ngơi hoàn toàn 10–15 phút trước khi tiếp tục di chuyển chậm."
+    ],
+    "do_not": [
+      "Không giật mạnh đột ngột hoặc đấm mạnh vào vùng cơ đang co cứng.",
+      "Không tiếp tục leo dốc cường độ cao ngay khi vừa hết đau."
+    ],
+    "when_to_evacuate": [
+      "Chuột rút tái phát liên tục kèm lả người, chóng mặt hoặc nước tiểu sẫm màu như màu trà.",
+      "Cơ sưng to, đau dữ dội không thể cử động chi sau nghỉ ngơi."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Exercise-Associated Muscle Cramps",
+      "Bộ Y tế VN — Hướng dẫn sơ cấp cứu vận động"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "suspected_fracture",
+    "emergency_note": "CHẤN THƯƠNG NẶNG: Cố định chi tại chỗ theo đúng tư thế hiện tại, hạn chế tối đa di chuyển nạn nhân và liên hệ đội cứu hộ hoặc chuyển tuyến cấp cứu sớm.",
+    "steps": [
+      "Giữ nạn nhân nằm/ngồi yên tại chỗ, trấn an tinh thần và giữ ấm cơ thể.",
+      "Bất động chi gãy theo nguyên tắc cố định qua cả hai khớp trên và dưới ổ gãy bằng nẹp cứng (gậy trekking, cành cây thẳng, thanh nhôm balo có lót vải mềm).",
+      "Với tay bị thương: treo cố định cánh tay sát thân bằng khăn tam giác hoặc áo khoác.",
+      "Kiểm tra mạch, cảm giác và màu sắc đầu ngón tay/chân trước và sau khi buộc nẹp; nới lỏng ngay nếu thấy tê buốt hoặc tím tái."
+    ],
+    "do_not": [
+      "Tuyệt đối không tự ý kéo nắn xương gãy hoặc đẩy khớp trật về vị trí cũ.",
+      "Không cởi giày bó sát nếu nghi gãy xương cổ chân trừ khi cần kiểm soát chảy máu."
+    ],
+    "when_to_evacuate": [
+      "Mọi trường hợp nghi ngờ gãy xương dài (đùi, cẳng chân, cánh tay) hoặc trật khớp lớn đều cần sơ tán khẩn cấp bằng cáng/cứu hộ.",
+      "Đầu chi lạnh, mất mạch hoặc tê liệt hoàn toàn."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Fractures & Dislocations)",
+      "WMS Practice Guidelines — Wilderness Orthopedics"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "open_fracture",
+    "emergency_note": "CẤP CỨU TỐI KHẨN: Nguy cơ sốc mất máu và nhiễm trùng nặng. Che phủ vết thương vô khuẩn, cố định chi và sơ tán cấp cứu ngay lập tức.",
+    "steps": [
+      "Đeo găng tay sạch (nếu có) và đặt gạc vô khuẩn dày hoặc vải sạch phủ nhẹ lên vết thương hở; ép nhẹ quanh rìa vết thương để giảm chảy máu.",
+      "Đắp đệm vải quanh phần đầu xương nhô ra để bảo vệ, sau đó nẹp cố định chi ở nguyên tư thế hiện tại.",
+      "Giữ nạn nhân nằm yên, ủ ấm và theo dõi nhịp thở, mức độ tỉnh táo liên tục.",
+      "Gọi lực lượng cứu hộ/kiểm lâm hoặc tổ chức khiêng cáng cấp cứu ra điểm tiếp nhận xe cứu thương."
+    ],
+    "do_not": [
+      "Tuyệt đối không ấn đầu xương gãy nhô ra tụt trở lại vào trong da.",
+      "Không rửa sâu vào hốc xương bằng nước suối chưa tiệt trùng hay đắp lá rừng."
+    ],
+    "when_to_evacuate": [
+      "Sơ tán cấp cứu ngay lập tức ở mức ưu tiên cao nhất."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Open Fractures)",
+      "WMS Clinical Practice Guidelines — Open Fracture Management"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "minor_wound_abrasion",
+    "emergency_note": "",
+    "steps": [
+      "Rửa tay sạch bằng xà phòng hoặc dung dịch sát khuẩn trước khi xử lý vết thương.",
+      "Rửa kỹ vết trầy xước dưới dòng nước sạch (nước đóng chai hoặc nước đun sôi để nguội) để trôi hết đất cát, mảnh vụn.",
+      "Sát khuẩn nhẹ vùng xung quanh vết thương bằng Povidone-iodine hoặc nước muối sinh lý.",
+      "Thấm khô nhẹ và dán băng cá nhân hoặc phủ gạc sạch thoáng khí."
+    ],
+    "do_not": [
+      "Không đắp thuốc lá, kem đánh răng, bột kháng sinh tự rắc hoặc nước suối đục trực tiếp lên vết thương.",
+      "Không dùng cồn 90 độ đổ trực tiếp vào mô thịt hở vì gây tổn thương mô lành."
+    ],
+    "when_to_evacuate": [
+      "Vết thương bẩn sâu không thể rửa sạch hoàn toàn hoặc có nguy cơ uốn ván (chưa tiêm nhắc lại trong 5–10 năm).",
+      "Vết thương xuất hiện sưng đỏ, đau tăng, chảy mủ hoặc kèm sốt sau 1–2 ngày."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Wounds)",
+      "Bộ Y tế VN — Tài liệu sơ cứu vết thương phần mềm"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "severe_bleeding",
+    "emergency_note": "CẤP CỨU KHẨN CẤP: Mất máu nhiều đe dọa tính mạng. Ép chặt trực tiếp liên tục để cầm máu và đưa nạn nhân đi cấp cứu ngay.",
+    "steps": [
+      "Cho nạn nhân nằm xuống ngay ở nơi an toàn.",
+      "Đặt gạc sạch hoặc vải gấp dày trực tiếp lên vết thương và dùng lòng bàn tay ấn ép thật chặt, liên tục ít nhất 10–15 phút không nhấc tay ra kiểm tra.",
+      "Nếu máu thấm ướt lớp gạc đầu tiên, đặt thêm lớp gạc mới chồng lên trên và tiếp tục ép chặt.",
+      "Băng ép cố định chặt miếng gạc khi máu chậm lại; giữ ấm cho nạn nhân và nâng nhẹ chân nếu có dấu hiệu choáng.",
+      "Chỉ sử dụng garo chuyên dụng đặt phía trên vết thương 5–7 cm nếu chảy máu chi ồ ạt đe dọa tính mạng mà ép trực tiếp không cầm được (ghi rõ giờ đặt garo)."
+    ],
+    "do_not": [
+      "Không rút bỏ lớp gạc đầu tiên đang thấm máu vì sẽ làm vỡ cục máu đông vừa hình thành.",
+      "Không tự ý tháo garo đã thắt trong môi trường rừng núi khi chưa có nhân viên y tế."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu ngay lập tức với mọi vết thương chảy máu phun tia, không cầm sau 10 phút ép hoặc nạn nhân da tái lạnh, lơ mơ."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Severe Bleeding)",
+      "WMS Guidelines — Hemorrhage Control"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "head_injury_concussion",
+    "emergency_note": "NGUY HIỂM: Chấn thương sọ não có thể diễn tiến muộn rất nhanh. Ngừng hành trình, theo dõi sát tri giác và đưa đi cấp cứu y tế ngay.",
+    "steps": [
+      "Đặt nạn nhân nằm nghỉ yên, đầu và vai hơi kê nhẹ (nếu chắc chắn không có chấn thương cổ/lưng).",
+      "Kiểm tra đồng thời xem có chảy máu da đầu không; nếu có, đặt gạc ép nhẹ (không ấn mạnh nếu nghi lõm sọ).",
+      "Theo dõi sát mức độ tỉnh táo, trí nhớ, kích thước đồng tử và nhịp thở mỗi 10–15 phút.",
+      "Chuẩn bị phương án hạ sơn bằng cáng hoặc hỗ trợ di chuyển tuyệt đối an toàn nếu nạn nhân tỉnh táo nhưng choáng váng."
+    ],
+    "do_not": [
+      "Không cho nạn nhân tự đi bộ tiếp một mình hoặc sử dụng rượu bia, thuốc an thần, thuốc giảm đau mạnh che lấp triệu chứng.",
+      "Không để nạn nhân ngủ một mình không người canh giữ trong 24 giờ đầu."
+    ],
+    "when_to_evacuate": [
+      "Có bất kỳ dấu hiệu nào sau va đập đầu: ngất dù chỉ vài giây, quên sự việc, nôn ói, đau đầu tăng dần, nói lắp, lơ mơ hoặc co giật.",
+      "Chảy dịch trong hoặc máu từ tai, mũi."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Head Injuries)",
+      "WMS Concussion Management in the Wilderness"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "spinal_injury_suspected",
+    "emergency_note": "CẤP CỨU ĐẶC BIỆT: Không tự ý di chuyển, xoay lật hay bế xốc nạn nhân vì có thể gây liệt vĩnh viễn. Giữ thẳng trục đầu-cổ-lưng và gọi cứu hộ chuyên nghiệp.",
+    "steps": [
+      "Yêu cầu nạn nhân nằm bất động tuyệt đối, không xoay đầu hoặc gập cổ.",
+      "Một người quỳ ở phía đầu dùng hai bàn tay ôm giữ nhẹ hai bên đầu-cổ nạn nhân thẳng trục với thân mình (giữ ở tư thế trung tính).",
+      "Chèn balo hoặc cuộn áo quần chắc chắn hai bên đầu và thân để hạn chế rung lắc khi chờ cứu hộ.",
+      "Giữ ấm cơ thể bằng chăn/áo khoác đắp lên trên (tránh luồn dưới lưng gây xê dịch cột sống) và theo dõi nhịp thở liên tục."
+    ],
+    "do_not": [
+      "Tuyệt đối không bế xốc, cõng trên lưng, kéo ngồi dậy hoặc tháo mũ bảo hiểm/nón bảo hộ nếu không thật cần để khai thông đường thở.",
+      "Không cho ăn uống khi chưa loại trừ nguy cơ phẫu thuật cấp cứu."
+    ],
+    "when_to_evacuate": [
+      "Liên hệ đội cứu hộ chuyên nghiệp có cáng cứng cố định ngay lập tức."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Spinal Injury)",
+      "WMS Clinical Practice Guidelines — Spine Immobilization"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "knee_overuse_pain",
+    "emergency_note": "",
+    "steps": [
+      "Giảm tốc độ, dừng nghỉ trên đoạn bằng phẳng và hạ balo xuống.",
+      "Chườm mát vùng khớp gối 10–15 phút nếu gối sưng nóng.",
+      "Sử dụng băng gối chuyên dụng hoặc băng thun quấn nâng đỡ nhẹ khớp gối.",
+      "San sẻ bớt đồ nặng trong balo cho đồng đội và dùng 2 gậy trekking để giảm tải lên đầu gối khi xuống dốc."
+    ],
+    "do_not": [
+      "Không bước sải dài hoặc khóa thẳng khớp gối khi đổ dốc đứng.",
+      "Không cố gắng chạy xuống núi để nhanh về trạm."
+    ],
+    "when_to_evacuate": [
+      "Khớp gối bị kẹt cứng không co duỗi được, sưng to nhanh hoặc lỏng lẻo không đứng vững."
+    ],
+    "sources": [
+      "WMS Wilderness First Aid — Overuse Joint Injuries"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "blister_foot",
+    "emergency_note": "",
+    "steps": [
+      "Tháo giày và tất để chân khô thoáng, lau sạch nhẹ vùng da quanh bóng nước.",
+      "Nếu bóng nước nhỏ và chưa vỡ: giữ nguyên vòm da, dán miếng đệm bảo vệ dạng vòng (moleskin/hydrocolloid) hoặc băng cá nhân giảm ma sát.",
+      "Thay tất khô sạch và điều chỉnh lại dây giày vừa vặn để giảm cọ xát.",
+      "Nếu bóng nước đã tự vỡ: rửa sạch bằng nước muối sinh lý/nước sạch, bôi mỏng sát khuẩn nhẹ và băng gạc vô khuẩn."
+    ],
+    "do_not": [
+      "Không xé bỏ lớp da phủ bên trên bóng nước vì đó là màng bảo vệ tự nhiên chống nhiễm trùng.",
+      "Không dùng kim bẩn chưa tiệt trùng chọc vỡ bóng nước giữa rừng."
+    ],
+    "when_to_evacuate": [
+      "Vùng phồng rộp có mủ đục, sưng tấy đỏ lan lên mu bàn chân hoặc người bệnh bị tiểu đường."
+    ],
+    "sources": [
+      "WMS Wilderness Dermatology — Friction Blisters",
+      "IFRC First Aid Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "heat_exhaustion",
+    "emergency_note": "",
+    "steps": [
+      "Đưa ngay người bị nạn vào bóng râm, nơi thoáng gió và tháo bỏ balo, nón, lớp áo khoác dày.",
+      "Đặt nằm nghỉ kê nhẹ chân cao hơn một chút.",
+      "Làm mát cơ thể bằng cách lau khăn ướt, xịt/vẩy nước mát lên da kết hợp quạt gió; chườm mát vùng cổ, nách và bẹn.",
+      "Cho uống từng ngụm nhỏ nước mát pha Oresol hoặc nước điện giải nếu nạn nhân tỉnh táo hoàn toàn và không nôn."
+    ],
+    "do_not": [
+      "Không ép uống một hơi quá nhiều nước lọc tinh khiết cùng lúc.",
+      "Không tiếp tục hành trình dưới nắng khi triệu chứng choáng váng, buồn nôn chưa hết hẳn."
+    ],
+    "when_to_evacuate": [
+      "Không cải thiện sau 30 phút nghỉ mát và bù nước.",
+      "Xuất hiện dấu hiệu chuyển nặng: lú lẫn, nói sảng, ngất, co giật hoặc nôn liên tục không uống được."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Heat-Related Illness",
+      "Bộ Y tế VN — Hướng dẫn xử trí say nắng say nóng"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "heat_stroke",
+    "emergency_note": "CẤP CỨU TỐI KHẨN: Sốc nhiệt có thể gây tổn thương não và tử vong nhanh. Hạ nhiệt tích cực ngay tại chỗ trước khi di chuyển và đưa đi cấp cứu khẩn cấp.",
+    "steps": [
+      "Chuyển ngay nạn nhân vào chỗ râm mát, cởi bớt quần áo ngoài.",
+      "Làm mát nhanh toàn thân liên tục: dội/xối nước mát khắp cơ thể kết hợp quạt mạnh (nếu có suối an toàn ở nơi nông có thể ngâm chi/nhúng ướt liên tục dưới sự giữ đầu nâng cao), chườm lạnh vào cổ, nách, bẹn.",
+      "Nếu nạn nhân bất tỉnh nhưng còn thở: đặt ở tư thế nằm nghiêng an toàn.",
+      "Theo dõi liên tục ý thức và nhịp thở trong khi gọi cứu hộ/vận chuyển cấp cứu."
+    ],
+    "do_not": [
+      "Tuyệt đối không ép người đang lơ mơ hoặc hôn mê uống nước (nguy cơ sặc đường thở).",
+      "Không dùng thuốc hạ sốt (như Paracetamol/Ibuprofen) vì không có tác dụng trong sốc nhiệt và gây hại gan/thận."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu khẩn cấp ngay sau khi đã bắt đầu làm mát tích cực tại chỗ."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Exertional Heat Stroke",
+      "IFRC International First Aid Guidelines (Heat Stroke)"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "hypothermia_mild",
+    "emergency_note": "",
+    "steps": [
+      "Đưa ngay nạn nhân vào nơi kín gió (lều, hang đá khô), cách ly khỏi nền đất lạnh bằng tấm trải cách nhiệt.",
+      "Thay bỏ toàn bộ quần áo ướt, lau khô người và mặc nhiều lớp quần áo khô ấm kèm mũ len, găng tay.",
+      "Ủ ấm bằng túi ngủ hoặc chia sẻ thân nhiệt nếu cần; đặt túi nước ấm bọc vải ở nách, ngực, bẹn.",
+      "Nếu tỉnh táo và nuốt tốt: cho uống nước ấm có đường/trà gừng ấm và ăn thức ăn giàu năng lượng."
+    ],
+    "do_not": [
+      "Không cho uống rượu bia (gây giãn mạch mất nhiệt nhanh hơn) hoặc đồ uống chứa caffein mạnh.",
+      "Không xoa bóp mạnh chân tay hoặc ngâm ngay vào nước quá nóng."
+    ],
+    "when_to_evacuate": [
+      "Run rẩy kéo dài không giảm sau 30–60 phút ủ ấm, hoặc xuất hiện nói lắp, đi loạng choạng, lú lẫn."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Accidental Hypothermia",
+      "IFRC International First Aid Guidelines (Hypothermia)"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "hypothermia_severe",
+    "emergency_note": "CẤP CỨU NGUY KỊCH: Ngừng run khi còn lạnh chứng tỏ hạ thân nhiệt nặng, tim rất nhạy cảm. Thao tác cực kỳ nhẹ nhàng, tránh rung lắc mạnh và gọi cứu hộ ngay.",
+    "steps": [
+      "Di chuyển nạn nhân nhẹ nhàng ở tư thế nằm ngang, tránh gập cổ hoặc xốc nách mạnh để phòng rung thất.",
+      "Cắt bỏ quần áo ướt nhẹ nhàng (hạn chế xoay trở nhiều), bọc kín người bằng chăn cách nhiệt/túi ngủ khô kể cả vùng đầu (chừa mũi miệng).",
+      "Làm ấm chậm vùng thân mình (ngực, nách, bẹn) bằng túi chườm ấm bọc khăn, tránh chườm trực tiếp gây bỏng da.",
+      "Kiểm tra mạch và nhịp thở kỹ trong tối thiểu 60 giây; sẵn sàng hồi sinh tim phổi (CPR) nếu ngừng thở ngừng tim và đưa đi cấp cứu ngay."
+    ],
+    "do_not": [
+      "Tuyệt đối không cho ăn uống khi nạn nhân lơ mơ hoặc mất ý thức.",
+      "Không chà xát tay chân và không bắt nạn nhân đứng dậy đi bộ."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu khẩn cấp bằng phương tiện/cáng nằm ngang ngay lập tức."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Out-of-Hospital Evaluation and Treatment of Accidental Hypothermia",
+      "IFRC Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "dehydration",
+    "emergency_note": "",
+    "steps": [
+      "Ngừng leo dốc, tìm chỗ râm mát nghỉ ngơi.",
+      "Pha gói Oresol đúng tỷ lệ hướng dẫn trên bao bì với nước sạch và uống từng ngụm nhỏ đều đặn mỗi 5–10 phút.",
+      "Ăn nhẹ thức ăn dễ tiêu có chút muối nếu đang đói.",
+      "Theo dõi lượng nước tiểu và màu sắc nước tiểu trong vài giờ tiếp theo."
+    ],
+    "do_not": [
+      "Không uống nước suối chưa lọc/đun sôi.",
+      "Không uống một lúc lượng nước quá lớn làm nôn ói hoặc hạ natri máu."
+    ],
+    "when_to_evacuate": [
+      "Không tiểu được quá 8 giờ, chóng mặt nặng khi đứng dậy, nôn mọi thứ uống vào hoặc lơ mơ."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Dehydration)",
+      "WHO / Bộ Y tế VN — Hướng dẫn bù nước và điện giải"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "ams_altitude_sickness",
+    "emergency_note": "",
+    "steps": [
+      "Dừng leo lên cao ngay lập tức (không cố lên đỉnh hoặc cắm trại ở độ cao lớn hơn trong ít nhất 24–48 giờ).",
+      "Nghỉ ngơi hoàn toàn, giữ ấm và uống đủ nước ấm (khoảng 3–4 lít/ngày ở vùng núi cao).",
+      "Ăn thức ăn nhẹ giàu tinh bột; theo dõi sát mức độ đau đầu, buồn nôn và thăng bằng.",
+      "Nếu các triệu chứng không giảm sau 24 giờ nghỉ hoặc nặng lên dù đã nghỉ, bắt buộc hạ độ cao xuống ít nhất 300–500 mét."
+    ],
+    "do_not": [
+      "Tuyệt đối không tiếp tục leo lên độ cao hơn khi vẫn còn triệu chứng say độ cao.",
+      "Không dùng rượu bia hoặc thuốc ngủ vì làm ức chế hô hấp ban đêm."
+    ],
+    "when_to_evacuate": [
+      "Triệu chứng không thuyên giảm sau nghỉ ngơi hoặc xuất hiện khó thở khi nghỉ, ho bọt hồng, đi loạng choạng hay lú lẫn (chuyển sang HAPE/HACE)."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Acute Altitude Illness (2024)"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "hape_altitude",
+    "emergency_note": "CẤP CỨU ĐỘ CAO: Phù phổi độ cao diễn biến tử vong nhanh. Bắt buộc HẠ ĐỘ CAO NGAY LẬP TỨC (có người hỗ trợ, hạn chế gắng sức tối đa) và cấp oxy nếu có.",
+    "steps": [
+      "Hạ độ cao ngay lập tức xuống ít nhất 500–1000 mét (hoặc đến khi triệu chứng cải thiện rõ); hạn chế nạn nhân tự mang vác nặng hoặc gắng sức.",
+      "Cho nạn nhân ngồi tựa lưng cao (tư thế nửa nằm nửa ngồi) để dễ thở hơn và giữ ấm cơ thể.",
+      "Nếu đoàn có bình oxy y tế hoặc túi tăng áp Gamow bag, sử dụng ngay trong lúc chuẩn bị hạ độ cao.",
+      "Đưa đến cơ sở y tế gần nhất ngay khi xuống vùng thấp hơn."
+    ],
+    "do_not": [
+      "Không trì hoãn hạ độ cao để chờ qua đêm tại trại.",
+      "Không để nạn nhân tự đi xuống một mình không người đi kèm."
+    ],
+    "when_to_evacuate": [
+      "Hạ độ cao và chuyển cấp cứu y tế ngay lập tức."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — Prevention and Treatment of Acute Altitude Illness (HAPE)"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "hace_altitude",
+    "emergency_note": "CẤP CỨU TỐI KHẨN ĐỘ CAO: Phù não độ cao đe dọa tính mạng trong vài giờ. HẠ ĐỘ CAO KHẨN CẤP NGAY LẬP TỨC, bất kể ngày hay đêm, và chuyển viện cấp cứu.",
+    "steps": [
+      "Tổ chức hạ độ cao khẩn cấp ngay lập tức xuống ít nhất 500–1000 mét với sự hỗ trợ dìu hoặc khiêng cáng của đồng đội.",
+      "Giữ ấm nạn nhân, hỗ trợ thở oxy y tế (nếu mang theo) và giữ đường thở thông thoáng.",
+      "Luôn có người giám sát 1 kèm 1 bên cạnh nạn nhân do nguy cơ lú lẫn và ngã vực."
+    ],
+    "do_not": [
+      "Tuyệt đối không ngủ lại ở độ cao hiện tại để theo dõi thêm.",
+      "Không để nạn nhân tự đi xuống một mình."
+    ],
+    "when_to_evacuate": [
+      "Hạ độ cao và đưa đi cấp cứu ngay lập tức."
+    ],
+    "sources": [
+      "WMS Clinical Practice Guidelines — High-Altitude Cerebral Edema (HACE)"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "venomous_snakebite",
+    "emergency_note": "CẤP CỨU RẮN CẮN: Đưa nạn nhân đến cơ sở y tế có huyết thanh kháng nọc càng sớm càng tốt. Giữ nạn nhân bình tĩnh và bất động chi bị cắn.",
+    "steps": [
+      "Di chuyển nạn nhân ra khỏi vùng nguy hiểm (tránh bị cắn lại); giúp nạn nhân nằm/ngồi yên và trấn an để giảm nhịp tim.",
+      "Tháo bỏ ngay nhẫn, đồng hồ, vòng tay hoặc giày dép chật trước khi chi sưng nề.",
+      "Rửa nhẹ bề mặt da bằng nước sạch/xà phòng (không chà xát) và băng che nhẹ bằng gạc sạch.",
+      "Bất động chi bị cắn bằng nẹp gỗ/vải ở tư thế ngang tim hoặc thấp hơn tim nhẹ, giữ chi không cử động và khiêng/dìu nạn nhân tới cơ sở y tế (ghi lại giờ bị cắn và mô tả/ảnh rắn từ xa nếu an toàn)."
+    ],
+    "do_not": [
+      "Tuyệt đối không rạch vết cắn, không dùng miệng hút nọc độc, không chích lể.",
+      "Không buộc garo thắt chặt làm hoại tử chi và không đắp lá cây, đá lạnh lên vết cắn.",
+      "Không cố đuổi theo bắt hoặc đánh rắn để tránh thêm người bị cắn."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu ngay lập tức trong mọi trường hợp nghi ngờ rắn độc cắn."
+    ],
+    "sources": [
+      "WHO Guidelines for the Management of Snakebites",
+      "Bộ Y tế VN — Hướng dẫn xử trí rắn độc cắn",
+      "WMS Snakebite Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "non_venomous_bite",
+    "emergency_note": "",
+    "steps": [
+      "Kiểm tra kỹ dấu hiệu toàn thân và tiến triển sưng đau tại chỗ (nếu không chắc rắn không độc, hãy xử trí theo quy trình rắn độc cắn).",
+      "Rửa sạch vết cắn dưới vòi nước sạch với xà phòng nhẹ trong vài phút.",
+      "Sát khuẩn ngoài da bằng Povidone-iodine và phủ gạc sạch.",
+      "Theo dõi sát vùng cắn trong 6–12 giờ về dấu hiệu sưng lan, bầm tím, sụp mí hoặc khó thở."
+    ],
+    "do_not": [
+      "Không rạch da hoặc đắp thuốc dân gian lên vết cắn.",
+      "Không chủ quan bỏ qua tiêm phòng uốn ván hoặc theo dõi nhiễm trùng sau chuyến đi."
+    ],
+    "when_to_evacuate": [
+      "Vết cắn bắt đầu sưng lan nhanh, đau nhức tăng dần, chảy máu lâu cầm hoặc xuất hiện hoa mắt, buồn nôn, khó thở.",
+      "Vết cắn do động vật có vú (chó rừng, khỉ, dơi, chồn) cần đến cơ sở y tế tiêm phòng dại và uốn ván."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Animal Bites)",
+      "Bộ Y tế VN"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "bee_wasp_sting",
+    "emergency_note": "",
+    "steps": [
+      "Di chuyển nhanh ra xa khu vực tổ ong để tránh bị đốt nhiều nốt.",
+      "Nếu còn ngòi ong dính trên da, dùng cạnh thẻ nhựa/móng tay khẩy gạt ngang để lấy ngòi ra nhẹ nhàng.",
+      "Rửa sạch vùng da bị đốt bằng nước sạch và xà phòng.",
+      "Chườm lạnh 10–15 phút để giảm sưng và đau rát; theo dõi sát dấu hiệu dị ứng toàn thân trong 30–60 phút đầu."
+    ],
+    "do_not": [
+      "Không dùng nhíp bóp vào túi nọc ở đầu ngòi vì sẽ đẩy thêm nọc vào da.",
+      "Không gãi mạnh gây trầy xước nhiễm trùng."
+    ],
+    "when_to_evacuate": [
+      "Xuất hiện mề đay toàn thân, sưng môi/mắt, khàn tiếng, khó thở (chuyển sang sốc phản vệ).",
+      "Bị đốt nhiều nốt cùng lúc (trên 10 nốt) hoặc bị đốt vùng miệng, họng, mắt."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Insect Stings)",
+      "WMS Wilderness First Aid"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "anaphylaxis",
+    "emergency_note": "CẤP CỨU TỐI KHẨN — SỐC PHẢN VỆ: Đường thở có thể phù nề tắc nghẽn trong vài phút. Sử dụng bút tiêm Adrenaline (EpiPen) ngay nếu nạn nhân có sẵn và chuyển cấp cứu khẩn cấp.",
+    "steps": [
+      "Loại bỏ ngay tác nhân gây dị ứng nếu còn (gạt ngòi ong, ngừng ăn thực phẩm nghi ngờ).",
+      "Nếu nạn nhân mang theo bút tiêm tự động Epinephrine (Adrenaline), hỗ trợ tiêm bắp mặt ngoài đùi ngay lập tức.",
+      "Đặt nạn nhân nằm ngửa, kê cao hai chân (nếu khó thở nhiều có thể cho ngồi tựa nhẹ nhưng không đứng dậy đột ngột).",
+      "Nới lỏng cổ áo, theo dõi sát hô hấp và chuẩn bị sơ tán khẩn cấp đến cơ sở y tế gần nhất."
+    ],
+    "do_not": [
+      "Không cho nạn nhân đứng dậy hoặc tự đi bộ vì dễ tụt huyết áp đột ngột dẫn tới ngừng tim.",
+      "Không chỉ uống thuốc kháng dị ứng thông thường (như Loratadine/Cetirizine) để thay thế cấp cứu trong sốc phản vệ."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu khẩn cấp ngay lập tức ngay cả khi triệu chứng tạm giảm sau tiêm Epinephrine."
+    ],
+    "sources": [
+      "Bộ Y tế VN — Thông tư 51/2017/TT-BYT Hướng dẫn xử trí phản vệ",
+      "WMS Practice Guidelines — Anaphylaxis"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "leech_bite",
+    "emergency_note": "",
+    "steps": [
+      "Gỡ vắt/đỉa bằng cách dùng móng tay hoặc cạnh thẻ nhựa đẩy nhẹ phần giác hút ở đầu vắt trượt khỏi da (hoặc thấm chút nước muối/thuốc chống côn trùng DEET vào đầu vắt để nó tự nhả).",
+      "Rửa sạch vết cắn bằng nước sạch và sát khuẩn nhẹ.",
+      "Do chất chống đông trong nước bọt vắt, máu có thể rỉ nhẹ 15–30 phút: dùng gạc sạch hoặc băng cá nhân ép nhẹ trực tiếp lên vết cắn.",
+      "Kiểm tra lại quần áo, tất, kẽ chân để đảm bảo không còn sót vắt bám."
+    ],
+    "do_not": [
+      "Không giật mạnh đột ngột làm đứt miệng vắt sót lại trong da gây ngứa và nhiễm trùng kéo dài.",
+      "Không đốt lửa trực tiếp trên da để đuổi vắt."
+    ],
+    "when_to_evacuate": [
+      "Vắt chui vào mũi, họng, tai hoặc mắt (cần nhân viên y tế gắp an toàn).",
+      "Chảy máu không cầm sau khi ép chặt 30 phút hoặc vết cắn sưng mủ sau vài ngày."
+    ],
+    "sources": [
+      "WMS Wilderness Dermatology — Leech Bites",
+      "Kinh nghiệm xử trí an toàn thực địa kiểm lâm/y tế rừng núi"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "tick_bite",
+    "emergency_note": "",
+    "steps": [
+      "Dùng nhíp đầu nhỏ kẹp sát bề mặt da nhất có thể (ngay phần đầu ve bám vào da).",
+      "Kéo thẳng lên từ từ với lực đều, ổn định để lấy nguyên vẹn cả con ve ra khỏi da.",
+      "Rửa kỹ vị trí bám và tay bằng xà phòng, nước sạch rồi sát khuẩn bằng cồn/Povidone-iodine.",
+      "Theo dõi vùng da và thân nhiệt trong 2–3 tuần sau chuyến đi."
+    ],
+    "do_not": [
+      "Không vặn xoắn mạnh nhíp làm đứt đầu ve găm lại dưới da.",
+      "Không bóp nát thân ve bằng tay trần và không bôi dầu hỏa, sơn móng tay hay châm lửa vào ve."
+    ],
+    "when_to_evacuate": [
+      "Xuất hiện ban đỏ hình bia bắn lan rộng quanh vết cắn, vết loét đóng vảy đen hoặc sốt cao, đau đầu, đau mỏi người sau chuyến đi (nguy cơ sốt mò/bệnh do ve truyền)."
+    ],
+    "sources": [
+      "CDC / WMS Guidelines — Tick Removal and Tick-Borne Illness"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "poisonous_plant_dermatitis",
+    "emergency_note": "",
+    "steps": [
+      "Tránh xa bụi cây lạ; dùng nước sạch dội rửa nhẹ nhàng vùng da tiếp xúc càng sớm càng tốt để rửa trôi nhựa/lông ngứa (nhớ rửa cả dưới móng tay).",
+      "Thay bỏ quần áo hoặc khăn có dính nhựa cây (tránh chạm tay trực tiếp vào mặt ngoài vải bẩn).",
+      "Nếu dính lông ngứa (như lá han): có thể dùng băng keo dán nhẹ lên bề mặt da rồi bóc ra để kéo bớt lông ngứa trước khi rửa.",
+      "Chườm khăn mát sạch để dịu cơn rát ngứa; giữ vùng da thoáng sạch."
+    ],
+    "do_not": [
+      "Không gãi mạnh vì dễ làm nhựa cây lan rộng và gây trầy xước nhiễm trùng da.",
+      "Không chọc vỡ các mụn nước do viêm da tiếp xúc."
+    ],
+    "when_to_evacuate": [
+      "Phồng rộp lan rộng vùng mặt, mắt, bộ phận sinh dục hoặc kèm khó thở, sưng mặt (nghi phản ứng dị ứng nặng)."
+    ],
+    "sources": [
+      "WMS Wilderness Dermatology — Contact Dermatitis",
+      "IFRC First Aid Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "acute_diarrhea",
+    "emergency_note": "",
+    "steps": [
+      "Bù nước và điện giải ngay bằng Oresol pha đúng chuẩn với nước đun sôi để nguội/nước đóng chai.",
+      "Giữ ấm vùng bụng, nghỉ ngơi và hạn chế đồ ăn nhiều dầu mỡ, cay nóng hoặc sữa tươi.",
+      "Ăn nhẹ thức ăn mềm, dễ tiêu (cháo loãng, bánh quy nhạt) khi bụng êm hơn.",
+      "Kiểm tra lại nguồn nước uống của cả đoàn và khử khuẩn bằng đun sôi hoặc viên lọc nước."
+    ],
+    "do_not": [
+      "Không nhịn uống nước vì sợ đi ngoài nhiều.",
+      "Không tự ý dùng thuốc cầm tiêu chảy (Loperamide) nếu có sốt cao hoặc phân nhầy máu."
+    ],
+    "when_to_evacuate": [
+      "Tiêu chảy kéo dài quá 48 giờ, đi ngoài rất nhiều lần kèm khát lả, sốt cao hoặc phân có máu/nhầy."
+    ],
+    "sources": [
+      "WHO / Bộ Y tế VN — Xử trí tiêu chảy cấp",
+      "WMS Water Disinfection & GI Illness Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "food_poisoning",
+    "emergency_note": "",
+    "steps": [
+      "Ngừng ăn ngay thực phẩm nghi ngờ ôi thiu và cảnh báo các thành viên khác trong đoàn.",
+      "Khi vừa nôn xong, để dạ dày nghỉ 15–20 phút rồi nhấp từng ngụm rất nhỏ nước Oresol hoặc nước sạch (mỗi 5 phút 1–2 ngụm).",
+      "Nằm nghỉ nghiêng người nếu còn buồn nôn nhiều để tránh hít sặc.",
+      "Giữ ấm cơ thể và theo dõi tần suất nôn, tiêu chảy và thân nhiệt."
+    ],
+    "do_not": [
+      "Không cố móc họng gây nôn nếu người bệnh đã lả hoặc không tỉnh táo.",
+      "Không uống một cốc nước đầy ngay sau khi nôn vì kích thích nôn tiếp."
+    ],
+    "when_to_evacuate": [
+      "Nôn liên tục không giữ được nước trong hơn 6–8 giờ, sốt cao trên 38.5°C, đau bụng dữ dội khu trú hoặc đi ngoài phân máu."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Food Poisoning)",
+      "Bộ Y tế VN — Hướng dẫn phòng chống ngộ độc thực phẩm"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "severe_gi_dehydration",
+    "emergency_note": "CẤP CỨU MẤT NƯỚC NẶNG / NGHI TẢ LỴ: Nguy cơ sốc giảm thể tích và nhiễm khuẩn huyết. Khẩn trương bù Oresol liên tục từng ngụm nhỏ và đưa đi cấp cứu truyền dịch.",
+    "steps": [
+      "Cho người bệnh nằm nghỉ ở nơi ấm kín gió, chuẩn bị phương án hạ sơn/chuyển y tế sớm nhất.",
+      "Nếu còn tỉnh và uống được: kiên trì bón từng thìa nhỏ Oresol (5–10 ml mỗi 2–3 phút) liên tục.",
+      "Giữ vệ sinh tuyệt đối chất thải xa nguồn nước suối và rửa tay sạch cho người chăm sóc.",
+      "Theo dõi sát mạch, tri giác và lượng nước tiểu trong quá trình vận chuyển."
+    ],
+    "do_not": [
+      "Không dùng thuốc cầm ỉa (Loperamide) khi nghi lỵ trực khuẩn (phân nhầy máu, sốt).",
+      "Không trì hoãn sơ tán nếu bệnh nhân không uống được nước hoặc mắt trũng, lơ mơ."
+    ],
+    "when_to_evacuate": [
+      "Chuyển cấp cứu y tế ngay để được truyền dịch tĩnh mạch và kháng sinh phù hợp."
+    ],
+    "sources": [
+      "WHO Diarrhoeal Disease Treatment Guidelines",
+      "Bộ Y tế VN"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "gastritis_reflux",
+    "emergency_note": "",
+    "steps": [
+      "Dừng leo dốc, nới lỏng thắt lưng hoặc đai bụng balo đang siết chặt dạ dày.",
+      "Ngồi thẳng lưng hoặc kê cao đầu khi nghỉ, không nằm sấp hoặc nằm ngửa ngay.",
+      "Nhấp từng ngụm nhỏ nước ấm và ăn chút bánh mì nhạt, cháo ấm hoặc gói thuốc dạ dày cá nhân nếu có chỉ định sẵn.",
+      "Tránh đồ chua, cay, cà phê đặc và không để bụng quá đói khi đi tiếp."
+    ],
+    "do_not": [
+      "Không uống rượu, trà đặc, cà phê hoặc nước ngọt có gas lúc đang đau thượng vị.",
+      "Không tự ý dùng thuốc giảm đau kháng viêm (Ibuprofen/Aspirin) vì làm nặng thêm loét dạ dày."
+    ],
+    "when_to_evacuate": [
+      "Đau thượng vị kèm đau thắt ngực, vã mồ hôi lạnh, khó thở (cần loại trừ bệnh tim mạch).",
+      "Nôn ra máu đỏ/nâu đen hoặc đi ngoài phân đen sệt."
+    ],
+    "sources": [
+      "Bộ Y tế VN — Hướng dẫn chăm sóc bệnh lý tiêu hóa ban đầu"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "wound_infection",
+    "emergency_note": "",
+    "steps": [
+      "Rửa tay sạch, tháo băng cũ và rửa vết thương nhẹ nhàng bằng nước sạch ấm hoặc nước muối sinh lý.",
+      "Sát khuẩn ngoài da quanh rìa vết thương bằng Povidone-iodine.",
+      "Che phủ lại bằng gạc vô khuẩn khô sạch; thay băng mỗi ngày hoặc ngay khi bị ướt bẩn.",
+      "Đánh dấu rìa vùng da đỏ bằng bút để theo dõi xem vết đỏ có lan rộng thêm không."
+    ],
+    "do_not": [
+      "Không tự ý nặn bóp ổ mủ bằng tay bẩn giữa rừng.",
+      "Không dùng lại băng bẩn hoặc đắp lá thuốc không rõ nguồn gốc."
+    ],
+    "when_to_evacuate": [
+      "Vùng đỏ sưng lan rộng nhanh ngoài vạch đánh dấu, xuất hiện vệt đỏ chạy dọc theo chi, sốt cao, ớn lạnh hoặc đau nhức dữ dội."
+    ],
+    "sources": [
+      "WMS Wilderness Wound Management Guidelines",
+      "IFRC First Aid Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "asthma_bronchospasm",
+    "emergency_note": "CẤP CỨU HÔ HẤP: Co thắt phế quản có thể gây suy hô hấp nhanh. Dùng ngay thuốc xịt cắt cơn của người bệnh nếu có và ngừng vận động hoàn toàn.",
+    "steps": [
+      "Cho người bệnh ngừng di chuyển ngay, ngồi thẳng lưng hơi cúi nhẹ về phía trước (tư thế đặt tay lên đầu gối giúp dễ thở).",
+      "Giúp người bệnh lấy và xịt ngay thuốc giãn phế quản cắt cơn (thường là ống xịt màu xanh Salbutamol) theo đúng liều bác sĩ đã dặn.",
+      "Giữ bình tĩnh, hướng dẫn thở chậm bằng mũi và chúm môi thở ra từ từ; tránh khói bếp trại và gió lạnh lùa thẳng vào mặt.",
+      "Nếu không đỡ sau 10–15 phút, liên hệ cứu hộ y tế và chuẩn bị sơ tán."
+    ],
+    "do_not": [
+      "Không bắt người bệnh nằm ngửa xuống đất khi đang khó thở dữ dội.",
+      "Không tiếp tục hành trình lên dốc hoặc khu vực khói bụi, khí lạnh."
+    ],
+    "when_to_evacuate": [
+      "Không có thuốc cắt cơn hoặc thuốc xịt không cải thiện sau 15 phút.",
+      "Khó nói hết câu ngắn, môi hoặc đầu ngón tay tím tái, lơ mơ hoặc kiệt sức thở."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Asthma Attack)",
+      "GINA Asthma First Aid Protocol"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "hypoglycemia",
+    "emergency_note": "CẤP CỨU HẠ ĐƯỜNG HUYẾT: Tụt đường huyết nặng nhanh chóng gây hôn mê. Bổ sung đường hấp thu nhanh ngay lập tức nếu người bệnh còn tỉnh táo và nuốt được.",
+    "steps": [
+      "Ngừng vận động ngay, cho người bệnh ngồi hoặc nằm ở chỗ an toàn.",
+      "Nếu người bệnh TỈNH TÁO và nuốt tốt: cho ngậm/uống ngay 15–20g đường nhanh (3–4 viên kẹo ngọt, 1–2 thìa đường/mật ong, hoặc nửa lon nước ngọt có đường / gel năng lượng).",
+      "Chờ 15 phút kiểm tra lại; nếu vẫn run choáng, lặp lại thêm 1 lần đường nhanh.",
+      "Khi đã tỉnh táo hơn, cho ăn thêm tinh bột chậm (bánh mì, cơm nắm, lương khô) để giữ đường huyết ổn định."
+    ],
+    "do_not": [
+      "TUYỆT ĐỐI KHÔNG nhét kẹo, mật ong hay đổ nước đường vào miệng nếu người bệnh đang lơ mơ, co giật hoặc bất tỉnh (nguy cơ nghẹt thở).",
+      "Không tiếp tục leo núi khi chưa ăn bù tinh bột chậm và nghỉ đủ khỏe."
+    ],
+    "when_to_evacuate": [
+      "Người bệnh lơ mơ, co giật, bất tỉnh (đặt nằm nghiêng an toàn và cấp cứu ngay).",
+      "Triệu chứng không cải thiện sau 2 lần bổ sung đường nhanh."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Diabetic Emergencies)",
+      "Bộ Y tế VN — Hướng dẫn xử trí hạ đường huyết"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "cardiac_chest_pain",
+    "emergency_note": "CẤP CỨU TIM MẠCH TỐI KHẨN: Đau thắt ngực nghi nhồi máu cơ tim có nguy cơ ngừng tim đột ngột. Nghỉ ngơi bất động hoàn toàn và gọi cấp cứu ngay.",
+    "steps": [
+      "Yêu cầu người bệnh dừng mọi vận động ngay lập tức, ngồi tựa lưng thoải mái (khoảng 45 độ) ở nơi thoáng mát và nới lỏng cổ áo, dây lưng.",
+      "Trấn an tinh thần để giảm gánh nặng cho tim; kiểm tra xem người bệnh có mang theo thuốc tim mạch cấp cứu (như Nitroglycerin ngậm dưới lưỡi do bác sĩ kê sẵn) không.",
+      "Nếu người bệnh tỉnh táo, không dị ứng Aspirin và không có tiền sử xuất huyết dạ dày, có thể cân nhắc nhai 1 viên Aspirin theo hướng dẫn sơ cứu tim mạch tiêu chuẩn (nếu có nhân viên y tế tư vấn qua điện thoại thì xác nhận trước).",
+      "Gọi cứu hộ khẩn cấp; theo dõi liên tục nhịp thở và sẵn sàng ép tim ngoài lồng ngực (CPR) nếu người bệnh bất tỉnh và ngừng thở."
+    ],
+    "do_not": [
+      "Tuyệt đối không để người bệnh tự đi bộ xuống núi hoặc tự lái xe.",
+      "Không cạo gió, chích máu đầu ngón tay hay kéo xốc người bệnh dậy."
+    ],
+    "when_to_evacuate": [
+      "Gọi cứu hộ y tế và sơ tán cấp cứu ngay lập tức với mọi cơn đau ép ngực kéo dài trên 5–10 phút."
+    ],
+    "sources": [
+      "AHA / IFRC First Aid Guidelines — Suspected Heart Attack",
+      "Bộ Y tế VN"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "syncope_fainting",
+    "emergency_note": "",
+    "steps": [
+      "Đỡ người bệnh nằm xuống nhẹ nhàng trên mặt phẳng thoáng mát, nới lỏng cổ áo và thắt lưng.",
+      "Kê cao hai chân khoảng 20–30 cm (nếu không nghi chấn thương cột sống hoặc chân) để máu dồn về não.",
+      "Kiểm tra nhịp thở và giữ đường thở thông thoáng; lau mát nhẹ vùng trán.",
+      "Khi tỉnh lại, cho nằm nghỉ thêm ít nhất 10–15 phút, sau đó ngồi dậy thật từ từ và nhấp từng ngụm nước đường/điện giải."
+    ],
+    "do_not": [
+      "Không xốc nách kéo người vừa ngất đứng bật dậy ngay.",
+      "Không vây kín xung quanh gây ngột ngạt, không tạt mạnh nước lạnh vào mặt hoặc đổ nước vào miệng khi chưa tỉnh hẳn."
+    ],
+    "when_to_evacuate": [
+      "Không tỉnh lại sau 1–2 phút (đặt nằm nghiêng an toàn và xử trí như bất tỉnh cấp cứu).",
+      "Ngất xảy ra khi đang gắng sức mạnh kèm đau ngực, đánh trống ngực, có bệnh tim mạch hoặc bị chấn thương đầu khi ngã."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Fainting)",
+      "WMS Wilderness First Aid"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "thermal_burn",
+    "emergency_note": "",
+    "steps": [
+      "Tách nạn nhân khỏi nguồn nhiệt (dập lửa, cởi bỏ quần áo/trang sức quanh vùng bỏng nếu vải không bị dính chặt vào da).",
+      "Làm mát ngay vùng bỏng dưới dòng nước sạch mát (không quá lạnh) liên tục trong ít nhất 15–20 phút.",
+      "Sau khi làm mát, dùng gạc vô khuẩn không dính hoặc màng bọc thực phẩm sạch phủ hờ lên vết bỏng để giữ ẩm và tránh nhiễm trùng.",
+      "Giữ ấm phần cơ thể còn lại và cho uống nước lọc/Oresol nếu nạn nhân tỉnh táo."
+    ],
+    "do_not": [
+      "Tuyệt đối không bôi kem đánh răng, nước mắm, mỡ trăn, dầu gió hay lá giã lên vết bỏng.",
+      "Không chườm đá lạnh trực tiếp và không chọc vỡ các nốt phồng rộp.",
+      "Không giật mạnh quần áo đang dính chặt vào thịt."
+    ],
+    "when_to_evacuate": [
+      "Vết bỏng diện tích rộng (lớn hơn lòng bàn tay nạn nhân), bỏng sâu cháy sém/trắng bệch không thấy đau.",
+      "Bỏng ở mặt, cổ, bàn tay, bàn chân, vùng khớp hoặc bộ phận sinh dục."
+    ],
+    "sources": [
+      "IFRC International First Aid Guidelines (Burns)",
+      "Bộ Y tế VN — Hướng dẫn sơ cứu bỏng"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  },
+  {
+    "disease_id": "carbon_monoxide_poisoning",
+    "emergency_note": "CẤP CỨU NGỘ ĐỘC KHÍ CO: Đưa ngay tất cả mọi người ra khỏi lều kín đến nơi thoáng khí và dập tắt bếp/than ngay lập tức.",
+    "steps": [
+      "Mở toang cửa lều và nhanh chóng đưa tất cả nạn nhân ra khu vực thoáng gió tự nhiên (người cứu chú ý an toàn bản thân).",
+      "Dập tắt hoàn toàn bếp gas, bếp cồn hoặc than sưởi trong lều.",
+      "Nếu nạn nhân tỉnh: cho nằm/ngồi nghỉ hít thở không khí trong lành và giữ ấm cơ thể bằng áo khoác bên ngoài lều.",
+      "Nếu nạn nhân lơ mơ hoặc bất tỉnh nhưng còn thở: đặt nằm nghiêng an toàn, theo dõi hô hấp liên tục và gọi cấp cứu y tế."
+    ],
+    "do_not": [
+      "Không để nạn nhân tiếp tục nằm ngủ trong lều kín dù đã tắt bếp nếu lều chưa thông gió hoàn toàn.",
+      "Không bao giờ nấu nướng hoặc sưởi bằng than củi, bếp gas trong lều kín không thông gió."
+    ],
+    "when_to_evacuate": [
+      "Mọi trường hợp nghi ngộ độc khí CO có đau đầu nhiều, buồn nôn, lơ mơ, chóng mặt hoặc bất tỉnh đều cần đưa đi cơ sở y tế kiểm tra oxy và theo dõi."
+    ],
+    "sources": [
+      "WMS Wilderness Safety — Carbon Monoxide Poisoning in Tents",
+      "CDC Carbon Monoxide Emergency Guidelines"
+    ],
+    "reviewer": "Cần bác sĩ/chuyên viên y tế thẩm định trước khi phát hành chính thức"
+  }
+]

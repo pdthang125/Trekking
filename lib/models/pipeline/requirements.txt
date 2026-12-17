@@ -1,0 +1,16 @@
+# Dependencies for Trekking Offline First-Aid Model Pipeline
+# Install inside your Python virtual environment:
+#   pip install -r requirements.txt
+
+numpy>=1.26.0
+scipy>=1.11.0
+scikit-learn>=1.4.0
+pydantic>=2.6.0
+groq>=0.11.0
+torch>=2.2.0
+transformers>=4.40.0
+sentence-transformers>=3.0.0
+onnx>=1.16.0
+onnxruntime>=1.18.0
+optimum>=1.20.0
+python-dotenv>=1.0.0

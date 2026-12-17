@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../../data/datasources/first_aid_ai_service.dart';
+import '../../domain/entities/first_aid_entities.dart';
 import '../../domain/usecases/first_aid_usecases.dart';
 import '../../../../core/usecases/usecase.dart';
 import 'first_aid_states_events.dart';
@@ -10,7 +12,7 @@ export 'first_aid_states_events.dart';
 
 @injectable
 class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
-  final PredictFirstAidUseCase predictUseCase;
+  final FirstAidAiService service;
   final GetAllFirstAidGuidesUseCase getAllGuidesUseCase;
   final SearchFirstAidGuidesUseCase searchGuidesUseCase;
   final GetFirstAidGuideByIdUseCase getGuideByIdUseCase;
@@ -18,7 +20,7 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
   final FlutterTts _tts = FlutterTts();
 
   FirstAidBlocHandler({
-    required this.predictUseCase,
+    required this.service,
     required this.getAllGuidesUseCase,
     required this.searchGuidesUseCase,
     required this.getGuideByIdUseCase,
@@ -31,6 +33,16 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
     on<SpeakGuideEvent>(_onSpeak);
     on<StopSpeakingEvent>(_onStopSpeaking);
 
+    on<ConfirmSymptoms>((event, emit) async {
+      emit(const FirstAidLoading());
+      try {
+        emit(FirstAidLoaded(
+            guides: await service.rank(event.selection), isFromAI: true));
+      } catch (_) {
+        emit(const FirstAidError(
+            message: 'Không thể xếp hạng. Hãy mở cẩm nang.'));
+      }
+    });
     _initTts();
   }
 
@@ -58,18 +70,22 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
     Emitter<FirstAidState> emit,
   ) async {
     emit(const FirstAidLoading());
-    final result = await predictUseCase(PredictParams(
-      symptomText: event.symptomText,
-      useOnDevice: event.useOnDevice,
-    ));
-    result.fold(
-      (failure) => emit(FirstAidError(message: failure.message)),
-      (guides) => emit(FirstAidLoaded(
-        guides: guides,
-        query: event.symptomText,
-        isFromAI: true,
-      )),
-    );
+    try {
+      final result = event.symptomText.isEmpty
+          ? null
+          : await service.extract(event.symptomText);
+      final catalog = await service.catalog;
+      emit(ReviewSymptoms([
+        for (final s in catalog)
+          Symptom(id: s.id, name: s.name, nameVi: s.name, category: s.group)
+      ], {
+        if (result != null)
+          for (final s in result.extractedSymptoms) s.symptomId: !s.isNegated
+      }));
+    } catch (_) {
+      emit(const FirstAidError(
+          message: 'Không thể phân tích. Hãy mở cẩm nang.'));
+    }
   }
 
   Future<void> _onSearch(
@@ -109,7 +125,7 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
       emit(FirstAidSpeaking(guide: guide, currentStep: i));
       final text = 'Bước ${i + 1}: ${guide.steps[i].instructionVi}';
       await _tts.speak(text);
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
     }
   }
 

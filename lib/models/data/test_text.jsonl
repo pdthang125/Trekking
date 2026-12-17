@@ -1,0 +1,242 @@
+{"text": "Bạn mình vừa hụt chân ngã lăn xuống khe đá, đầu gối sưng to quá", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_joint_pain_swelling", "negated": false}]}
+{"text": "Leo đồi trọc giữa trưa nắng như thiêu, người cứ choáng váng hoa mắt", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "Trời mưa dầm lạnh thấu xương từ trưa tới giờ, cả nhóm rét run lập cập", "labels": [{"id": "ctx_cold_wet", "negated": false}, {"id": "sym_uncontrollable_shivering", "negated": false}]}
+{"text": "Tụi mình đang ở trạm nghỉ 3100m, đầu bỗng đau âm ỉ và khó ngủ cả đêm", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_headache", "negated": false}, {"id": "sym_insomnia_altitude", "negated": false}]}
+{"text": "Đi qua bụi rậm bị rắn cạp nia cắn vào cổ chân, giờ mí mắt cứ sụp xuống", "labels": [{"id": "ctx_animal_bite", "negated": false}, {"id": "sym_ptosis_droopy_eyelids", "negated": false}]}
+{"text": "Vô tình đụng tổ ong rừng bị chích mấy phát, chỗ đốt nhức buốt mà ko còn ngòi", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_local_pain_burning", "negated": false}, {"id": "sym_stinger_embedded", "negated": true}]}
+{"text": "Rừng ẩm toàn vắt, vừa tháo tất ra thấy 2 con vắt bám hút máu căng tròn", "labels": [{"id": "ctx_leech_forest", "negated": false}, {"id": "sym_attached_worm_sucker", "negated": false}]}
+{"text": "Chạm vào lá ngứa bên đường giờ bắp chân nổi ban đỏ rộp nước ngứa rát", "labels": [{"id": "ctx_plant_contact", "negated": false}, {"id": "sym_contact_blisters_itch", "negated": false}]}
+{"text": "Đang đun trà thì ấm nước sôi nghiêng đổ lên bàn chân, da đỏ rát phồng rộp", "labels": [{"id": "ctx_burn_exposure", "negated": false}, {"id": "sym_burn_blister_redness", "negated": false}]}
+{"text": "Nấu lẩu bằng bếp gas mini trong lều đóng kín, giờ ai cũng nhức đầu với buồn nôn", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_headache", "negated": false}, {"id": "sym_nausea", "negated": false}]}
+{"text": "Chân sưng phồng ở mắt cá, bầm tím một mảng lớn nhưng không gãy biến dạng", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_bruising_hematoma", "negated": false}, {"id": "sym_limb_deformity", "negated": true}]}
+{"text": "Chảy máu nhiều ko cầm được ở vết cắt sâu cẳng tay", "labels": [{"id": "sym_profuse_bleeding", "negated": false}, {"id": "sym_deep_laceration", "negated": false}]}
+{"text": "Không bị sốt cao, cũng không thấy tiêu chảy nữa", "labels": [{"id": "sym_high_fever", "negated": true}, {"id": "sym_watery_diarrhea", "negated": true}]}
+{"text": "Bắp chân bị chuột rút cứng đơ, chân không nhấc lên nổi nữa", "labels": [{"id": "sym_muscle_cramp_spasm", "negated": false}, {"id": "sym_unable_bear_weight", "negated": false}]}
+{"text": "Đau đầu dữ dội tăng dần sau va đập mạnh, kèm nôn ói hai lần", "labels": [{"id": "sym_severe_worsening_headache", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_vomiting", "negated": false}]}
+{"text": "Ngã dập lưng xuống rễ cây, cổ gáy đau dữ dội nhưng tay chân chưa bị tê bì", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_back_neck_pain", "negated": false}, {"id": "sym_limb_numbness_paralysis", "negated": true}]}
+{"text": "Cẳng chân gãy hở thấy rõ đầu xương trắng lòi qua da", "labels": [{"id": "sym_bone_protrusion", "negated": false}]}
+{"text": "Lúc trượt ngã nghe kêu rắc rất giòn ở cổ tay, sờ thấy lạo xạo", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_crepitus_grating", "negated": false}]}
+{"text": "Trầy xước nhẹ ngoài khuỷu tay rớm ít máu thôi, ko rách sâu", "labels": [{"id": "sym_minor_skin_scrape", "negated": false}, {"id": "sym_deep_laceration", "negated": true}]}
+{"text": "Bất tỉnh vài phút sau cú rơi, giờ tỉnh rồi nhưng vẫn lú lẫn hỏi không nhớ gì", "labels": [{"id": "sym_loss_of_consciousness", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_confusion_disorientation", "negated": false}]}
+{"text": "Đi loạng choạng như người say ở độ cao 3500m, mắt nhìn đôi nhòe hết", "labels": [{"id": "sym_ataxia_loss_balance", "negated": false}, {"id": "ctx_high_altitude", "negated": false}, {"id": "sym_vision_blurring", "negated": false}]}
+{"text": "Gót chân bị phồng rộp bóng nước đau rát mỗi lần đặt bước", "labels": [{"id": "sym_foot_blister", "negated": false}]}
+{"text": "Vết trầy từ ba ngày trước nay sưng nóng đỏ lan rộng và rỉ mủ vàng", "labels": [{"id": "sym_pus_warm_wound", "negated": false}]}
+{"text": "Đau bụng quặn từng cơn dữ dội rồi đi cầu phân lỏng có máu nhầy", "labels": [{"id": "sym_abdominal_pain", "negated": false}, {"id": "sym_bloody_mucus_stool", "negated": false}]}
+{"text": "Nóng rát vùng thượng vị kèm ợ chua, lại chướng bụng đầy hơi nữa", "labels": [{"id": "sym_epigastric_burning", "negated": false}, {"id": "sym_bloating_indigestion", "negated": false}]}
+{"text": "Uống ngụm nước nào vô cũng nôn hết nước sạch ra ngoài, khát khô cổ", "labels": [{"id": "sym_poor_oral_intake", "negated": false}, {"id": "sym_dry_mouth_thirst", "negated": false}]}
+{"text": "Cả ngày nay tiểu ít mà nước tiểu sẫm màu như trà đặc", "labels": [{"id": "sym_dark_low_urine", "negated": false}]}
+{"text": "Khó thở quá trời, ngực tức nặng thắt lại lan lên vai trái", "labels": [{"id": "sym_shortness_of_breath", "negated": false}, {"id": "sym_chest_pain_pressure", "negated": false}, {"id": "sym_radiating_chest_pain", "negated": false}]}
+{"text": "Ngồi nghỉ yên vẫn khó thở dữ dội kèm ho khạc đờm bọt hồng", "labels": [{"id": "sym_dyspnea_at_rest", "negated": false}, {"id": "sym_cough_frothy_sputum", "negated": false}]}
+{"text": "Hít gió lạnh xong lên cơn hen thở khò khè rít lên từng hồi", "labels": [{"id": "sym_wheezing", "negated": false}]}
+{"text": "Nhịp thở nhanh nông gấp gáp, môi và đầu ngón tay tím tái hết rồi", "labels": [{"id": "sym_rapid_breathing", "negated": false}, {"id": "sym_cyanosis_pale_lips", "negated": false}]}
+{"text": "Tim đập nhanh đánh trống ngực thình thịch, vã mồ hôi lạnh toát", "labels": [{"id": "sym_rapid_palpitations", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}]}
+{"text": "Sau khi bị ong đốt thấy nghẹn cổ họng khàn tiếng, mặt và môi sưng vù", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_throat_swelling_hoarse", "negated": false}, {"id": "sym_facial_lip_swelling", "negated": false}]}
+{"text": "Nổi mề đay mẩn đỏ khắp người, may mà không khó thở", "labels": [{"id": "sym_hives_widespread_rash", "negated": false}, {"id": "sym_shortness_of_breath", "negated": true}]}
+{"text": "Đói cồn cào vã mồ hôi, hai tay run rẩy bủn rủn không cầm nổi gậy", "labels": [{"id": "sym_hunger_sweating_hypo", "negated": false}, {"id": "sym_trembling_shakiness", "negated": false}]}
+{"text": "Mệt lả đuối sức rã rời ko lê bước thêm dc nữa", "labels": [{"id": "sym_extreme_weakness", "negated": false}]}
+{"text": "Người trong lều kín tự nhiên lơ mơ buồn ngủ bất thường", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_cherry_red_or_drowsy", "negated": false}]}
+{"text": "Nắng gắt làm đổ mồ hôi đầm đìa ướt hết áo nhưng da chưa khô nóng", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_heavy_sweating", "negated": false}, {"id": "sym_hot_dry_skin", "negated": true}]}
+{"text": "Da nóng bừng khô ran không ra mồ hôi, sốt 40 độ kèm nói sảng", "labels": [{"id": "sym_hot_dry_skin", "negated": false}, {"id": "sym_high_fever", "negated": false}, {"id": "sym_confusion_disorientation", "negated": false}]}
+{"text": "Trời lạnh cóng làm ngừng run dù vẫn rét buốt, cơ tay chân cứng đơ", "labels": [{"id": "ctx_cold_wet", "negated": false}, {"id": "sym_stopped_shivering_stiff", "negated": false}]}
+{"text": "Nói lắp bắp phản ứng chậm chạp nhưng chưa bị bất tỉnh", "labels": [{"id": "sym_slurred_speech", "negated": false}, {"id": "sym_loss_of_consciousness", "negated": true}]}
+{"text": "Đột ngột lên cơn co giật mạnh toàn thân, răng cắn chặt", "labels": [{"id": "sym_seizure", "negated": false}]}
+{"text": "Chỗ rắn cắn hằn rõ 2 dấu răng nanh, sưng phù lan nhanh lên bắp chân", "labels": [{"id": "ctx_animal_bite", "negated": false}, {"id": "sym_puncture_fang_marks", "negated": false}, {"id": "sym_rapid_limb_swelling", "negated": false}]}
+{"text": "Vết vắt cắn nhỏ mà rỉ máu lâu mãi không chịu cầm", "labels": [{"id": "ctx_leech_forest", "negated": false}, {"id": "sym_oozing_bleeding_bite", "negated": false}]}
+{"text": "Bị ve rừng bám chặt vào da sau tai, quanh vết cắn đỏ ngứa một nốt nhỏ", "labels": [{"id": "sym_attached_tick", "negated": false}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "Ong chích ở cổ tay còn dính ngòi ong đen trên da", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_stinger_embedded", "negated": false}]}
+{"text": "Lên núi cao thấy chán ăn ngang bụng, chẳng buồn ăn cơm tối", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_loss_of_appetite", "negated": false}]}
+{"text": "Hết chóng mặt rồi, đau đầu cũng đỡ hẳn", "labels": [{"id": "sym_dizziness_vertigo", "negated": true}, {"id": "sym_headache", "negated": true}]}
+{"text": "Không hề có dấu răng nanh, chỉ là vết xước nhẹ ngoài da", "labels": [{"id": "sym_puncture_fang_marks", "negated": true}, {"id": "sym_minor_skin_scrape", "negated": false}]}
+{"text": "Chưa từng ngất xỉu, không bị co giật gì cả", "labels": [{"id": "sym_loss_of_consciousness", "negated": true}, {"id": "sym_seizure", "negated": true}]}
+{"text": "Đã hết buồn nôn nhưng vẫn còn đau bụng lâm râm", "labels": [{"id": "sym_nausea", "negated": true}, {"id": "sym_abdominal_pain", "negated": false}]}
+{"text": "Ko bị khò khè, nhưng tim đập nhanh hồi hộp quá", "labels": [{"id": "sym_wheezing", "negated": true}, {"id": "sym_rapid_palpitations", "negated": false}]}
+{"text": "chan dau nhuc khop goi khi xuong doc, khong chong chan duoc", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_unable_bear_weight", "negated": false}]}
+{"text": "bi tieu chay phan long nhieu lan tu trua, ko thay mau trong phan", "labels": [{"id": "sym_watery_diarrhea", "negated": false}, {"id": "sym_bloody_mucus_stool", "negated": true}]}
+{"text": "troi ret buot uot sung quan ao sau con mua rung", "labels": [{"id": "ctx_cold_wet", "negated": false}]}
+{"text": "di duoi nang gat ca chieu, do mo hoi dam dia va khat nuoc kho mieng", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_heavy_sweating", "negated": false}, {"id": "sym_dry_mouth_thirst", "negated": false}]}
+{"text": "bi ran can vao ban chan nhung khong bi kho tho hay mo mat", "labels": [{"id": "ctx_animal_bite", "negated": false}, {"id": "sym_shortness_of_breath", "negated": true}, {"id": "sym_vision_blurring", "negated": true}]}
+{"text": "cho ong dot sung not nho do ngua tai cho thoi", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "vua bi te nga dap dau xuong da, gio thay toi sam mat may", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "mat tai nhot trang bech, mo hoi lanh toat ra khap tran", "labels": [{"id": "sym_cyanosis_pale_lips", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}]}
+{"text": "Không bị sụp mí mắt, không thấy mờ mắt luôn", "labels": [{"id": "sym_ptosis_droopy_eyelids", "negated": true}, {"id": "sym_vision_blurring", "negated": true}]}
+{"text": "Chẳng hề thấy đau tức ngực hay khó thở khi nghỉ", "labels": [{"id": "sym_chest_pain_pressure", "negated": true}, {"id": "sym_dyspnea_at_rest", "negated": true}]}
+{"text": "Hết sốt rồi nhưng vết thương vẫn chảy mủ vàng và sưng nóng", "labels": [{"id": "sym_high_fever", "negated": true}, {"id": "sym_pus_warm_wound", "negated": false}]}
+{"text": "Đỡ chuột rút rồi nhưng bắp chân vẫn còn ê", "labels": [{"id": "sym_muscle_cramp_spasm", "negated": true}]}
+{"text": "Không phải chảy máu nhiều đâu, chỉ rỉ máu ít ở chỗ vắt cắn", "labels": [{"id": "sym_profuse_bleeding", "negated": true}, {"id": "ctx_leech_forest", "negated": false}]}
+{"text": "Không thấy đầu xương lòi ra ngoài, nhưng tay bị cong lệch trục", "labels": [{"id": "sym_bone_protrusion", "negated": true}, {"id": "sym_limb_deformity", "negated": false}]}
+{"text": "Thở không nổi luôn, lồng ngực nghẹt cứng lại", "labels": [{"id": "sym_shortness_of_breath", "negated": false}]}
+{"text": "Nước uống vô là ói ra sạch, không giữ nổi trong bụng", "labels": [{"id": "sym_poor_oral_intake", "negated": false}]}
+{"text": "Đi không vững nữa, cứ bước là chao đảo muốn ngã", "labels": [{"id": "sym_ataxia_loss_balance", "negated": false}]}
+{"text": "Mắt không mở to nổi vì mí sụp xuống sau khi bị rắn mổ", "labels": [{"id": "sym_ptosis_droopy_eyelids", "negated": false}, {"id": "ctx_animal_bite", "negated": false}]}
+{"text": "Cơn đau ngực ko đỡ chút nào, vẫn lan lên vai trái", "labels": [{"id": "sym_chest_pain_pressure", "negated": false}, {"id": "sym_radiating_chest_pain", "negated": false}]}
+{"text": "Sốt vẫn chưa hạ, người nóng ran 39.5 độ", "labels": [{"id": "sym_high_fever", "negated": false}]}
+{"text": "Bụng quặn đau từ sáng vẫn chưa khỏi, kèm tiêu chảy nhiều lần", "labels": [{"id": "sym_abdominal_pain", "negated": false}, {"id": "sym_watery_diarrhea", "negated": false}]}
+{"text": "Khớp cổ chân sưng đau không giảm, bầm tím quanh mắt cá", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_bruising_hematoma", "negated": false}]}
+{"text": "Lên tới độ cao 2800m bị nhức đầu với buồn nôn, nhưng ko bị mất ngủ", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_headache", "negated": false}, {"id": "sym_nausea", "negated": false}, {"id": "sym_insomnia_altitude", "negated": true}]}
+{"text": "Đau thượng vị nóng rát kèm ợ chua, ko có đi ngoài phân lỏng", "labels": [{"id": "sym_epigastric_burning", "negated": false}, {"id": "sym_watery_diarrhea", "negated": true}]}
+{"text": "Bị bỏng lửa trại ở cẳng chân, da phồng rộp đỏ rát lắm", "labels": [{"id": "ctx_burn_exposure", "negated": false}, {"id": "sym_burn_blister_redness", "negated": false}]}
+{"text": "Sưởi than trong lều đóng kín cửa, giờ chóng mặt và lơ mơ buồn ngủ", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}, {"id": "sym_cherry_red_or_drowsy", "negated": false}]}
+{"text": "Vết rách sâu ở bắp đùi há rộng miệng, may mà máu ko phun tia", "labels": [{"id": "sym_deep_laceration", "negated": false}, {"id": "sym_profuse_bleeding", "negated": true}]}
+{"text": "Hai chân mất cảm giác tê rần sau cú té ngã, đau buốt cột sống", "labels": [{"id": "sym_limb_numbness_paralysis", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_back_neck_pain", "negated": false}]}
+{"text": "Chân bị phồng rộp bóng nước, xỏ giày vào là rát bỏng", "labels": [{"id": "sym_foot_blister", "negated": false}]}
+{"text": "Quệt trúng cây lá lạ trong rừng, cánh tay nổi mụn nước ngứa dữ dội", "labels": [{"id": "ctx_plant_contact", "negated": false}, {"id": "sym_contact_blisters_itch", "negated": false}]}
+{"text": "Dưới trời nắng gắt bị mệt lả kiệt sức, nhưng vẫn đổ mồ hôi nhiều", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_extreme_weakness", "negated": false}, {"id": "sym_heavy_sweating", "negated": false}]}
+{"text": "Mặt trắng bệch môi tím tái, tim đập rất nhanh và khó thở", "labels": [{"id": "sym_cyanosis_pale_lips", "negated": false}, {"id": "sym_rapid_palpitations", "negated": false}, {"id": "sym_shortness_of_breath", "negated": false}]}
+{"text": "Nôn ói nhiều lần sau khi ăn, bụng chướng đầy hơi khó chịu", "labels": [{"id": "sym_vomiting", "negated": false}, {"id": "sym_bloating_indigestion", "negated": false}]}
+{"text": "Tê liệt hai chân không cử động được sau khi ngã từ mỏm đá", "labels": [{"id": "sym_limb_numbness_paralysis", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}]}
+{"text": "Mất phương hướng lú lẫn không nhận ra đồng đội, lại nói sảng nữa", "labels": [{"id": "sym_confusion_disorientation", "negated": false}]}
+{"text": "Nghe tiếng rắc ở xương ống chân lúc va đập mạnh", "labels": [{"id": "sym_crepitus_grating", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}]}
+{"text": "Sưng mặt phù mí mắt nhanh lắm kèm nổi mề đay khắp cổ và ngực", "labels": [{"id": "sym_facial_lip_swelling", "negated": false}, {"id": "sym_hives_widespread_rash", "negated": false}]}
+{"text": "Nghẹn cổ họng khàn giọng khó nuốt sau khi ăn đồ lạ", "labels": [{"id": "sym_throat_swelling_hoarse", "negated": false}]}
+{"text": "Đói lả tụt đường huyết làm tay run lẩy bẩy và toát mồ hôi lạnh", "labels": [{"id": "sym_hunger_sweating_hypo", "negated": false}, {"id": "sym_trembling_shakiness", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}]}
+{"text": "Ho sù sụ ra đờm bọt hồng trên núi cao, ngồi nghỉ cũng khó thở", "labels": [{"id": "sym_cough_frothy_sputum", "negated": false}, {"id": "ctx_high_altitude", "negated": false}, {"id": "sym_dyspnea_at_rest", "negated": false}]}
+{"text": "Không bị nổi mề đay, cũng không bị sưng mặt môi gì hết", "labels": [{"id": "sym_hives_widespread_rash", "negated": true}, {"id": "sym_facial_lip_swelling", "negated": true}]}
+{"text": "Đã hết nôn mửa rồi nhưng vẫn còn mệt lả và chán ăn", "labels": [{"id": "sym_vomiting", "negated": true}, {"id": "sym_extreme_weakness", "negated": false}, {"id": "sym_loss_of_appetite", "negated": false}]}
+{"text": "Không thấy bầm tím quanh khớp, chỉ đau nhẹ đầu gối khi bước", "labels": [{"id": "sym_bruising_hematoma", "negated": true}, {"id": "sym_joint_pain_swelling", "negated": false}]}
+{"text": "Chưa có dấu hiệu nhiễm trùng mủ, vết xước khô ráo bt", "labels": [{"id": "sym_pus_warm_wound", "negated": true}, {"id": "sym_minor_skin_scrape", "negated": false}]}
+{"text": "Không phải rắn cắn đâu, chỉ bị ong vò vẽ chích một nốt đau buốt", "labels": [{"id": "ctx_animal_bite", "negated": true}, {"id": "ctx_insect_sting", "negated": false}, {"id": "sym_local_pain_burning", "negated": false}]}
+{"text": "Cả buổi chiều ko thấy đi tiểu, môi khô nứt nẻ vì khát nước", "labels": [{"id": "sym_dark_low_urine", "negated": false}, {"id": "sym_dry_mouth_thirst", "negated": false}]}
+{"text": "Chân trái sưng vù lan nhanh từ bàn chân lên gối sau khi bị rắn đớp", "labels": [{"id": "sym_rapid_limb_swelling", "negated": false}, {"id": "ctx_animal_bite", "negated": false}]}
+{"text": "Lội suối dính đầy vắt, chỗ vắt cắn cứ rỉ máu mãi ko đông", "labels": [{"id": "ctx_leech_forest", "negated": false}, {"id": "sym_oozing_bleeding_bite", "negated": false}]}
+{"text": "Bị ve bám dính chặt vào da đùi, lấy tay gạt ko rớt", "labels": [{"id": "sym_attached_tick", "negated": false}]}
+{"text": "Sau cú đập đầu giờ đầu nhức dữ dội như búa bổ và nhìn mờ", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_severe_worsening_headache", "negated": false}, {"id": "sym_vision_blurring", "negated": false}]}
+{"text": "Xương cẳng tay lệch hẳn trục, đầu xương lòi ra ngoài da", "labels": [{"id": "sym_limb_deformity", "negated": false}, {"id": "sym_bone_protrusion", "negated": false}]}
+{"text": "Thở rít khò khè và thở gấp nông liên tục", "labels": [{"id": "sym_wheezing", "negated": false}, {"id": "sym_rapid_breathing", "negated": false}]}
+{"text": "Trời mưa lạnh ướt hết đồ mà tự dưng bạn ấy ngừng run rồi, người cứng đơ", "labels": [{"id": "ctx_cold_wet", "negated": false}, {"id": "sym_stopped_shivering_stiff", "negated": false}]}
+{"text": "Nói ngọng líu lưỡi chậm chạp sau khi dầm mưa lạnh nhiều giờ", "labels": [{"id": "sym_slurred_speech", "negated": false}, {"id": "ctx_cold_wet", "negated": false}]}
+{"text": "Bạn ấy ngất xỉu lịm đi giữa đường mòn nhưng ko bị co giật", "labels": [{"id": "sym_loss_of_consciousness", "negated": false}, {"id": "sym_seizure", "negated": true}]}
+{"text": "Phân toàn nước đi liên tục năm sáu lần kèm đau quặn bụng", "labels": [{"id": "sym_watery_diarrhea", "negated": false}, {"id": "sym_abdominal_pain", "negated": false}]}
+{"text": "Phân có lẫn máu đỏ nhầy và người đang sốt cao 39 độ", "labels": [{"id": "sym_bloody_mucus_stool", "negated": false}, {"id": "sym_high_fever", "negated": false}]}
+{"text": "Đau rát bỏng vết đốt ngay ngón tay nhưng ko có sưng lan nhanh", "labels": [{"id": "sym_local_pain_burning", "negated": false}, {"id": "sym_rapid_limb_swelling", "negated": true}]}
+{"text": "Đầu đau nhẹ thôi chứ không đau đầu dữ dội, nhưng buồn ngủ lơ mơ trong lều", "labels": [{"id": "sym_headache", "negated": false}, {"id": "sym_severe_worsening_headache", "negated": true}, {"id": "sym_cherry_red_or_drowsy", "negated": false}]}
+{"text": "Đứng dậy là tối sầm mắt mũi muốn xỉu, nhưng chưa ngất", "labels": [{"id": "sym_dizziness_vertigo", "negated": false}, {"id": "sym_loss_of_consciousness", "negated": true}]}
+{"text": "Chân không chịu lực được chút nào, mắt cá sưng to lắm", "labels": [{"id": "sym_unable_bear_weight", "negated": false}, {"id": "sym_joint_pain_swelling", "negated": false}]}
+{"text": "Không hề nôn ói, chỉ cảm thấy mắc ói lợm giọng chút thôi", "labels": [{"id": "sym_vomiting", "negated": true}, {"id": "sym_nausea", "negated": false}]}
+{"text": "Còn sót ngòi ong dính trên da ở chỗ đốt đỏ ngứa", "labels": [{"id": "sym_stinger_embedded", "negated": false}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "Đau thắt giữa ngực không đỡ, mồ hôi lạnh vã ra đầm đìa", "labels": [{"id": "sym_chest_pain_pressure", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}]}
+{"text": "Đau lan từ ngực lên cổ hàm và cánh tay trái", "labels": [{"id": "sym_radiating_chest_pain", "negated": false}]}
+{"text": "Sốt cao nhưng người vẫn đổ mồ hôi nhiều chứ ko bị khô nóng", "labels": [{"id": "sym_high_fever", "negated": false}, {"id": "sym_heavy_sweating", "negated": false}, {"id": "sym_hot_dry_skin", "negated": true}]}
+{"text": "Da khô nóng rực ko ra một giọt mồ hôi nào dưới trời nắng gắt", "labels": [{"id": "sym_hot_dry_skin", "negated": false}, {"id": "ctx_hot_sun", "negated": false}]}
+{"text": "Đi lên độ cao 3000m thấy mất ngủ trắng đêm với chán ăn", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_insomnia_altitude", "negated": false}, {"id": "sym_loss_of_appetite", "negated": false}]}
+{"text": "ko bi dau lung dau co gi het, chi tray xuoc nhe ngoai da", "labels": [{"id": "sym_back_neck_pain", "negated": true}, {"id": "sym_minor_skin_scrape", "negated": false}]}
+{"text": "chua thay sung mu hay sot, chi bi phong rop got chan", "labels": [{"id": "sym_pus_warm_wound", "negated": true}, {"id": "sym_high_fever", "negated": true}, {"id": "sym_foot_blister", "negated": false}]}
+{"text": "bi chuot rut cang co dui kem met la kiet suc", "labels": [{"id": "sym_muscle_cramp_spasm", "negated": false}, {"id": "sym_extreme_weakness", "negated": false}]}
+{"text": "vet cat rach sau rong nhung mau khong phun thanh tia", "labels": [{"id": "sym_deep_laceration", "negated": false}, {"id": "sym_profuse_bleeding", "negated": true}]}
+{"text": "chay mau o at tham uot het ao khong cam mau noi", "labels": [{"id": "sym_profuse_bleeding", "negated": false}]}
+{"text": "co 2 dau cham rang nanh tren mu ban chan sau khi bi ran mo", "labels": [{"id": "sym_puncture_fang_marks", "negated": false}, {"id": "ctx_animal_bite", "negated": false}]}
+{"text": "cham la han trong rung bi noi mun nuoc ngua rat thanh vet", "labels": [{"id": "ctx_plant_contact", "negated": false}, {"id": "sym_contact_blisters_itch", "negated": false}]}
+{"text": "bi bong nuoc soi o tay da do rat va phong bong nuoc", "labels": [{"id": "ctx_burn_exposure", "negated": false}, {"id": "sym_burn_blister_redness", "negated": false}]}
+{"text": "dot bep ga trong leu kin cua thay kho tho va chong mat", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_shortness_of_breath", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "khong bi tieu chay, chi bi day bung chuong hoi kem o chua", "labels": [{"id": "sym_watery_diarrhea", "negated": true}, {"id": "sym_bloating_indigestion", "negated": false}, {"id": "sym_epigastric_burning", "negated": false}]}
+{"text": "khong uong duoc nuoc cu uong vao la oi het ra", "labels": [{"id": "sym_poor_oral_intake", "negated": false}]}
+{"text": "khat nuoc kho mieng qua ma nuoc tieu vang dam rat it", "labels": [{"id": "sym_dry_mouth_thirst", "negated": false}, {"id": "sym_dark_low_urine", "negated": false}]}
+{"text": "tim dap loan nhip danh trong nguc kem run tay chan", "labels": [{"id": "sym_rapid_palpitations", "negated": false}, {"id": "sym_trembling_shakiness", "negated": false}]}
+{"text": "bi tut duong huyet doi con cao va mo mat chong mat", "labels": [{"id": "sym_hunger_sweating_hypo", "negated": false}, {"id": "sym_vision_blurring", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "ngoi yen khong lam gi van kho tho du doi kem moi tim tai", "labels": [{"id": "sym_dyspnea_at_rest", "negated": false}, {"id": "sym_cyanosis_pale_lips", "negated": false}]}
+{"text": "ho nhieu ra bot hong voi tho gap nong lien tuc", "labels": [{"id": "sym_cough_frothy_sputum", "negated": false}, {"id": "sym_rapid_breathing", "negated": false}]}
+{"text": "di loang choang mat thang bang roi nga dap nguoi xuong da", "labels": [{"id": "sym_ataxia_loss_balance", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}]}
+{"text": "bi lu lan noi sang khong nho ten minh la ai nua", "labels": [{"id": "sym_confusion_disorientation", "negated": false}]}
+{"text": "lên cơn co giật sùi bọt mép sau khi sốt cao 40 độ dưới nắng", "labels": [{"id": "sym_seizure", "negated": false}, {"id": "sym_high_fever", "negated": false}, {"id": "ctx_hot_sun", "negated": false}]}
+{"text": "bị vắt cắn sau cổ, con vắt vẫn bám chặt hút máu trên da", "labels": [{"id": "ctx_leech_forest", "negated": false}, {"id": "sym_attached_worm_sucker", "negated": false}]}
+{"text": "hết run cầm cập rồi nhưng vẫn lạnh cóng, cơ thể cứng đơ", "labels": [{"id": "sym_stopped_shivering_stiff", "negated": false}]}
+{"text": "không hề bị lú lẫn hay nói lắp, chỉ thấy run lạnh thôi", "labels": [{"id": "sym_confusion_disorientation", "negated": true}, {"id": "sym_slurred_speech", "negated": true}, {"id": "sym_uncontrollable_shivering", "negated": false}]}
+{"text": "chỉ bị sưng mắt cá chân sau cú trẹo chân, ko nghe tiếng rắc gì cả", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_crepitus_grating", "negated": true}]}
+{"text": "mặt và môi sưng vều lên, cổ họng nghẹn lại nói khàn đặc", "labels": [{"id": "sym_facial_lip_swelling", "negated": false}, {"id": "sym_throat_swelling_hoarse", "negated": false}]}
+{"text": "vết thương cũ không còn rỉ mủ nữa, đã đỡ sưng đỏ rồi", "labels": [{"id": "sym_pus_warm_wound", "negated": true}]}
+{"text": "đau khớp gối dữ dội khi xuống dốc, chân không chống đất nổi", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_unable_bear_weight", "negated": false}]}
+{"text": "không có con ve nào bám trên da, chỉ nổi nốt đỏ ngứa nhỏ", "labels": [{"id": "sym_attached_tick", "negated": true}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "cả hai chân tê bì mất cảm giác từ lúc ngã xuống khe", "labels": [{"id": "sym_limb_numbness_paralysis", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}]}
+{"text": "tay bị biến dạng cong gập, nghe tiếng xương lạo xạo khi chạm", "labels": [{"id": "sym_limb_deformity", "negated": false}, {"id": "sym_crepitus_grating", "negated": false}]}
+{"text": "đã hết đau bụng, cũng không còn buồn nôn hay đi ngoài nữa", "labels": [{"id": "sym_abdominal_pain", "negated": true}, {"id": "sym_nausea", "negated": true}, {"id": "sym_watery_diarrhea", "negated": true}]}
+{"text": "bị rắn cắn nhưng không thấy dấu răng nanh, chỉ trầy nhẹ", "labels": [{"id": "ctx_animal_bite", "negated": false}, {"id": "sym_puncture_fang_marks", "negated": true}, {"id": "sym_minor_skin_scrape", "negated": false}]}
+{"text": "nhịp tim bt, không thấy đau ngực, chỉ hơi mệt lả vì nắng nóng", "labels": [{"id": "sym_chest_pain_pressure", "negated": true}, {"id": "sym_extreme_weakness", "negated": false}, {"id": "ctx_hot_sun", "negated": false}]}
+{"text": "vẫn còn khó thở khi ngồi nghỉ, không đỡ chút nào", "labels": [{"id": "sym_dyspnea_at_rest", "negated": false}]}
+{"text": "bị ong đốt ở tai, còn ngòi ong găm lại và đau buốt tại chỗ", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_stinger_embedded", "negated": false}, {"id": "sym_local_pain_burning", "negated": false}]}
+{"text": "tiêu chảy phân lỏng toàn nước nhiều lần kèm nôn ói liên tục", "labels": [{"id": "sym_watery_diarrhea", "negated": false}, {"id": "sym_vomiting", "negated": false}]}
+{"text": "người bủn rủn run tay chân kèm đói cồn cào vã mồ hôi", "labels": [{"id": "sym_trembling_shakiness", "negated": false}, {"id": "sym_hunger_sweating_hypo", "negated": false}]}
+{"text": "không bị phồng rộp chân, nhưng bắp chân chuột rút đau quá", "labels": [{"id": "sym_foot_blister", "negated": true}, {"id": "sym_muscle_cramp_spasm", "negated": false}]}
+{"text": "bị ngã đập đầu xong đau đầu dữ dội tăng dần và bất tỉnh lúc nãy", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_severe_worsening_headache", "negated": false}, {"id": "sym_loss_of_consciousness", "negated": false}]}
+{"text": "da ở cẳng chân bị bỏng nước sôi đỏ rát, chưa bị rách sâu", "labels": [{"id": "ctx_burn_exposure", "negated": false}, {"id": "sym_burn_blister_redness", "negated": false}, {"id": "sym_deep_laceration", "negated": true}]}
+{"text": "lên độ cao lớn thấy đầu nặng đau, chán ăn và hơi mắc ói", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_headache", "negated": false}, {"id": "sym_loss_of_appetite", "negated": false}, {"id": "sym_nausea", "negated": false}]}
+{"text": "chỗ bị cắn không rỉ máu nữa, nhưng sưng nề lan nhanh lên cổ chân", "labels": [{"id": "sym_oozing_bleeding_bite", "negated": true}, {"id": "sym_rapid_limb_swelling", "negated": false}]}
+{"text": "ngồi cạnh bếp than trong lều kín bị lơ mơ buồn ngủ với nhức đầu", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_cherry_red_or_drowsy", "negated": false}, {"id": "sym_headache", "negated": false}]}
+{"text": "nổi mề đay ngứa khắp thân kèm thở khò khè rít lên", "labels": [{"id": "sym_hives_widespread_rash", "negated": false}, {"id": "sym_wheezing", "negated": false}]}
+{"text": "đầu gối bầm tím sau va đập nhưng vẫn đứng vững được", "labels": [{"id": "sym_bruising_hematoma", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_unable_bear_weight", "negated": true}]}
+{"text": "vết thương sâu ở cẳng chân lộ đầu xương, chảy máu nhiều ko cầm được", "labels": [{"id": "sym_deep_laceration", "negated": false}, {"id": "sym_bone_protrusion", "negated": false}, {"id": "sym_profuse_bleeding", "negated": false}]}
+{"text": "mắt tối sầm chóng mặt kèm vã mồ hôi lạnh rồi ngất xỉu thoáng qua", "labels": [{"id": "sym_dizziness_vertigo", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}, {"id": "sym_loss_of_consciousness", "negated": false}]}
+{"text": "không hề đau rát thượng vị hay ợ chua, chỉ hơi đầy hơi nhẹ", "labels": [{"id": "sym_epigastric_burning", "negated": true}, {"id": "sym_bloating_indigestion", "negated": false}]}
+{"text": "chạm phải lá rừng ngứa giờ nổi mụn nước ngứa rát nhưng ko sưng mặt", "labels": [{"id": "ctx_plant_contact", "negated": false}, {"id": "sym_contact_blisters_itch", "negated": false}, {"id": "sym_facial_lip_swelling", "negated": true}]}
+{"text": "bắp chân không có vắt bám nữa, vết cắn đã cầm máu rồi", "labels": [{"id": "sym_attached_worm_sucker", "negated": true}, {"id": "sym_oozing_bleeding_bite", "negated": true}]}
+{"text": "phân không có máu nhầy nhưng vẫn tiêu chảy toàn nước nhiều lần", "labels": [{"id": "sym_bloody_mucus_stool", "negated": true}, {"id": "sym_watery_diarrhea", "negated": false}]}
+{"text": "bị dầm mưa lạnh cóng run cầm cập và nói lắp bắp chậm chạp", "labels": [{"id": "ctx_cold_wet", "negated": false}, {"id": "sym_uncontrollable_shivering", "negated": false}, {"id": "sym_slurred_speech", "negated": false}]}
+{"text": "không thấy tiếng rắc xương nhưng cổ chân sưng đau không bước nổi", "labels": [{"id": "sym_crepitus_grating", "negated": true}, {"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_unable_bear_weight", "negated": false}]}
+{"text": "cơn đau thắt ngực lan lên vai tay trái kèm khó thở và môi tím tái", "labels": [{"id": "sym_chest_pain_pressure", "negated": false}, {"id": "sym_radiating_chest_pain", "negated": false}, {"id": "sym_shortness_of_breath", "negated": false}, {"id": "sym_cyanosis_pale_lips", "negated": false}]}
+{"text": "một bên tay chân tê bì mất cảm giác kèm đau cột sống cổ", "labels": [{"id": "sym_limb_numbness_paralysis", "negated": false}, {"id": "sym_back_neck_pain", "negated": false}]}
+{"text": "lên cao trên 3000m thấy đi loạng choạng, đau đầu dữ dội và lú lẫn", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_ataxia_loss_balance", "negated": false}, {"id": "sym_severe_worsening_headache", "negated": false}, {"id": "sym_confusion_disorientation", "negated": false}]}
+{"text": "trời nắng nóng làm da khô rực không ra mồ hôi, sốt cao 40 độ", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_hot_dry_skin", "negated": false}, {"id": "sym_high_fever", "negated": false}]}
+{"text": "đã hết khát nước và tiểu bình thường lại rồi, không còn chóng mặt", "labels": [{"id": "sym_dry_mouth_thirst", "negated": true}, {"id": "sym_dizziness_vertigo", "negated": true}]}
+{"text": "ko bị bỏng, chỉ có bọng nước phồng rộp ở gót chân vì giày cọ", "labels": [{"id": "ctx_burn_exposure", "negated": true}, {"id": "sym_foot_blister", "negated": false}]}
+{"text": "vết xước cũ không chảy máu nhưng sưng nóng đỏ tấy và ra mủ đục", "labels": [{"id": "sym_minor_skin_scrape", "negated": false}, {"id": "sym_profuse_bleeding", "negated": true}, {"id": "sym_pus_warm_wound", "negated": false}]}
+{"text": "mờ mắt nhìn đôi sau khi bị rắn cắn, vết cắn có 2 chấm răng nanh", "labels": [{"id": "sym_vision_blurring", "negated": false}, {"id": "ctx_animal_bite", "negated": false}, {"id": "sym_puncture_fang_marks", "negated": false}]}
+{"text": "thở nhanh gấp nông và ho khạc đờm bọt hồng khi ở trên đỉnh cao", "labels": [{"id": "sym_rapid_breathing", "negated": false}, {"id": "sym_cough_frothy_sputum", "negated": false}, {"id": "ctx_high_altitude", "negated": false}]}
+{"text": "đã đỡ mệt lả nhưng vẫn còn chán ăn và hơi buồn nôn", "labels": [{"id": "sym_extreme_weakness", "negated": true}, {"id": "sym_loss_of_appetite", "negated": false}, {"id": "sym_nausea", "negated": false}]}
+{"text": "bụng đau quặn từng cơn sau ăn, nôn ói nhiều và không uống được nước", "labels": [{"id": "sym_abdominal_pain", "negated": false}, {"id": "sym_vomiting", "negated": false}, {"id": "sym_poor_oral_intake", "negated": false}]}
+{"text": "bị ve chó bám dính chặt ở bẹn, không bị sưng mặt hay khó thở", "labels": [{"id": "sym_attached_tick", "negated": false}, {"id": "sym_facial_lip_swelling", "negated": true}, {"id": "sym_shortness_of_breath", "negated": true}]}
+{"text": "chỉ đỏ ngứa một nốt nhỏ chỗ ong chích chứ không nổi mề đay", "labels": [{"id": "sym_local_redness_itch", "negated": false}, {"id": "ctx_insect_sting", "negated": false}, {"id": "sym_hives_widespread_rash", "negated": true}]}
+{"text": "đổ mồ hôi đầm đìa dưới nắng gắt rồi bị chuột rút hai bắp chân", "labels": [{"id": "sym_heavy_sweating", "negated": false}, {"id": "ctx_hot_sun", "negated": false}, {"id": "sym_muscle_cramp_spasm", "negated": false}]}
+{"text": "người không bị co giật nhưng mắt trợn choáng váng và ngất đi", "labels": [{"id": "sym_seizure", "negated": true}, {"id": "sym_dizziness_vertigo", "negated": false}, {"id": "sym_loss_of_consciousness", "negated": false}]}
+{"text": "cổ họng không còn nghẹn nữa, tiếng nói hết khàn rồi", "labels": [{"id": "sym_throat_swelling_hoarse", "negated": true}]}
+{"text": "tiểu ít và nước tiểu màu trà sẫm, miệng khô khốc khát nước", "labels": [{"id": "sym_dark_low_urine", "negated": false}, {"id": "sym_dry_mouth_thirst", "negated": false}]}
+{"text": "bước hụt lật cổ chân nghe tiếng rắc, chân biến dạng cong hẳn", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_crepitus_grating", "negated": false}, {"id": "sym_limb_deformity", "negated": false}]}
+{"text": "hết đau rát thượng vị rồi nhưng vẫn hơi đầy hơi chướng bụng", "labels": [{"id": "sym_epigastric_burning", "negated": true}, {"id": "sym_bloating_indigestion", "negated": false}]}
+{"text": "chân tay run rẩy bủn rủn kèm tim đập nhanh do đói cồn cào", "labels": [{"id": "sym_trembling_shakiness", "negated": false}, {"id": "sym_rapid_palpitations", "negated": false}, {"id": "sym_hunger_sweating_hypo", "negated": false}]}
+{"text": "bị rắn độc cắn ở cổ chân, sưng nề lan nhanh kèm đau buốt tại chỗ", "labels": [{"id": "ctx_animal_bite", "negated": false}, {"id": "sym_rapid_limb_swelling", "negated": false}, {"id": "sym_local_pain_burning", "negated": false}]}
+{"text": "trời lạnh buốt mưa ướt sũng khiến cơ cứng đơ và không còn run nữa", "labels": [{"id": "ctx_cold_wet", "negated": false}, {"id": "sym_stopped_shivering_stiff", "negated": false}]}
+{"text": "không hề có vết bầm tím hay chảy máu, chỉ đau tức ngực trái", "labels": [{"id": "sym_bruising_hematoma", "negated": true}, {"id": "sym_profuse_bleeding", "negated": true}, {"id": "sym_chest_pain_pressure", "negated": false}]}
+{"text": "đang leo núi cao bị mất ngủ liên tiếp 2 đêm kèm đau đầu và buồn nôn", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_insomnia_altitude", "negated": false}, {"id": "sym_headache", "negated": false}, {"id": "sym_nausea", "negated": false}]}
+{"text": "vết cắt sâu rộng ở bàn tay và máu chảy ồ ạt không cầm được", "labels": [{"id": "sym_deep_laceration", "negated": false}, {"id": "sym_profuse_bleeding", "negated": false}]}
+{"text": "nổi ban đỏ phồng rộp ngứa rát do quệt trúng bụi lá ngứa", "labels": [{"id": "sym_contact_blisters_itch", "negated": false}, {"id": "ctx_plant_contact", "negated": false}]}
+{"text": "bị bỏng nước sôi ở mu bàn tay, không có vết cắt sâu", "labels": [{"id": "ctx_burn_exposure", "negated": false}, {"id": "sym_burn_blister_redness", "negated": false}, {"id": "sym_deep_laceration", "negated": true}]}
+{"text": "nấu bếp gas trong lều kín làm cả nhóm lơ mơ buồn ngủ và chóng mặt", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_cherry_red_or_drowsy", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "vắt cắn trên bắp chân vừa rứt ra nhưng vết cắn rỉ máu hoài", "labels": [{"id": "ctx_leech_forest", "negated": false}, {"id": "sym_oozing_bleeding_bite", "negated": false}]}
+{"text": "không thấy lú lẫn hay mất phương hướng, chỉ hơi nhức đầu nhẹ", "labels": [{"id": "sym_confusion_disorientation", "negated": true}, {"id": "sym_headache", "negated": false}]}
+{"text": "chỗ ong đốt vẫn còn ngòi ong găm vào da, sưng đỏ ngứa tại chỗ", "labels": [{"id": "ctx_insect_sting", "negated": false}, {"id": "sym_stinger_embedded", "negated": false}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "đã khỏi hẳn tiêu chảy, cũng hết sốt cao và hết nôn ói rồi", "labels": [{"id": "sym_watery_diarrhea", "negated": true}, {"id": "sym_high_fever", "negated": true}, {"id": "sym_vomiting", "negated": true}]}
+{"text": "người kiệt sức mệt lả sau khi nôn thốc tháo và đi ngoài phân máu", "labels": [{"id": "sym_extreme_weakness", "negated": false}, {"id": "sym_vomiting", "negated": false}, {"id": "sym_bloody_mucus_stool", "negated": false}]}
+{"text": "phồng rộp da chân thành bọc nước to, chân không chống đất nổi", "labels": [{"id": "sym_foot_blister", "negated": false}, {"id": "sym_unable_bear_weight", "negated": false}]}
+{"text": "ngồi nghỉ vẫn khó thở dữ dội, thở khò khè và môi tím tái", "labels": [{"id": "sym_dyspnea_at_rest", "negated": false}, {"id": "sym_wheezing", "negated": false}, {"id": "sym_cyanosis_pale_lips", "negated": false}]}
+{"text": "trán toát mồ hôi lạnh, bụng đói cồn cào và nhìn mờ hoa mắt", "labels": [{"id": "sym_cold_clammy_sweat", "negated": false}, {"id": "sym_hunger_sweating_hypo", "negated": false}, {"id": "sym_vision_blurring", "negated": false}]}
+{"text": "đi đứng xiêu vẹo mất thăng bằng kèm nói lắp bắp phản ứng chậm", "labels": [{"id": "sym_ataxia_loss_balance", "negated": false}, {"id": "sym_slurred_speech", "negated": false}]}
+{"text": "không có chảy máu nhiều, chỉ trầy da ngoài đầu gối với bầm nhẹ", "labels": [{"id": "sym_profuse_bleeding", "negated": true}, {"id": "sym_minor_skin_scrape", "negated": false}, {"id": "sym_bruising_hematoma", "negated": false}]}
+{"text": "bị trượt ngã đập lưng vào đá, đau cột sống cổ lưng dữ dội và yếu liệt hai chân", "labels": [{"id": "ctx_trauma_fall", "negated": false}, {"id": "sym_back_neck_pain", "negated": false}, {"id": "sym_limb_numbness_paralysis", "negated": false}]}
+{"text": "vẫn còn khó thở nhiều lắm, không đỡ tí nào", "labels": [{"id": "sym_shortness_of_breath", "negated": false}]}
+{"text": "chưa hết đau đầu đâu, đầu vẫn nhức dữ dội tăng dần", "labels": [{"id": "sym_severe_worsening_headache", "negated": false}]}
+{"text": "ko bi chong mat hay buon non gi ca", "labels": [{"id": "sym_dizziness_vertigo", "negated": true}, {"id": "sym_nausea", "negated": true}]}
+{"text": "mới uống nước vào là ói sạch, ko uống dc nước nữa", "labels": [{"id": "sym_poor_oral_intake", "negated": false}]}
+{"text": "chan dau nhuc o khop goi nhung khong bi bong gan co chan", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}]}
+{"text": "đau rát bỏng vết thương do lửa trại táp vào cẳng chân", "labels": [{"id": "sym_local_pain_burning", "negated": false}, {"id": "ctx_burn_exposure", "negated": false}]}
+{"text": "đã hết run cầm cập nhưng cơ bắp vẫn còn lạnh run nhẹ? không, hết lạnh hẳn rồi", "labels": [{"id": "sym_uncontrollable_shivering", "negated": true}]}
+{"text": "cả bàn tay nổi mẩn đỏ theo vệt, phồng rộp ngứa rát sau khi quệt cây lạ", "labels": [{"id": "sym_contact_blisters_itch", "negated": false}, {"id": "ctx_plant_contact", "negated": false}]}
+{"text": "vết cắn trên đùi có 2 chấm răng nanh, máu rỉ lâu không tự cầm", "labels": [{"id": "sym_puncture_fang_marks", "negated": false}, {"id": "sym_oozing_bleeding_bite", "negated": false}]}
+{"text": "không bị liệt hay tê bì tay chân, chỉ đau lưng nhẹ thôi", "labels": [{"id": "sym_limb_numbness_paralysis", "negated": true}]}
+{"text": "tim đập nhanh hồi hộp đánh trống ngực kèm thở hụt hơi", "labels": [{"id": "sym_rapid_palpitations", "negated": false}, {"id": "sym_shortness_of_breath", "negated": false}]}
+{"text": "dưới nắng nóng gắt đổ mồ hôi nhiều quá nên bị chuột rút bắp chân", "labels": [{"id": "ctx_hot_sun", "negated": false}, {"id": "sym_heavy_sweating", "negated": false}, {"id": "sym_muscle_cramp_spasm", "negated": false}]}
+{"text": "lên cao 3400m bị mất ngủ cả đêm, sáng ra ăn không ngon miệng", "labels": [{"id": "ctx_high_altitude", "negated": false}, {"id": "sym_insomnia_altitude", "negated": false}, {"id": "sym_loss_of_appetite", "negated": false}]}
+{"text": "phân lỏng toàn nước nhiều lần nhưng không bị sốt cao", "labels": [{"id": "sym_watery_diarrhea", "negated": false}, {"id": "sym_high_fever", "negated": true}]}
+{"text": "vết thương cũ không sưng nóng, cũng ko chảy mủ gì cả", "labels": [{"id": "sym_pus_warm_wound", "negated": true}]}
+{"text": "bất tỉnh nhân sự mấy phút rồi mới mở mắt nhưng đầu đau dữ dội", "labels": [{"id": "sym_loss_of_consciousness", "negated": false}, {"id": "sym_severe_worsening_headache", "negated": false}]}
+{"text": "nói sảng lú lẫn mất phương hướng khi ở trên đỉnh núi cao", "labels": [{"id": "sym_confusion_disorientation", "negated": false}, {"id": "ctx_high_altitude", "negated": false}]}
+{"text": "bị ve bám chặt vào da nách, chỗ đó đỏ ngứa một nốt nhỏ", "labels": [{"id": "sym_attached_tick", "negated": false}, {"id": "sym_local_redness_itch", "negated": false}]}
+{"text": "bị vắt bám hút máu trên cổ chân khi lội qua khe suối ẩm", "labels": [{"id": "sym_attached_worm_sucker", "negated": false}, {"id": "ctx_leech_forest", "negated": false}]}
+{"text": "đau tức vùng thượng vị ợ chua kèm đầy hơi chướng bụng", "labels": [{"id": "sym_epigastric_burning", "negated": false}, {"id": "sym_bloating_indigestion", "negated": false}]}
+{"text": "không hề bị bỏng, chỉ bị phồng rộp bóng nước ở ngón chân", "labels": [{"id": "ctx_burn_exposure", "negated": true}, {"id": "sym_foot_blister", "negated": false}]}
+{"text": "cổ họng sưng nghẹn khàn tiếng và môi sưng vều lên sau khi bị ong đốt", "labels": [{"id": "sym_throat_swelling_hoarse", "negated": false}, {"id": "sym_facial_lip_swelling", "negated": false}, {"id": "ctx_insect_sting", "negated": false}]}
+{"text": "người không còn vã mồ hôi nữa mà da nóng bừng khô ran", "labels": [{"id": "sym_heavy_sweating", "negated": true}, {"id": "sym_hot_dry_skin", "negated": false}]}
+{"text": "đầu gối sưng to bầm tím và nghe tiếng rắc lúc ngã dốc", "labels": [{"id": "sym_joint_pain_swelling", "negated": false}, {"id": "sym_bruising_hematoma", "negated": false}, {"id": "sym_crepitus_grating", "negated": false}, {"id": "ctx_trauma_fall", "negated": false}]}
+{"text": "chỉ trầy xước nhẹ ngoài da đầu gối thôi chứ ko có lồi đầu xương", "labels": [{"id": "sym_minor_skin_scrape", "negated": false}, {"id": "sym_bone_protrusion", "negated": true}]}
+{"text": "thở khò khè và ngồi yên cũng khó thở dữ dội", "labels": [{"id": "sym_wheezing", "negated": false}, {"id": "sym_dyspnea_at_rest", "negated": false}]}
+{"text": "hít khói bếp than trong lều kín nên buồn ngủ lơ mơ và nhức đầu", "labels": [{"id": "ctx_enclosed_tent_stove", "negated": false}, {"id": "sym_cherry_red_or_drowsy", "negated": false}, {"id": "sym_headache", "negated": false}]}
+{"text": "đau ngực lan lên vai cổ hàm, người toát mồ hôi lạnh", "labels": [{"id": "sym_radiating_chest_pain", "negated": false}, {"id": "sym_cold_clammy_sweat", "negated": false}]}
+{"text": "mắt nhìn mờ nhìn đôi, kèm chóng mặt tối sầm mặt", "labels": [{"id": "sym_vision_blurring", "negated": false}, {"id": "sym_dizziness_vertigo", "negated": false}]}
+{"text": "cả ngày chưa đi tiểu giọt nào, khát nước khô miệng quá", "labels": [{"id": "sym_dark_low_urine", "negated": false}, {"id": "sym_dry_mouth_thirst", "negated": false}]}
+{"text": "không bị co giật, không sốt cao, chỉ đau bụng nhẹ", "labels": [{"id": "sym_seizure", "negated": true}, {"id": "sym_high_fever", "negated": true}, {"id": "sym_abdominal_pain", "negated": false}]}

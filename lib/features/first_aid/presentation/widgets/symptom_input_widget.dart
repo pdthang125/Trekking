@@ -2,29 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/first_aid_bloc.dart';
 
-/// Symptom text input with mic button for Speech-to-Text
+/// Symptom text input
 class SymptomInputWidget extends StatefulWidget {
-  const SymptomInputWidget({super.key});
+  const SymptomInputWidget({super.key, this.initialText});
+  final String? initialText;
 
   @override
   State<SymptomInputWidget> createState() => _SymptomInputWidgetState();
 }
 
 class _SymptomInputWidgetState extends State<SymptomInputWidget> {
-  final _controller = TextEditingController();
-  bool _isListening = false;
+  late final _controller = TextEditingController(text: widget.initialText);
 
-  void _onSubmit() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
+  void _onSubmit({bool manual = false}) {
+    final text = manual ? '' : _controller.text.trim();
+    FocusScope.of(context).unfocus();
+    if (context.read<FirstAidBloc>().state is FirstAidLoading) return;
     context.read<FirstAidBloc>().add(
-      PredictFromSymptomsEvent(symptomText: text),
-    );
-  }
-
-  void _toggleSpeech() {
-    // TODO: Implement Speech-to-Text via speech_to_text package
-    setState(() => _isListening = !_isListening);
+          PredictFromSymptomsEvent(symptomText: text),
+        );
   }
 
   @override
@@ -49,15 +45,11 @@ class _SymptomInputWidgetState extends State<SymptomInputWidget> {
                   decoration: InputDecoration(
                     hintText: 'Ví dụ: bị rắn cắn vào chân, sưng đỏ...',
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _isListening
-                            ? Icons.mic_rounded
-                            : Icons.mic_none_rounded,
-                        color: _isListening
-                            ? theme.colorScheme.error
-                            : theme.colorScheme.primary,
-                      ),
-                      onPressed: _toggleSpeech,
+                      tooltip: 'Chọn triệu chứng thủ công',
+                      icon: const Icon(Icons.checklist),
+                      onPressed: () {
+                        _onSubmit(manual: true);
+                      },
                     ),
                   ),
                   onSubmitted: (_) => _onSubmit(),
@@ -65,10 +57,11 @@ class _SymptomInputWidgetState extends State<SymptomInputWidget> {
               ),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: _onSubmit,
+                onPressed: () => _onSubmit(),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 20,
+                    horizontal: 16,
+                    vertical: 20,
                   ),
                 ),
                 child: const Icon(Icons.search_rounded),

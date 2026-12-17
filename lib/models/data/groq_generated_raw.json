@@ -1,0 +1,2498 @@
+{
+  "ctx_trauma_fall": {
+    "group1_short_panicked": [
+      "Té nặng quá!",
+      "Ngã đau lắm!",
+      "Lật chân rồi!",
+      "Va đập mạnh!",
+      "Chân tê bần!",
+      "Đau buốt đây!"
+    ],
+    "group2_unaccented_slang": [
+      "ta ngai nang",
+      "da va dap manh",
+      "luc chan roi",
+      "ngai doc dau",
+      "chan te ban",
+      "da ngai nang"
+    ],
+    "group3_indirect_everyday": [
+      "Trượt chân văng xuống",
+      "Đi đâu mà vấp đá",
+      "Chân tì không nổi",
+      "Nước mắt muốn trào",
+      "Đứng dậy không được",
+      "Chân sưng to đùng"
+    ],
+    "group4_compound_negated": [
+      "Té nhưng không gãy",
+      "Ngã mà đau nhói",
+      "Va đập rồi sưng",
+      "Lật chân nhưng còn đi được"
+    ]
+  },
+  "ctx_hot_sun": {
+    "group1_short_panicked": [
+      "Nắng gắt quá!",
+      "Nóng chịu k nổi.",
+      "Trời oi bức ghê.",
+      "Cháy da mặt rồi.",
+      "Nắng chang chang kinh.",
+      "Mặt đỏ bừng lên."
+    ],
+    "group2_unaccented_slang": [
+      "nang gay qua",
+      "nong khong chiu dc",
+      "troi oi buc lam",
+      "di giua trua nang",
+      "phoi nang lau roi",
+      "nang chang chang"
+    ],
+    "group3_indirect_everyday": [
+      "Đi giữa trưa nên nóng lắm.",
+      "Nắng chiếu thẳng vào mặt.",
+      "Cảm giác như bị phơi nắng.",
+      "Trời hôm nay oi bức thật.",
+      "Nắng gắt làm da rát.",
+      "Đi dưới trời nắng chang chang."
+    ],
+    "group4_compound_negated": [
+      "Nắng gắt nhưng không có bóng râm.",
+      "Đã hết nước uống mà trời vẫn nóng.",
+      "Nóng bức nhưng không dám dừng lại.",
+      "Trời oi mà quần áo ướt đẫm mồ hôi."
+    ]
+  },
+  "ctx_cold_wet": {
+    "group1_short_panicked": [
+      "Lạnh quá, run cầm cập!",
+      "Ướt sũng, lạnh cóng rồi.",
+      "Trời rét thấu xương!",
+      "Gió rét buốt xương.",
+      "Dầm mưa, người lạnh ngắt.",
+      "Lạnh run, ko chịu nổi."
+    ],
+    "group2_unaccented_slang": [
+      "lạnh co ro luon",
+      "uot xuc, ran rung",
+      "gio vet thau xuong",
+      "dam mua, lanh cong",
+      "nguoi uot, lanh queo",
+      "ret cam cap, ko day duoc"
+    ],
+    "group3_indirect_everyday": [
+      "Áo quần ướt đẫm, lạnh buốt.",
+      "Ngồi co ro vì gió lùa.",
+      "Người ướt nhẹp, lạnh run.",
+      "Đứng ngoài mưa, lạnh toát.",
+      "Quần áo dính nước, rét căm căm.",
+      "Gió thổi buốt, người lạnh ngắt."
+    ],
+    "group4_compound_negated": [
+      "Ướt sũng nhưng không có áo khô.",
+      "Lạnh run mà vẫn phải đi tiếp.",
+      "Dầm mưa rồi, người lạnh ngắt.",
+      "Gió rét buốt nhưng không dừng lại được."
+    ]
+  },
+  "ctx_high_altitude": {
+    "group1_short_panicked": [
+      "Lên đỉnh cao quá rồi!",
+      "Oxy loãng kinh khủng!",
+      "Đi trên 3000m mệt lả!",
+      "Không thở nổi ở đây!",
+      "Độ cao này nguy hiểm!",
+      "Lên núi cao thế này chết!"
+    ],
+    "group2_unaccented_slang": [
+      "Len diem cao qua roi",
+      "Oxy loang mat het",
+      "Di tren 3000m bi choang",
+      "Khong tho duoc o day",
+      "Do cao lon quet nguoi",
+      "Len diem cao thay mat"
+    ],
+    "group3_indirect_everyday": [
+      "Lên tới chỗ đỉnh núi thì thấy hơi thở ngắn lại.",
+      "Đi qua đoạn trên 2500m là chân nặng như đeo đá.",
+      "Càng lên cao, đầu óc cứ mơ màng không tỉnh táo.",
+      "Ở khu vực không khí loãng này, tim đập nhanh bất thường.",
+      "Lên đến đỉnh, cảm giác như mặc áo giáp nặng trên người.",
+      "Đi lên độ cao lớn, cơ thể cứ ù ù như bị thiếu khí."
+    ],
+    "group4_compound_negated": [
+      "Lên độ cao lớn nhưng không thở được bình thường.",
+      "Đã lên trên 3000m mà đầu vẫn còn choáng váng.",
+      "Đi lên đỉnh cao nhưng cơ thể chưa kịp thích nghi.",
+      "Ở vùng không khí loãng, cảm giác mệt mỏi không giảm đi."
+    ]
+  },
+  "ctx_animal_bite": {
+    "group1_short_panicked": [
+      "Rắn cắn rồi!",
+      "Bị rắn mổ đau quá",
+      "Chó rừng cắn chân",
+      "Khỉ cắn tay chảy máu",
+      "Động vật cắn rồi",
+      "Rắn độc cắn em"
+    ],
+    "group2_unaccented_slang": [
+      "bi ra den can roi",
+      "co rung can chan dc",
+      "khi can tay au lan",
+      "dong vat can k co dau",
+      "bi ra den mo em",
+      "can roi k biet lam sao"
+    ],
+    "group3_indirect_everyday": [
+      "Con vật nhỏ cắn vào da",
+      "Có vết răng trên cổ tay",
+      "Bị con thú rừng tấn công",
+      "Da bị rách do răng sắc",
+      "Có hai vết đỏ trên chân",
+      "Bị con vật lạ làm đau"
+    ],
+    "group4_compound_negated": [
+      "Bị cắn nhưng không thấy đau",
+      "Có vết thương nhưng chưa sưng",
+      "Rắn cắn rồi mà không chảy máu",
+      "Đã rửa vết cắn nhưng vẫn đỏ"
+    ]
+  },
+  "ctx_insect_sting": {
+    "group1_short_panicked": [
+      "Ong đốt rồi!",
+      "Đau rát quá trời.",
+      "Bị ong vò vẽ chích.",
+      "Sưng phồng lên rồi.",
+      "Côn trùng cắn đau lắm.",
+      "Rết cắn chân tôi."
+    ],
+    "group2_unaccented_slang": [
+      "ong doat roi dc",
+      "bị ong vo ve chich",
+      "con truong doat đau cx",
+      "rết can chan toi",
+      "bo cap chich roi k",
+      "sưng phồng lên cx"
+    ],
+    "group3_indirect_everyday": [
+      "Có con vật nhỏ chích vào tay.",
+      "Da đỏ lên ở chỗ bị đốt.",
+      "Cảm giác châm chích khó chịu.",
+      "Bị con gì đó tấn công khi đi rừng.",
+      "Nổi mẩn đỏ sau khi chạm vào bụi cây.",
+      "Cảm giác nóng ran ở vết thương."
+    ],
+    "group4_compound_negated": [
+      "Đã gảy đầu kim nhưng vẫn đau.",
+      "Sưng lên nhưng không sốt.",
+      "Vết đốt đã khô mà vẫn đỏ.",
+      "Bị chích nhưng không ngất xỉu."
+    ]
+  },
+  "ctx_leech_forest": {
+    "group1_short_panicked": [
+      "Trời ơi, vắt bám đầy chân!",
+      "Đỉa đang hút máu kìa!",
+      "Chân em dính vắt rừng!",
+      "Lội suối bị đỉa cắn!",
+      "Sao có vắt ở đây vậy?",
+      "Cứu con, vắt cắn đau quá!"
+    ],
+    "group2_unaccented_slang": [
+      "co vay bat chan toi",
+      "bi dia can roi",
+      "lo suoi gap vay",
+      "chan toi co vay run",
+      "dia da hap mau roi",
+      "co vay bam da dai"
+    ],
+    "group3_indirect_everyday": [
+      "Chân em cứ nặng nề sau khi lội.",
+      "Có con gì đen đen bám ở bắp chân.",
+      "Máu chảy ra từ vết đen trên da.",
+      "Da chân em hơi căng tức lên.",
+      "Em thấy có vật sống đang di chuyển trên chân.",
+      "Vết cắn hơi sưng và đỏ lên."
+    ],
+    "group4_compound_negated": [
+      "Bị cắn nhưng không thấy đau nhiều.",
+      "Đã gỡ ra nhưng vẫn còn vết đỏ.",
+      "Lội suối mà bị vắt bám cả chân.",
+      "Nó bám chặt nhưng không cắn sâu."
+    ]
+  },
+  "ctx_plant_contact": {
+    "group1_short_panicked": [
+      "Chạm phải lá lạ!",
+      "Da bỏng rát ngay!",
+      "Cây sơn dính nhựa!",
+      "Ngứa dữ quá trời!",
+      "Va vào bụi lạ!",
+      "Lá han quệt tay!"
+    ],
+    "group2_unaccented_slang": [
+      "lam vao cay la",
+      "da ngoi mat het",
+      "chin nhua cay san",
+      "ngua dat het da",
+      "quet vao bui cay",
+      "co mat cay doc"
+    ],
+    "group3_indirect_everyday": [
+      "Bỏ quên cảm giác châm chích",
+      "Cánh tay đỏ ửng lên",
+      "Cảm giác khó chịu ở da",
+      "Vết quệt trên tay mình",
+      "Dính thứ gì đó dính dính",
+      "Cảm giác nóng ran nhẹ"
+    ],
+    "group4_compound_negated": [
+      "Chạm vào nhưng không thấy đau",
+      "Đã rửa sạch nhưng vẫn ngứa",
+      "Mà da lại nổi mẩn đỏ",
+      "Nhưng không biết cây gì"
+    ]
+  },
+  "ctx_burn_exposure": {
+    "group1_short_panicked": [
+      "Bị bỏng nước sôi!",
+      "Đụng nồi nóng quá!",
+      "Nước sôi tràn ra tay!",
+      "Bỏng lửa trại rồi!",
+      "Lẽo vào lửa trại!",
+      "Nóng rát da tay!"
+    ],
+    "group2_unaccented_slang": [
+      "bi burn nuoc soi",
+      "dung nao trong nuoc",
+      "tay bi noy nuoc",
+      "bi boi nuoc rang",
+      "da bi noy nuoc",
+      "bi burn boi nuoc"
+    ],
+    "group3_indirect_everyday": [
+      "Tay đỏ lên sau khi cầm nồi.",
+      "Da phồng rộp vì nước nóng.",
+      "Cảm giác rát bỏng ở cẳng tay.",
+      "Vết đỏ ửng do chạm vào vật nóng.",
+      "Da tê cóng rồi đau nhói.",
+      "Bong tróc da chỗ bị hắt nước."
+    ],
+    "group4_compound_negated": [
+      "Đã rửa nước nhưng vẫn rát.",
+      "Nước sôi tràn ra, may không phồng to.",
+      "Đụng nồi nóng, đau nhưng không sưng.",
+      "Bỏng nhẹ, không thấy da cháy đen."
+    ]
+  },
+  "ctx_enclosed_tent_stove": {
+    "group1_short_panicked": [
+      "Đốt bếp trong lều kín!",
+      "Sưởi than lều đóng kín.",
+      "Nấu ăn lều không thoáng.",
+      "Bếp gas lều kín quá.",
+      "Than hồng lều bít bùng.",
+      "Lều kín đốt lửa rồi."
+    ],
+    "group2_unaccented_slang": [
+      "dot bep trong leu kin",
+      "sui than leu dong kin",
+      "nau an leu ko thoang",
+      "bep gas leu kin qua",
+      "than hong leu bit bung",
+      "leu kin dot lua roi"
+    ],
+    "group3_indirect_everyday": [
+      "Mở lửa nấu ngay trong lều.",
+      "Thắp than sưởi ấm lều kín.",
+      "Dùng bếp gas khi lều đóng.",
+      "Nấu cơm trong lều không mở cửa.",
+      "Sưởi ấm bằng than trong lều bít.",
+      "Bật bếp ngay trong lều ngủ."
+    ],
+    "group4_compound_negated": [
+      "Đốt than nhưng lều đóng kín.",
+      "Nấu ăn mà không mở lều ra.",
+      "Sưởi bếp gas nhưng lều bít bùng.",
+      "Mở lửa sưởi nhưng không thông gió."
+    ]
+  },
+  "sym_joint_pain_swelling": {
+    "group1_short_panicked": [
+      "Đau cổ chân quá!",
+      "Sưng gối kinh hoàng.",
+      "Khớp gối đau nhức.",
+      "Cổ tay sưng to.",
+      "Đau khớp gối dữ.",
+      "Sưng cổ chân nhanh."
+    ],
+    "group2_unaccented_slang": [
+      "co chan sung roi",
+      "goi dau nhuc lam",
+      "co tay sung to",
+      "khop goi dau nhuc",
+      "co chan sung cam",
+      "goi khoi dau nhuc"
+    ],
+    "group3_indirect_everyday": [
+      "Bước xuống dốc là đau nhói cổ chân.",
+      "Ngồi xuống là thấy gối căng cứng.",
+      "Gập cổ tay lên thì thấy bầm tím.",
+      "Đi một đoạn là phải dừng lại vì đau gối.",
+      "Cổ chân to hơn bình thường hẳn.",
+      "Cúi xuống buộc giày là thấy đau khớp."
+    ],
+    "group4_compound_negated": [
+      "Đau cổ chân nhưng không gãy xương.",
+      "Sưng gối mà vẫn đi được.",
+      "Đau khớp gối nhưng không tê bì.",
+      "Sưng cổ tay rồi nhưng chưa giảm."
+    ]
+  },
+  "sym_unable_bear_weight": {
+    "group1_short_panicked": [
+      "Chân tê liệt rồi!",
+      "Không bước nổi nữa!",
+      "Đứng không vững!",
+      "Chân không chịu lực!",
+      "Ngã lăn ra đất!",
+      "Đi khập khiễng quá!"
+    ],
+    "group2_unaccented_slang": [
+      "chan khong di dc",
+      "khong chong chan dc",
+      "chan yeu khong buoc",
+      "di khap khieng luon",
+      "khong dung veu dc",
+      "chan bi toi chan"
+    ],
+    "group3_indirect_everyday": [
+      "Chân như không còn sức.",
+      "Đặt chân xuống đất là đau.",
+      "Đi vài bước là phải dừng.",
+      "Cảm giác chân bị nặng trĩu.",
+      "Không dám tì hết sức.",
+      "Bước đi là loạng choạng."
+    ],
+    "group4_compound_negated": [
+      "Đã nghỉ rồi nhưng vẫn không bước được.",
+      "Muốn đi nhưng chân không chịu lực.",
+      "Nói là đứng vững mà thực ra không đứng nổi.",
+      "Đã cố đi nhưng không chống chân được nữa."
+    ]
+  },
+  "sym_limb_deformity": {
+    "group1_short_panicked": [
+      "Xương nó lệch hẳn!",
+      "Chân bị gập ngược.",
+      "Tay cong không tự nhiên.",
+      "Trật khớp, đau quá!",
+      "Cẳng chân vẹo mất rồi.",
+      "Xương bị lệch trục."
+    ],
+    "group2_unaccented_slang": [
+      "xuong lech hoi nhieu",
+      "chan gap nguoc ko thang dc",
+      "tay cong that bat thuong",
+      "trat khoi roi dai oi",
+      "cang chan veo mat hinh dang",
+      "xuong lech truc roi"
+    ],
+    "group3_indirect_everyday": [
+      "Cẳng chân hơi vẹo đi rồi.",
+      "Tay bị cong khác thường.",
+      "Xương chỗ khuỷu lệch mất.",
+      "Chân bị gập không tự nhiên.",
+      "Khớp gối trật ra ngoài.",
+      "Cánh tay bị biến dạng."
+    ],
+    "group4_compound_negated": [
+      "Chân bị vẹo nhưng không gãy.",
+      "Xương lệch mà vẫn đi được.",
+      "Tay cong hẳn nhưng không đau lắm.",
+      "Trật khớp rồi nhưng không sưng."
+    ]
+  },
+  "sym_bone_protrusion": {
+    "group1_short_panicked": [
+      "Trời ơi, thấy xương lồi ra!",
+      "Xương nó đâm ra ngoài rồi!",
+      "Vết thương lộ đầu xương trắng.",
+      "Cứu với, gãy xương hở luôn!",
+      "Thấy cái đầu xương nó nhô ra.",
+      "Xương nó trồi ra khỏi da!"
+    ],
+    "group2_unaccented_slang": [
+      "thay thay xuong loi ra ngoai",
+      "thuong mo thay dau xuong trang",
+      "gay xuong ho that day",
+      "xuong dam ra khoi da roi",
+      "co dau xuong noi len",
+      "thuong chet xuong loi ra"
+    ],
+    "group3_indirect_everyday": [
+      "Da rách toạc thấy cái gì trắng cứng bên trong.",
+      "Nó sưng to rồi có vật nhọn thò ra ngoài.",
+      "Vết thương sâu hoắc, nhìn thấy cốt trắng nhô lên.",
+      "Máu chảy nhiều, có cái sần sùi cứng lồi ra.",
+      "Nó gãy và có phần cứng đâm xuyên qua da.",
+      "Vết thương không đóng lại, thấy xương lộ ra ngoài."
+    ],
+    "group4_compound_negated": [
+      "Da rách nhưng không thấy thịt, chỉ thấy xương.",
+      "Vết thương sâu mà có đầu xương lồi ra ngoài.",
+      "Nó gãy nhưng không kín, xương đâm ra ngoài.",
+      "Máu đã ngừng nhưng đầu xương vẫn trồi lên."
+    ]
+  },
+  "sym_crepitus_grating": {
+    "group1_short_panicked": [
+      "Nghe tiếng rắc!",
+      "Xương kêu răng rắc!",
+      "Tai nghe tiếng gãy!",
+      "Lạo xạo xương kìa!",
+      "Nghe tiếng rắc xương!",
+      "Kêu rắc trong chân!"
+    ],
+    "group2_unaccented_slang": [
+      "nghe tieng rac",
+      "xuong keo rang rac",
+      "nghe tieng gay",
+      "lao xao xuong kia",
+      "nghe tieng rac xuong",
+      "keo rac trong chan"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác có tiếng kêu lạ trong người",
+      "Nghe như có thứ gì đó bị vỡ",
+      "Cơ thể phát ra âm thanh bất thường",
+      "Có tiếng động từ bên trong xương",
+      "Nghe rõ tiếng va chạm ở bên trong",
+      "Xương như đang kêu lên khi cử động"
+    ],
+    "group4_compound_negated": [
+      "Nghe tiếng rắc nhưng không thấy đau",
+      "Kêu răng rắc mà vẫn đi được",
+      "Có tiếng lạo xạo nhưng không sưng",
+      "Nghe tiếng gãy nhưng không bất tỉnh"
+    ]
+  },
+  "sym_muscle_cramp_spasm": {
+    "group1_short_panicked": [
+      "Bắp chân cứng đờ!",
+      "Nghiêm trọng, đau quặn.",
+      "Co rút dữ quá.",
+      "Căng cơ đùi kinh khủng.",
+      "Không gập chân được.",
+      "Vọp bẻ chân bất ngờ."
+    ],
+    "group2_unaccented_slang": [
+      "bap chan rung het",
+      "co cu rat dai",
+      "khong khoi duoc chan",
+      "cang cu buong dau",
+      "dat rut giac roi",
+      "chan co khong phai"
+    ],
+    "group3_indirect_everyday": [
+      "Đi một đoạn là chân tê cứng.",
+      "Cảm giác như ai đó bóp chặt chân.",
+      "Chân bị kéo giật ngược lại.",
+      "Bắp chân nổi cục và cứng lại.",
+      "Đi được vài bước là phải dừng.",
+      "Cảm giác dây thần kinh bị co thắt."
+    ],
+    "group4_compound_negated": [
+      "Đau dữ nhưng không thấy bầm tím.",
+      "Co cứng mà vẫn còn sức bước.",
+      "Căng cơ rồi nhưng chưa hết đau.",
+      "Bị rút chân nhưng không ngã."
+    ]
+  },
+  "sym_back_neck_pain": {
+    "group1_short_panicked": [
+      "Đau cổ gáy lắm!",
+      "Cổ cứng đơ quá!",
+      "Đau cột sống lưng!",
+      "Gáy căng đau dữ!",
+      "Cổ không xoay được!",
+      "Đau đốt sống cổ!"
+    ],
+    "group2_unaccented_slang": [
+      "co gay dau nhuc",
+      "co cung khong xoay dc",
+      "dau cot song lung",
+      "co gay co chan",
+      "dau dot song co",
+      "co co chan dau"
+    ],
+    "group3_indirect_everyday": [
+      "Cổ gáy cứng như khúc gỗ",
+      "Cổ không cúi được xuống",
+      "Lưng gáy nặng nề",
+      "Cổ gáy tê bì",
+      "Lưng đau không ngồi dậy",
+      "Cổ gáy nhức nhối"
+    ],
+    "group4_compound_negated": [
+      "Đau cổ mà không cúi được",
+      "Lưng đau nhưng không nằm được",
+      "Cổ gáy đau nhưng không xoay được",
+      "Đau cột sống nhưng không đứng thẳng"
+    ]
+  },
+  "sym_limb_numbness_paralysis": {
+    "group1_short_panicked": [
+      "Tê hết cả tay rồi!",
+      "Chân tê bì cứng đơ.",
+      "Tay không nhấc nổi.",
+      "Liệt chân luôn rồi.",
+      "Mất cảm giác tay chân.",
+      "Tê bì từ cổ xuống."
+    ],
+    "group2_unaccented_slang": [
+      "tay te bi luon",
+      "chan khong cam giac dc",
+      "te tay chan khac la",
+      "liet chan di khong dc",
+      "tay chan te va yeu",
+      "ko nhac duoc chan roi"
+    ],
+    "group3_indirect_everyday": [
+      "Đi rừng mà chân như gỗ.",
+      "Nắm tay không thấy gì nữa.",
+      "Bước chân không nghe đâu.",
+      "Tay run bần bật rồi tê.",
+      "Chân như không phải của mình.",
+      "Nâng vác gì cũng thấy nặng tê."
+    ],
+    "group4_compound_negated": [
+      "Tay tê nhưng không đau.",
+      "Chân yếu mà không liệt hẳn.",
+      "Đã hết run nhưng vẫn tê.",
+      "Tê bì mà không mất sức."
+    ]
+  },
+  "sym_minor_skin_scrape": {
+    "group1_short_panicked": [
+      "Trầy đầu gối chảy máu!",
+      "Xát da rớm máu kìa.",
+      "Da trợt nhẹ, đau nhói.",
+      "Xây xát nhỏ, có máu.",
+      "Trầy xước da nhẹ quá.",
+      "Rớm máu tí chút thôi."
+    ],
+    "group2_unaccented_slang": [
+      "Xuat da nhieu mau.",
+      "Trau dau goi chiu mau.",
+      "Xay xat nhe co mau.",
+      "Da trot nhieu mau.",
+      "Xuat nhe co mau.",
+      "Trau xuat da mau."
+    ],
+    "group3_indirect_everyday": [
+      "Đi ngã làm xước nhẹ đầu gối.",
+      "Chạm vào đá làm trầy da.",
+      "Da bị sước nhẹ khi leo dốc.",
+      "Bị gai cây cào nhẹ vào chân.",
+      "Tê nhẹ chỗ da bị trợt.",
+      "Có vết xước nhỏ trên cẳng chân."
+    ],
+    "group4_compound_negated": [
+      "Trầy nhẹ nhưng không sâu lắm.",
+      "Xát da rớm máu nhưng đã cầm.",
+      "Xây xát nhỏ mà không sưng.",
+      "Da trợt nhẹ rồi, không chảy nhiều."
+    ]
+  },
+  "sym_deep_laceration": {
+    "group1_short_panicked": [
+      "Da rách toạc luôn!",
+      "Vết cắt sâu quá!",
+      "Rách da rộng ghê!",
+      "Đứt sâu thấy thịt!",
+      "Máu chảy nhiều từ vết rách!",
+      "Da bị xé toạc rồi!"
+    ],
+    "group2_unaccented_slang": [
+      "da rach sau lam",
+      "vet cat rong qua",
+      "rach da toac luon",
+      "duet sau thay thit",
+      "mau chay nhieu tu vet rach",
+      "da bi xe toac roi"
+    ],
+    "group3_indirect_everyday": [
+      "Da bị xé rộng ra",
+      "Vết thương hở to",
+      "Thịt da bị tách ra",
+      "Da bị kéo giãn và rách",
+      "Vết cắt mở rộng",
+      "Da bị xé toạc"
+    ],
+    "group4_compound_negated": [
+      "Da rách nhưng không thấy xương",
+      "Vết cắt sâu mà không đóng lại",
+      "Rách da rộng nhưng chỉ có máu",
+      "Da bị xé nhưng không đau nhiều"
+    ]
+  },
+  "sym_profuse_bleeding": {
+    "group1_short_panicked": [
+      "Máu phun ra kìm không nổi!",
+      "Chảy máu ồ ạt quá!",
+      "Máu ra như suối luôn!",
+      "Không cầm được máu rồi!",
+      "Máu chảy không ngừng!",
+      "Tia máu đỏ lòm!"
+    ],
+    "group2_unaccented_slang": [
+      "mau phun ra nhieu qua",
+      "khong cam duoc mau roi",
+      "mau ra nhu suoi lun",
+      "chay mau o dat nhieu",
+      "mau chay khong ngung",
+      "cam mau khong duoc"
+    ],
+    "group3_indirect_everyday": [
+      "Vết thương ra máu nhiều quá",
+      "Máu cứ tuôn ra hoài",
+      "Băng gạc thấm ướt ngay",
+      "Máu chảy liên tục không dứt",
+      "Vết cắt to và ra máu nhiều",
+      "Máu ứa ra không kiểm soát"
+    ],
+    "group4_compound_negated": [
+      "Băng ép nhưng máu vẫn phun ra",
+      "Đã cầm máu mà không hiệu quả",
+      "Máu chảy nhiều nhưng không ngừng",
+      "Dùng bông gòn nhưng không cầm được"
+    ]
+  },
+  "sym_headache": {
+    "group1_short_panicked": [
+      "Đau đầu quá!",
+      "Nặng đầu kinh khủng.",
+      "Nhức đầu muốn xỉu.",
+      "Đau thái dương dữ.",
+      "Đầu đau lắm.",
+      "Nhức óc ghê."
+    ],
+    "group2_unaccented_slang": [
+      "dau dau qua",
+      "nang dau k",
+      "nhuc dau muon xiu",
+      "dau thai duong",
+      "dau dau nhieu",
+      "nhuc oc"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác đầu nặng trĩu.",
+      "Có cảm giác căng cứng quanh trán.",
+      "Đau nhói ở hai bên thái dương.",
+      "Cảm giác như đầu bị ép chặt.",
+      "Đau âm ỉ ở vùng đỉnh đầu.",
+      "Cảm giác nặng nhọc ở vùng đầu."
+    ],
+    "group4_compound_negated": [
+      "Đau đầu nhưng không buồn nôn.",
+      "Đã hết đau rồi.",
+      "Đau nhẹ nhưng không bị chóng mặt.",
+      "Nặng đầu nhưng không sốt."
+    ]
+  },
+  "sym_severe_worsening_headache": {
+    "group1_short_panicked": [
+      "Đau đầu quá!",
+      "Nóng đầu kinh khủng.",
+      "Nhức nhói tăng dần.",
+      "Chịu không nổi nữa.",
+      "Đau như búa bổ.",
+      "Vỡ đầu ra rồi."
+    ],
+    "group2_unaccented_slang": [
+      "dau dau khong chiu noi",
+      "nhuc dau tang dan",
+      "dau dau nhu hoa",
+      "dat dau roi",
+      "dau dau khoi mo",
+      "dau dau dc roi"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác như đầu sắp nổ tung.",
+      "Mỗi bước đi lại thấy đau hơn.",
+      "Không thể nào chịu đựng nổi cơn đau này.",
+      "Đau lan khắp cả đầu, ngày càng nặng.",
+      "Cảm giác bị búa đập vào đầu liên tục.",
+      "Nhức nhói từ trong ra ngoài, tăng dần."
+    ],
+    "group4_compound_negated": [
+      "Đau đầu dữ dội nhưng không giảm.",
+      "Cơn đau tăng dần mà không thuyên giảm.",
+      "Đau như búa bổ nhưng vẫn cố đi.",
+      "Nhức đầu khủng khiếp mà không chịu được."
+    ]
+  },
+  "sym_dizziness_vertigo": {
+    "group1_short_panicked": [
+      "Choáng váng quá!",
+      "Tối sầm mặt rồi!",
+      "Hoa mắt chóng mặt!",
+      "Quay cuồng hết sức!",
+      "Xây xẩm mặt mày!",
+      "Đứng không vững!"
+    ],
+    "group2_unaccented_slang": [
+      "choang mat quay cuong",
+      "toi sam mat het suc",
+      "hoa mat choang vang",
+      "xay xam khong dung duoc",
+      "coi gi cung quay",
+      "choang mat rat nhanh"
+    ],
+    "group3_indirect_everyday": [
+      "Đi đường dốc thấy quay quắt.",
+      "Nhìn đâu cũng thấy chao đảo.",
+      "Cảm giác mặt đất nghiêng ngả.",
+      "Nhắm mắt lại vẫn thấy xoay.",
+      "Bàn chân như không bám đất.",
+      "Thấy trời đất đảo lộn hết."
+    ],
+    "group4_compound_negated": [
+      "Choáng váng nhưng không buồn nôn.",
+      "Tối sầm mặt rồi lại sáng lại.",
+      "Quay cuồng mà vẫn đi được.",
+      "Xây xẩm nhưng không ngất xỉu."
+    ]
+  },
+  "sym_confusion_disorientation": {
+    "group1_short_panicked": [
+      "Anh ấy đang nói sảng.",
+      "Lú lẫn rồi, không biết gì.",
+      "Mất phương hướng hoàn toàn.",
+      "Nói nhảm lung tung.",
+      "Lơ mơ, không tỉnh táo.",
+      "Không nhớ gì nữa."
+    ],
+    "group2_unaccented_slang": [
+      "anh a no sang lan",
+      "lo mo khong biet gi",
+      "mat phuong huong roi",
+      "no nham lung tung",
+      "khong nho gi ca",
+      "lang thang vo huong"
+    ],
+    "group3_indirect_everyday": [
+      "Đi vòng vòng không ra được.",
+      "Nói chuyện mà chẳng hiểu gì.",
+      "Nhìn trời nhìn đất ngơ ngác.",
+      "Hỏi đường mà trả lời sai bét.",
+      "Đầu óc cứ như sương mù.",
+      "Nói gì đó nhưng vô nghĩa."
+    ],
+    "group4_compound_negated": [
+      "Nói nhiều nhưng không đúng sự thật.",
+      "Đã đi nhưng không nhớ đường về.",
+      "Tỉnh táo nhưng lại nói sảng.",
+      "Có mặt nhưng không nhận ra ai."
+    ]
+  },
+  "sym_loss_of_consciousness": {
+    "group1_short_panicked": [
+      "Bà ấy ngất rồi!",
+      "Nó bất tỉnh luôn!",
+      "Ngất xỉu nghiêm trọng.",
+      "Bạn bè ngất đi.",
+      "Mất tri thức rồi!",
+      "Xỉu ngang đường."
+    ],
+    "group2_unaccented_slang": [
+      "no ngat roi",
+      "bat tinh luon",
+      "xieu nang nhieu",
+      "mang no di dc",
+      "no ko thuc giac",
+      "no ngat xiu"
+    ],
+    "group3_indirect_everyday": [
+      "Nằm đó không cựa quậy.",
+      "Gọi tên không trả lời.",
+      "Nằm bất động trên rừng.",
+      "Mất phản ứng với xung quanh.",
+      "Nằm im không biết gì.",
+      "Không tỉnh lại được."
+    ],
+    "group4_compound_negated": [
+      "Ngất đi nhưng không thở.",
+      "Đã xỉu mà không tỉnh lại.",
+      "Bất tỉnh nhưng còn mạch.",
+      "Xỉu rồi mà không đáp ứng."
+    ]
+  },
+  "sym_ataxia_loss_balance": {
+    "group1_short_panicked": [
+      "Chân em xiêu vẹo quá!",
+      "Mất thăng bằng rồi!",
+      "Đi loạng choạng, ngã!",
+      "Chân không vững, sợ!",
+      "Vấp liên tục, em sợ!",
+      "Đứng không nổi, giúp em!"
+    ],
+    "group2_unaccented_slang": [
+      "di loang choang luon",
+      "chan nam da chan chieu",
+      "mat thuong bang roi",
+      "di xieu veo ko vung",
+      "vap nga khong dung",
+      "dang chan khong vung"
+    ],
+    "group3_indirect_everyday": [
+      "Chân em đi không vững.",
+      "Em cứ vấp hoài trên đường.",
+      "Đi mà như người say vậy.",
+      "Chân em cứ chực ngã.",
+      "Em không giữ được thăng bằng.",
+      "Chân em đi xiêu vẹo quá."
+    ],
+    "group4_compound_negated": [
+      "Em đi loạng choạng nhưng không ngã.",
+      "Chân em xiêu vẹo mà không đứng vững.",
+      "Đã cố đi thẳng nhưng vẫn mất thăng bằng.",
+      "Em vấp nhiều nhưng không bị thương."
+    ]
+  },
+  "sym_foot_blister": {
+    "group1_short_panicked": [
+      "Chân phồng rộp lên rồi!",
+      "Bóng nước to quá, đau lắm!",
+      "Gót chân rộp rộp, đi sao nổi?",
+      "Ngón chân phồng hết da rồi!",
+      "Mụn nước bàn chân đau buốt!",
+      "Chân mình phồng to đùng, xui xẻo quá!"
+    ],
+    "group2_unaccented_slang": [
+      "chan bong nuoc roi, dau lam",
+      "got chan rong nuoc, di ko duoc",
+      "ngon chan phong to, xui qua",
+      "mua nuoc chan, cam nhan buot",
+      "chan rong roi, k bi duoc nao",
+      "phong ro chan, dau nhuc nhoc"
+    ],
+    "group3_indirect_everyday": [
+      "Đi giày bị cọ sát, giờ chân nổi cái bọng.",
+      "Mặc tất không vừa, giờ bàn chân phồng lên.",
+      "Cọ giày nhiều quá, giờ da chân nổi bóng to.",
+      "Đi đường dốc, giờ gót chân bị phồng rộp.",
+      "Giày cũ cấn, giờ ngón chân nổi mụn nước.",
+      "Cọ xát nhiều, giờ da chân bị phồng to."
+    ],
+    "group4_compound_negated": [
+      "Chân phồng to nhưng không dám đi tiếp.",
+      "Bóng nước đã xẹp nhưng vẫn còn đau.",
+      "Gót chân rộp mà không có băng cá nhân.",
+      "Ngón chân phồng nhưng vẫn cố đi tới trạm."
+    ]
+  },
+  "sym_pus_warm_wound": {
+    "group1_short_panicked": [
+      "Chảy mủ vàng kìa!",
+      "Sưng đỏ lan rộng quá.",
+      "Bầm tím rồi chảy mủ.",
+      "Nóng ran cả vùng da.",
+      "Mủ hôi xộc vào mũi.",
+      "Vết thương nhiễm trùng rồi."
+    ],
+    "group2_unaccented_slang": [
+      "thuong chay mu vang",
+      "sung no do lan ra",
+      "mu hôi xoc vao mui",
+      "da sung do chet",
+      "chay mu xanh vang",
+      "vong sung nang no"
+    ],
+    "group3_indirect_everyday": [
+      "Cục thịt bên ngoài phồng lên và nóng ran.",
+      "Có dịch vàng sánh chảy ra từ chỗ rạch.",
+      "Vùng da quanh chỗ thương tích đỏ ửng lên.",
+      "Mùi hôi khó chịu bốc ra từ vết thương.",
+      "Da căng bóng, sờ vào thấy ấm bất thường.",
+      "Có mủ vàng vẩn đục quanh mép vết thương."
+    ],
+    "group4_compound_negated": [
+      "Vết thương đã khô nhưng lại sưng đỏ.",
+      "Không đau nữa mà chảy mủ vàng.",
+      "Da đã hết trùng nhưng lại nóng ran.",
+      "Mủ đã hết nhưng vết thương lại hôi."
+    ]
+  },
+  "sym_burn_blister_redness": {
+    "group1_short_panicked": [
+      "Da bỏng phồng nước!",
+      "Đỏ rát quá trời!",
+      "Cháy sém da rồi!",
+      "Tuột da bỏng kìa!",
+      "Nóng rát da kinh!",
+      "Phồng rộp đau lắm!"
+    ],
+    "group2_unaccented_slang": [
+      "da bong noi nuoc",
+      "do rat chong chan",
+      "chay sem da roi",
+      "da bong ra het",
+      "nong rat khong duoc",
+      "phong nop dau cay"
+    ],
+    "group3_indirect_everyday": [
+      "Da đỏ lên như tôm luộc",
+      "Bề mặt da căng bóng nước",
+      "Da mỏng đi và rát buốt",
+      "Vết da bị cháy xém đen",
+      "Da bị tách lớp ra",
+      "Cảm giác nóng ran da thịt"
+    ],
+    "group4_compound_negated": [
+      "Da đỏ nhưng không phồng",
+      "Rát bỏng mà không chảy máu",
+      "Đã hết nóng nhưng vẫn rát",
+      "Bỏng nhẹ nhưng da đã tuột"
+    ]
+  },
+  "sym_abdominal_pain": {
+    "group1_short_panicked": [
+      "Đau bụng quặn quá!",
+      "Bụng đau râm ran.",
+      "Quặn ruột dữ dội.",
+      "Đau bụng dưới khủng khiếp.",
+      "Bụng co thắt mạnh.",
+      "Đau quặn không chịu nổi."
+    ],
+    "group2_unaccented_slang": [
+      "buong dau quen nang",
+      "dau buong râm ran",
+      "quyen ruot dau",
+      "dau buong duoi",
+      "buong co that",
+      "dau buong khong chiu duoc"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác bụng bị bóp chặt lại.",
+      "Trong bụng gào lên từng cơn.",
+      "Đang đi rừng mà bụng quặn lên.",
+      "Cơn đau từ trong ruột lan ra ngoài.",
+      "Bụng cứ co lại rồi lại giãn ra.",
+      "Cảm giác râm ran khó chịu vùng bụng dưới."
+    ],
+    "group4_compound_negated": [
+      "Đau quặn nhưng không nôn.",
+      "Bụng đau râm ran mà vẫn đi tiếp.",
+      "Cơn đau đã hết nhưng còn âm ỉ.",
+      "Đau bụng dưới nhưng không sốt."
+    ]
+  },
+  "sym_epigastric_burning": {
+    "group1_short_panicked": [
+      "Đau rát thượng vị quá!",
+      "Ợ chua ối, khó chịu.",
+      "Nóng rát dạ dày dữ.",
+      "Trào ngược chua cay.",
+      "Đau bao tử quặn lên.",
+      "Rát vùng thượng vị."
+    ],
+    "group2_unaccented_slang": [
+      "dau thuong vi nhuc nhoc",
+      "o chua cay cay trong hong",
+      "nong rat da day k dung dc",
+      "trao nguoc chua chua luon",
+      "dau bao tu quyen len",
+      "rat vung thuong vi cam k dc"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác nóng ran ở rốn lên",
+      "Miệng đắng chua chua",
+      "Bụng trên khó chịu ối",
+      "Mặt mũi nóng ran vùng dạ dày",
+      "Cơn đói nhưng ăn vào lại đau",
+      "Cái nóng từ trong bụng lan ra"
+    ],
+    "group4_compound_negated": [
+      "Đau rát nhưng không nôn mửa",
+      "Ợ chua mà không có sốt",
+      "Nóng ran thượng vị nhưng vẫn tỉnh táo",
+      "Đau bao tử rồi nhưng chưa đỡ hẳn"
+    ]
+  },
+  "sym_nausea": {
+    "group1_short_panicked": [
+      "Buồn nôn quá!",
+      "Muốn ói luôn!",
+      "Nao nao trong bụng.",
+      "Lợm giọng ghê.",
+      "Đau bụng, buồn nôn.",
+      "Mắc ói hoài!"
+    ],
+    "group2_unaccented_slang": [
+      "buon non nhe",
+      "muon oi luon",
+      "dao dong trong bung",
+      "lo giong cam nang",
+      "khong xac dung",
+      "non ra luon"
+    ],
+    "group3_indirect_everyday": [
+      "Bụng cứ quặn lên hoài.",
+      "Ăn gì cũng thấy chướng.",
+      "Cảm giác muốn đẩy thức ăn ra.",
+      "Dạ dày cứ chộn rộn.",
+      "Không muốn ăn nữa, thấy nặng bụng.",
+      "Cứ trào ngược lên cổ."
+    ],
+    "group4_compound_negated": [
+      "Đói nhưng không dám ăn.",
+      "Muốn nôn nhưng không ra.",
+      "Đã nghỉ rồi mà vẫn lợm giọng.",
+      "Đau bụng nhưng không sốt."
+    ]
+  },
+  "sym_vomiting": {
+    "group1_short_panicked": [
+      "Nôn thốc tháo quá!",
+      "Ói mửa liên tục.",
+      "Nôn ra mật rồi.",
+      "Kìm nôn không nổi.",
+      "Ói hoài không dứt.",
+      "Nôn ói dữ dội."
+    ],
+    "group2_unaccented_slang": [
+      "noi mua lien tuc",
+      "noi ra mat roi",
+      "oi thoc thao qua",
+      "noi oi nhieu lan",
+      "khong kham noi duoc",
+      "noi het nuoc con noi"
+    ],
+    "group3_indirect_everyday": [
+      "Cứ thấy buồn nôn hoài.",
+      "Ngực cứ quặn lại rồi ói.",
+      "Ăn gì cũng bị đẩy ra.",
+      "Cảm giác muốn ói liên tục.",
+      "Cổ họng cứ nghẹn lại.",
+      "Đã nôn xong mà vẫn thấy khó chịu."
+    ],
+    "group4_compound_negated": [
+      "Nôn nhiều nhưng vẫn còn buồn nôn.",
+      "Đã nôn ra mật nhưng chưa hết ói.",
+      "Nôn thốc tháo mà không kìm được.",
+      "Nôn liên tục nhưng không thấy đỡ."
+    ]
+  },
+  "sym_watery_diarrhea": {
+    "group1_short_panicked": [
+      "Tiêu chảy dữ quá!",
+      "Đi ngoài liên tục.",
+      "Phân lỏng hết rồi.",
+      "Bụng quặn muốn ỉa.",
+      "Chạy toilet gấp.",
+      "Tiêu lỏng nhiều lần."
+    ],
+    "group2_unaccented_slang": [
+      "dia ngoai nhieu lan roi",
+      "phân lỏng cx chưa dc",
+      "tiêu chảy nặng quá",
+      "bụng sôi muốn đi",
+      "đi cầu liên tục",
+      "tào tháo đuổi dc chưa"
+    ],
+    "group3_indirect_everyday": [
+      "Nhảy vào toilet hoài.",
+      "Đắt đi liên tục.",
+      "Mất kiểm soát bụng.",
+      "Chạy đi cầu mỗi giờ.",
+      "Bụng sôi không ngừng.",
+      "Đi ngoài không cầm được."
+    ],
+    "group4_compound_negated": [
+      "Đã đi nhiều lần nhưng vẫn lỏng.",
+      "Dùng thuốc rồi mà chưa hết tiêu.",
+      "Bụng quặn kèm đi ngoài liên tục.",
+      "Uống nước bù mà vẫn tiêu chảy."
+    ]
+  },
+  "sym_bloody_mucus_stool": {
+    "group1_short_panicked": [
+      "Phân có máu!",
+      "Máu trong phân.",
+      "Đi ngoài ra máu.",
+      "Phân nhầy máu.",
+      "Phân máu nhầy.",
+      "Đi cầu ra máu."
+    ],
+    "group2_unaccented_slang": [
+      "phan co mau",
+      "mau trong phan",
+      "di ngoai ra mau",
+      "phan nhay mau",
+      "phan mau nhay",
+      "di cau ra mau"
+    ],
+    "group3_indirect_everyday": [
+      "Khuấy động vùng hậu môn",
+      "Gặp khó khăn khi đi vệ sinh",
+      "Có cảm giác nóng rát",
+      "Thấy dịch bất thường",
+      "Mất kiểm soát tiêu hóa",
+      "Cảm giác đầy bụng khó chịu"
+    ],
+    "group4_compound_negated": [
+      "Phân có máu nhưng không đau.",
+      "Đi ngoài ra máu mà không sốt.",
+      "Phân nhầy máu rồi mới thấy mệt.",
+      "Máu trong phân nhưng không nôn."
+    ]
+  },
+  "sym_poor_oral_intake": {
+    "group1_short_panicked": [
+      "Nôn hết nước rồi!",
+      "Không nuốt nổi gì!",
+      "Uống vào là ói!",
+      "Đói mà không ăn được!",
+      "Cười nước không trôi!",
+      "Cửa miệng đắng, không uống!"
+    ],
+    "group2_unaccented_slang": [
+      "uon vao la oi het",
+      "khong nuot duoc nuoc",
+      "no het nuoc uong roi",
+      "an uong khong dc gi ca",
+      "toi nuoc la oi ngay",
+      "khong uoc nuoc dc"
+    ],
+    "group3_indirect_everyday": [
+      "Hạ xuống là lại ói ra hết",
+      "Miệng khô mà không dám uống",
+      "Ăn cái gì cũng bị đẩy ra",
+      "Uống chút nước là buồn nôn",
+      "Cảm giác đầy bụng, không chịu nổi",
+      "Thấy đồ ăn là muốn chạy"
+    ],
+    "group4_compound_negated": [
+      "Đã uống nước nhưng không giữ được",
+      "Cứ uống vào lại nôn hết ra",
+      "Rất khát nhưng không nuốt nổi",
+      "Muốn ăn nhưng ăn vào là ói"
+    ]
+  },
+  "sym_dry_mouth_thirst": {
+    "group1_short_panicked": [
+      "Khát nước quá!",
+      "Môi khô nứt hết.",
+      "Khô miệng kinh khủng.",
+      "Cổ họng cháy xém.",
+      "Cần nước gấp!",
+      "Háo nước dữ."
+    ],
+    "group2_unaccented_slang": [
+      "khát nước điên lèn",
+      "mo khô run rẩy",
+      "môi nứt nẻ hết",
+      "khoi mieng giat",
+      "can nuoc gap",
+      "ha nuoc quá"
+    ],
+    "group3_indirect_everyday": [
+      "Cổ họng như bị cát chà xát.",
+      "Miệng đắng ngắt, muốn uống liền.",
+      "Môi khô đến mức cắn vào thấy đau.",
+      "Nước bọt trong miệng cũng cạn.",
+      "Cảm giác cổ nghẹn lại vì khô.",
+      "Muốn ngậm đá cho dịu cổ."
+    ],
+    "group4_compound_negated": [
+      "Khát lắm nhưng không có nước.",
+      "Môi khô mà không dám liếm.",
+      "Đã uống mà vẫn cảm thấy khô.",
+      "Háo nước nhưng ko tìm thấy suối."
+    ]
+  },
+  "sym_dark_low_urine": {
+    "group1_short_panicked": [
+      "Tiểu ít quá!",
+      "Nước tiểu sẫm màu.",
+      "Không đi tiểu được.",
+      "Nước tiểu vàng đậm.",
+      "Bí tiểu rồi.",
+      "Nước tiểu màu trà."
+    ],
+    "group2_unaccented_slang": [
+      "tieu it qua",
+      "nuoc tieu sam mau",
+      "khong di tieu dc",
+      "nuoc tieu vang dam",
+      "bi tieu roi",
+      "nuoc tieu mau tra"
+    ],
+    "group3_indirect_everyday": [
+      "Đi vệ sinh ít lần hơn bình thường.",
+      "Nước trong bình màu vàng sẫm.",
+      "Cảm giác buồn tiểu nhưng không ra nhiều.",
+      "Màu nước tiểu đậm hơn mọi khi.",
+      "Ít đi tiểu dù uống nước.",
+      "Nước tiểu có màu như trà đặc."
+    ],
+    "group4_compound_negated": [
+      "Uống nước nhiều nhưng tiểu ít.",
+      "Đã đi vệ sinh nhưng nước sẫm màu.",
+      "Cảm giác buồn tiểu nhưng không ra được.",
+      "Nước tiểu vàng đậm nhưng không đau."
+    ]
+  },
+  "sym_bloating_indigestion": {
+    "group1_short_panicked": [
+      "Bụng đầy căng quá!",
+      "Chướng bụng đau lắm.",
+      "Đầy bụng kinh khủng.",
+      "Khó tiêu chịu k nổi.",
+      "Bụng căng tức ghê.",
+      "Ăn không tiêu hết."
+    ],
+    "group2_unaccented_slang": [
+      "day hoi nhe",
+      "buong chang dc",
+      "kho tieu lam",
+      "day buong man",
+      "buong co chuong",
+      "an khong tieu"
+    ],
+    "group3_indirect_everyday": [
+      "Ngồi xuống thấy bụng nặng trĩu.",
+      "Khoang bụng căng như phồng lên.",
+      "Cảm giác thức ăn cứ ứ lại trong người.",
+      "Bụng phình to ra sau bữa ăn.",
+      "Có cảm giác chướng khí bên trong.",
+      "Bụng căng cứng khó chịu."
+    ],
+    "group4_compound_negated": [
+      "Đầy bụng nhưng không đau quặn.",
+      "Chướng bụng mà ăn không tiêu được.",
+      "Bụng căng tức nhưng chưa nôn.",
+      "Đã hết đói nhưng bụng vẫn đầy."
+    ]
+  },
+  "sym_shortness_of_breath": {
+    "group1_short_panicked": [
+      "Khó thở quá!",
+      "Hụt hơi rồi!",
+      "Thở không nổi!",
+      "Khó thở ghê!",
+      "Thở gấp quá!",
+      "Hết hơi rồi!"
+    ],
+    "group2_unaccented_slang": [
+      "Kho tho qua",
+      "Tho hap roi",
+      "Kho tho nhieu",
+      "Hap hoi dem",
+      "Kho tho rat",
+      "Tho khong du"
+    ],
+    "group3_indirect_everyday": [
+      "Lên dốc mà mệt lả",
+      "Đi nhanh quá nên thở dốc",
+      "Ngực cứ nặng nhọc",
+      "Bên tai nghe tim đập thình thịch",
+      "Đi còn chưa kịp thở",
+      "Cổ họng cứ nghẹn lại"
+    ],
+    "group4_compound_negated": [
+      "Đi bộ nhưng khó thở",
+      "Nghỉ rồi mà vẫn hụt hơi",
+      "Thở gấp nhưng không ra hơi",
+      "Mệt quá nên thở không đều"
+    ]
+  },
+  "sym_dyspnea_at_rest": {
+    "group1_short_panicked": [
+      "Ngồi yên vẫn khó thở.",
+      "Thở gấp quá, chết thôi.",
+      "Không thở nổi, giúp tôi.",
+      "Ngực tức nghẹt, hơi ngắn.",
+      "Đứng yên cũng khó thở.",
+      "Khó thở dữ dội, cấp cứu."
+    ],
+    "group2_unaccented_slang": [
+      "ngoi yen cung kho tho",
+      "kho tho nhe, ko di dc",
+      "nam xuong khong tho duoc",
+      "tho gap qua, mat luc",
+      "nguc tuc nghet, kho tho",
+      "di duoi cung kho tho"
+    ],
+    "group3_indirect_everyday": [
+      "Ngồi chờ bạn mà khó thở quá.",
+      "Nằm nghỉ mà vẫn thấy hụt hơi.",
+      "Không đi đâu mà thở không thông.",
+      "Ngồi im mà thấy ngực chật chội.",
+      "Đứng yên cũng thấy khó lấy hơi.",
+      "Nghỉ chân mà vẫn thở gấp."
+    ],
+    "group4_compound_negated": [
+      "Đã nghỉ rồi nhưng vẫn khó thở.",
+      "Ngồi yên mà không thở được.",
+      "Hết đi bộ nhưng vẫn hụt hơi.",
+      "Nằm xuống rồi mà vẫn khó thở."
+    ]
+  },
+  "sym_wheezing": {
+    "group1_short_panicked": [
+      "Thở rít quá!",
+      "Khò khè dữ!",
+      "Lên cơn hen rồi.",
+      "Nghe tiếng rít trong ngực.",
+      "Khó thở, rít phế quản.",
+      "Cơn suyễn đang lên."
+    ],
+    "group2_unaccented_slang": [
+      "tho ri qua ma",
+      "kho khe dc",
+      "len con hen roi",
+      "nghe tieng ri trong nguc",
+      "kho tho ri phe quan",
+      "con suyen dang len"
+    ],
+    "group3_indirect_everyday": [
+      "Nghe tiếng gió lùa trong phổi.",
+      "Hít vào nghe có tiếng rít.",
+      "Cảm giác như bị nghẹn ở ngực khi thở.",
+      "Phát ra tiếng nhạc cụ lạ khi thở ra.",
+      "Cứ thở là nghe tiếng xèo xèo.",
+      "Đường thở như bị hẹp lại, nghe rít."
+    ],
+    "group4_compound_negated": [
+      "Thở rất khó nhưng không đau ngực.",
+      "Đã uống thuốc nhưng vẫn còn khò khè.",
+      "Nghe tiếng rít nhưng không bị sốt.",
+      "Cảm giác tức ngực nhưng không ngất xỉu."
+    ]
+  },
+  "sym_cough_frothy_sputum": {
+    "group1_short_panicked": [
+      "Ho ra bọt hồng!",
+      "Đờm màu hồng luôn.",
+      "Khạc máu bọt k?",
+      "Ngực lọc xọc dữ.",
+      "Ho sù sụ nhiều đờm.",
+      "Bọt hồng trong miệng."
+    ],
+    "group2_unaccented_slang": [
+      "ho ra boi hong",
+      "khac dem mau hong",
+      "nguc loc xoc nhieu",
+      "ho su su co mau",
+      "co boi hong trong mieng",
+      "dem hong nhieu qua"
+    ],
+    "group3_indirect_everyday": [
+      "Cứ ho ra thứ gì đỏ đỏ.",
+      "Miệng đầy bọt màu hồng nhạt.",
+      "Khạc ra đờm có lẫn máu.",
+      "Nghe trong ngực sủi sủi nước.",
+      "Ho xong thấy bọt dính tay.",
+      "Đờm không trong mà hồng hồng."
+    ],
+    "group4_compound_negated": [
+      "Ho nhiều nhưng đờm màu hồng.",
+      "Khạc ra bọt nhưng không phải nước.",
+      "Ngực lọc xọc mà không đau.",
+      "Ho ra máu nhưng kèm bọt trắng."
+    ]
+  },
+  "sym_rapid_breathing": {
+    "group1_short_panicked": [
+      "Thở gấp quá!",
+      "Khó thở dữ!",
+      "Thở nông lắm!",
+      "Dốc thở k xuể!",
+      "Hển hổn hển!",
+      "Thở nhanh cực!"
+    ],
+    "group2_unaccented_slang": [
+      "tho nhanh qua",
+      "tho gap k xuoi",
+      "tho non lam",
+      "tho doc k du",
+      "tho hien hien",
+      "nhip tho tang nhanh"
+    ],
+    "group3_indirect_everyday": [
+      "Người cứ phập phồng liên tục.",
+      "Cảm giác thiếu không khí trong phổi.",
+      "Mỗi hơi chỉ vào được một chút.",
+      "Ngực phập phồng rất nhanh.",
+      "Cứ hít vào thở ra liên hồi.",
+      "Không thở được bình thường."
+    ],
+    "group4_compound_negated": [
+      "Thở nhanh nhưng không thấy đỡ.",
+      "Đã ngừng đi nhưng vẫn thở gấp.",
+      "Thở nông mà không thể lấy hơi dài.",
+      "Cứ thở dốc nhưng không hết khó thở."
+    ]
+  },
+  "sym_chest_pain_pressure": {
+    "group1_short_panicked": [
+      "Đau thắt ngực quá!",
+      "Ngực bị bóp nghẹt.",
+      "Tức nặng ngực kinh khủng.",
+      "Cảm giác đè ép ngực.",
+      "Đau ngực dữ dội.",
+      "Ngực khó thở, tức lắm."
+    ],
+    "group2_unaccented_slang": [
+      "Nguc doc thiet đau lằm.",
+      "Cảm giác bop nghet nguc.",
+      "Nguc trong trong, nằng nặc.",
+      "Đau nguc cx khó thở.",
+      "Nguc bị de ep, ko thở dc.",
+      "Tức nguc, đau như bị bóp."
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác như có đá đè lên ngực.",
+      "Ngực bị siết chặt lại, khó chịu.",
+      "Cứ tưởng tim mình bị bóp nghẹt.",
+      "Cái ngực nặng trịch, không chịu nổi.",
+      "Cảm giác tức nghẹn ở lồng ngực.",
+      "Ngực như bị ai đó bóp chặt."
+    ],
+    "group4_compound_negated": [
+      "Đau ngực nhưng không thấy buồn nôn.",
+      "Tức ngực mà không bị chóng mặt.",
+      "Cảm giác đè ép ngực rồi mới đau.",
+      "Đã hết đau nhưng vẫn còn tức ngực."
+    ]
+  },
+  "sym_radiating_chest_pain": {
+    "group1_short_panicked": [
+      "Đau ngực lan lên vai.",
+      "Cổ và hàm đau buốt.",
+      "Tay trái tê cứng hết.",
+      "Ngực đau lan ra lưng.",
+      "Đau lan xuống cánh tay.",
+      "Hàm đau nhức dữ dội."
+    ],
+    "group2_unaccented_slang": [
+      "nguc dau lan len vai",
+      "co ham dau nhuc nhom",
+      "tay trai te buot het",
+      "dau tu nguc ra sau lung",
+      "lam dau nhuc lan tay",
+      "nguc dau lan xuong co"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác nặng nề ở ngực lan lên vai.",
+      "Đau âm ỉ từ ngực kéo dài xuống tay trái.",
+      "Cổ và hàm bị căng tức khó chịu.",
+      "Đau lan từ ngực ra sau lưng.",
+      "Cánh tay trái tê buốt bất thường.",
+      "Đau nhói ở ngực lan lên hàm."
+    ],
+    "group4_compound_negated": [
+      "Đau ngực nhưng không thấy khó thở.",
+      "Đã hết đau đầu nhưng vai vẫn đau lan.",
+      "Đau lan lên cổ mà không sốt.",
+      "Tay trái tê nhưng không yếu liệt."
+    ]
+  },
+  "sym_rapid_palpitations": {
+    "group1_short_panicked": [
+      "Tim đập quá nhanh!",
+      "Đang đánh trống ngực đây.",
+      "Hồi hộp muốn xỉu.",
+      "Tim đập thình thịch ghê.",
+      "Nhịp tim loạn hết rồi.",
+      "Cảm giác tim sắp dừng."
+    ],
+    "group2_unaccented_slang": [
+      "tim dap nhanh qua",
+      "dang danh trong nguc",
+      "hoi hop khong dc",
+      "tim dap thinh thich",
+      "nhip tim nhanh lam",
+      "cam giac tim loai nhip"
+    ],
+    "group3_indirect_everyday": [
+      "Nghe tim mình đập ầm ầm.",
+      "Cảm giác lồng ngực rung lên.",
+      "Tim như muốn nhảy ra ngoài.",
+      "Đang hồi hộp dữ lắm.",
+      "Tim đập mạnh bất thường.",
+      "Cảm giác không ổn trong ngực."
+    ],
+    "group4_compound_negated": [
+      "Tim đập nhanh nhưng không đau.",
+      "Đã hết mệt nhưng tim vẫn đập nhanh.",
+      "Hồi hộp kèm cảm giác choáng nhẹ.",
+      "Tim đập loạn nhịp mà không ngất."
+    ]
+  },
+  "sym_cyanosis_pale_lips": {
+    "group1_short_panicked": [
+      "Môi tím tái rồi!",
+      "Ngón tay tím ngắt!",
+      "Mặt trắng bệch quá!",
+      "Da tái nhợt hẳn!",
+      "Tím môi nặng quá!",
+      "Ngón tay lạnh tím!"
+    ],
+    "group2_unaccented_slang": [
+      "moi tim tai roi",
+      "ngon tay tim net",
+      "mat trang bich qua",
+      "da tai nhoc han",
+      "tim moi nang qua",
+      "ngon tay lanh tim"
+    ],
+    "group3_indirect_everyday": [
+      "Môi chuyển sang màu thâm tím.",
+      "Đầu ngón tay không còn hồng hào.",
+      "Da mặt trông xám xịt đi.",
+      "Môi cứng và đổi màu lạ.",
+      "Ngón tay lạnh ngắt và tím bầm.",
+      "Sắc mặt trông thật khó coi."
+    ],
+    "group4_compound_negated": [
+      "Môi tím nhưng không co giật.",
+      "Ngón tay tái nhợt mà vẫn ấm.",
+      "Mặt trắng bệch nhưng tỉnh táo.",
+      "Da tím tái nhưng không đau nhức."
+    ]
+  },
+  "sym_throat_swelling_hoarse": {
+    "group1_short_panicked": [
+      "Cổ họng nghẹn cứng!",
+      "Mất tiếng, nuốt khan!",
+      "Họng sưng to quá!",
+      "Khó nuốt nước bọt!",
+      "Lưỡi bị tê cứng!",
+      "Cổ đau rát dữ!"
+    ],
+    "group2_unaccented_slang": [
+      "co hong nghen lan",
+      "matt giong nuot kho",
+      "hong sung hong nuot dc",
+      "khiem co hong toc",
+      "luz sung lan kho nuot",
+      "hong dau rat k nuot dc"
+    ],
+    "group3_indirect_everyday": [
+      "Ngồi nghỉ mà nuốt nước bọt thấy vướng.",
+      "Nói chuyện nhỏ thôi mà tiếng bị khàn đi.",
+      "Cảm giác như có cục gì chặn ở cổ.",
+      "Uống nước lọc cũng thấy đau rát vùng họng.",
+      "Mở miệng ra nói thì cổ họng bị nghẹn.",
+      "Đang đi rừng mà nuốt cơm thấy khó trôi."
+    ],
+    "group4_compound_negated": [
+      "Họng đau nhưng không nuốt được cơm.",
+      "Đã hết sốt nhưng cổ vẫn nghẹn.",
+      "Khàn tiếng kèm theo cảm giác sưng lưỡi.",
+      "Nuốt nước bọt nhưng không trôi xuống."
+    ]
+  },
+  "sym_facial_lip_swelling": {
+    "group1_short_panicked": [
+      "Mặt em sưng vù lên rồi!",
+      "Môi sưng to quá trời!",
+      "Mắt phù hết cả mí!",
+      "Da mặt căng cứng hết!",
+      "Môi sưng đỏ rát!",
+      "Mặt em biến dạng rồi!"
+    ],
+    "group2_unaccented_slang": [
+      "mat sung vo het roi",
+      "moi sung to xiu",
+      "mat phu cam mi mat",
+      "da mat canh chet",
+      "moi sung do rat",
+      "mat em bien dang roi"
+    ],
+    "group3_indirect_everyday": [
+      "Cứ như bị ong đốt vậy.",
+      "Nước dồn hết lên mặt.",
+      "Môi dày lên bất thường.",
+      "Mí mắt nặng trịch.",
+      "Da mặt căng như bóng hơi.",
+      "Cảm giác mặt bị chèn ép."
+    ],
+    "group4_compound_negated": [
+      "Mặt sưng nhưng không đau lắm.",
+      "Môi phù mà không đỏ tấy.",
+      "Đã hết ngứa nhưng vẫn sưng.",
+      "Mắt phù kèm khó chớp mắt."
+    ]
+  },
+  "sym_cold_clammy_sweat": {
+    "group1_short_panicked": [
+      "Mồ hôi lạnh toát ra.",
+      "Da lạnh ẩm, sợ quá.",
+      "Đổ mồ hôi lạnh rồi.",
+      "Lạnh toát cả người.",
+      "Vã mồ hôi lạnh kinh.",
+      "Toát mồ hôi lạnh, run rẩy."
+    ],
+    "group2_unaccented_slang": [
+      "mo hoi lanh toat ra",
+      "da lanh am, sot qua",
+      "do mo hoi lanh roi",
+      "lanh toat ca nguoi",
+      "va mo hoi lanh kinh",
+      "toat mo hoi lanh, run run"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác ướt lạnh trên da.",
+      "Chân tay ướt đẫm mồ hôi lạnh.",
+      "Mồ hôi ướt sũng nhưng lạnh buốt.",
+      "Da tay chân lạnh và ẩm ướt.",
+      "Toát mồ hôi nhưng người lạnh ngắt.",
+      "Mồ hôi ướt lạnh khắp người."
+    ],
+    "group4_compound_negated": [
+      "Đổ mồ hôi nhưng da lạnh ngắt.",
+      "Toát mồ hôi mà người lạnh buốt.",
+      "Da ẩm ướt nhưng không hề nóng.",
+      "Vã mồ hôi rồi mà vẫn lạnh run."
+    ]
+  },
+  "sym_trembling_shakiness": {
+    "group1_short_panicked": [
+      "Chân tay em run lẩy bẩy quá!",
+      "Bủn rủn hết cả người rồi.",
+      "Tay run không cầm nổi điện thoại.",
+      "Chân em bủn rủn, đi không vững.",
+      "Người run rẩy, sợ quá đi!",
+      "Tay chân lạnh và run bần bật."
+    ],
+    "group2_unaccented_slang": [
+      "tay chan run lay bay luon",
+      "buon run het ca nguoi",
+      "chan tay ko cang duoc dong co",
+      "nguoi run ran, di khong vung",
+      "tay chan buon run, mat luc",
+      "run het ca chan tay roi"
+    ],
+    "group3_indirect_everyday": [
+      "Cầm ly nước mà tay cứ rung rung.",
+      "Đi bộ mà chân cứ bủn rủn, nặng nề.",
+      "Cầm dao cắt trái cây mà tay không vững.",
+      "Ngồi nghỉ mà chân tay cứ run bần bật.",
+      "Xếp ba lô mà tay run, sợ rơi đồ.",
+      "Đi tiếp mà chân cứ bủn rủn, muốn ngồi xuống."
+    ],
+    "group4_compound_negated": [
+      "Chân tay run rẩy nhưng không bị lạnh.",
+      "Bủn rủn người mà không thấy mệt.",
+      "Tay run bần bật nhưng vẫn cầm được bình nước.",
+      "Chân bủn rủn rồi nhưng đi được nữa."
+    ]
+  },
+  "sym_extreme_weakness": {
+    "group1_short_panicked": [
+      "Kiệt sức rồi!",
+      "Rã rời quá!",
+      "Hết sạch sức!",
+      "Mệt lả người!",
+      "Đuối sức nặng!",
+      "Tê liệt chân tay!"
+    ],
+    "group2_unaccented_slang": [
+      "het luc roi",
+      "mat luc toan than",
+      "rat moi ko di duoc",
+      "nang nhoc qua roi",
+      "xuong xuong het luc",
+      "moi toi luc roi"
+    ],
+    "group3_indirect_everyday": [
+      "Chân không chịu bước nữa.",
+      "Đứng đâu đó mà thở thôi.",
+      "Tay chân nặng như chì.",
+      "Ngồi phịch xuống gốc cây.",
+      "Không dám nhúc nhích thêm.",
+      "Thở gấp, người rã rời."
+    ],
+    "group4_compound_negated": [
+      "Đi được chút nhưng không còn sức.",
+      "Đã hết sạch năng lượng rồi.",
+      "Mệt quá mà không dám dừng.",
+      "Còn đường dài nhưng người rã rời."
+    ]
+  },
+  "sym_hunger_sweating_hypo": {
+    "group1_short_panicked": [
+      "Đói cồn cào, choáng váng.",
+      "Vã mồ hôi, bủn rủn tay.",
+      "Hết đường, choáng quá.",
+      "Đói lả, đứng không vững.",
+      "Tụt đường, mặt tái mét.",
+      "Choáng váng, vã mồ hôi."
+    ],
+    "group2_unaccented_slang": [
+      "doi co nao, choang vang",
+      "va mo hoi, buan run tay",
+      "het duong, choang qua",
+      "doi la, dung khong vung",
+      "tut duong, mat tai met",
+      "choang vang, va mo hoi"
+    ],
+    "group3_indirect_everyday": [
+      "Bụng réo to, đầu óc quay cuồng.",
+      "Tay chân run lẩy bẩy vì đói.",
+      "Mặt mũi nhợt nhạt, toát mồ hôi lạnh.",
+      "Đứng lên là thấy choáng váng.",
+      "Cảm giác như sắp ngất xỉu vì đói.",
+      "Cơ thể rã rời, không còn sức."
+    ],
+    "group4_compound_negated": [
+      "Đói quá mà người cứ choáng váng.",
+      "Vã mồ hôi nhưng không thấy đỡ chút nào.",
+      "Đã ăn rồi mà vẫn bủn rủn tay chân.",
+      "Choáng váng kèm theo vã mồ hôi lạnh."
+    ]
+  },
+  "sym_cherry_red_or_drowsy": {
+    "group1_short_panicked": [
+      "Lơ mơ buồn ngủ quá!",
+      "Ngạt khí trong lều!",
+      "Môi đỏ bất thường!",
+      "Không sao, chỉ buồn ngủ.",
+      "Đau đầu, môi tím tái!",
+      "Cần mở lều ngay!"
+    ],
+    "group2_unaccented_slang": [
+      "buon ngu lo mo luon",
+      "moi do bat thuong",
+      "ngat khi trong leu",
+      "ngu li bi kho thuc",
+      "coi nhu ngat khi nhe",
+      "khong thoai mai trong leu"
+    ],
+    "group3_indirect_everyday": [
+      "Mình cứ chợp mắt hoài không dậy nổi.",
+      "Môi cứ đỏ lên một cách lạ.",
+      "Trong lều kín quá, thở không nổi.",
+      "Cứ buồn ngủ li bì, gọi không tỉnh.",
+      "Đầu óc lơ mơ, không rõ đang ở đâu.",
+      "Cảm giác ngột ngạt, khó thở trong lều."
+    ],
+    "group4_compound_negated": [
+      "Buồn ngủ nhưng không ngủ được.",
+      "Môi đỏ nhưng không sốt.",
+      "Đã hết khó thở nhưng vẫn lơ mơ.",
+      "Ngạt khí nhưng không đau đầu."
+    ]
+  },
+  "sym_vision_blurring": {
+    "group1_short_panicked": [
+      "Mắt tôi nhòe hết cả!",
+      "Sao nhìn đôi thế này?",
+      "Hoa mắt quá trời ơi!",
+      "Mắt mờ đi rồi!",
+      "Nhìn không rõ gì hết!",
+      "Quáng gà giữa rừng sao?"
+    ],
+    "group2_unaccented_slang": [
+      "mat nhoe het roi",
+      "nhin doi nhu the nao vay",
+      "hoa mat khong co dc",
+      "mat mo di het roi",
+      "nhin khong ro gi het",
+      "cuong ga giua rung vay"
+    ],
+    "group3_indirect_everyday": [
+      "Cây trước mặt bị tách đôi ra",
+      "Mình không thấy rõ đường mòn nữa",
+      "Bóng người đi cùng bị nhòe đi",
+      "Mắt như bị sương mù che mất",
+      "Nhìn lên núi mà thấy hai ngọn",
+      "Mình đang quáng gà giữa rừng"
+    ],
+    "group4_compound_negated": [
+      "Mắt nhòe nhưng không thấy đau",
+      "Nhìn đôi mà không rõ hình",
+      "Mờ mắt rồi nhưng vẫn đi tiếp",
+      "Hoa mắt nhưng không ngất xỉu"
+    ]
+  },
+  "sym_high_fever": {
+    "group1_short_panicked": [
+      "Sốt 40 độ, lạnh run!",
+      "Nóng sốt, người co giật.",
+      "Ớn lạnh, sốt cao quá.",
+      "Thermometer báo 39.5 độ.",
+      "Da đỏ, sốt nóng ran.",
+      "Rét run, sốt không hạ."
+    ],
+    "group2_unaccented_slang": [
+      "hot 39 do, run lap lap",
+      "bi sot, da do nhu chao",
+      "on lanh, sot cao quah",
+      "nong sot, dau dau luon",
+      "co giut, sot 40 do",
+      "run ruot, ko xuong sot"
+    ],
+    "group3_indirect_everyday": [
+      "Người run bần bật, đắp chăn vẫn lạnh.",
+      "Mặt đỏ gay, sờ trán nóng bừng.",
+      "Uống nước vẫn khát, người nóng ran.",
+      "Co giật, mắt trợn, sốt nóng quá.",
+      "Da đỏ ửng, thở nhanh, sốt cao.",
+      "Lạnh toát, rùng mình, sốt không hạ."
+    ],
+    "group4_compound_negated": [
+      "Sốt cao nhưng không hạ dù uống thuốc.",
+      "Ớn lạnh nhưng không thấy ra mồ hôi.",
+      "Nóng sốt nhưng không đau đầu.",
+      "Sốt 39 độ rồi nhưng vẫn run."
+    ]
+  },
+  "sym_hot_dry_skin": {
+    "group1_short_panicked": [
+      "Da nóng ran khô hẳn!",
+      "Hết mồ hôi, da rát bỏng!",
+      "Da khô nóng, sợ quá!",
+      "Bỗng dưng da nóng khô!",
+      "Không đổ mồ hôi, da cháy!",
+      "Da khô rát, nóng rực!"
+    ],
+    "group2_unaccented_slang": [
+      "da hot ran kho han",
+      "het mo hoi da rat",
+      "da kho nhiet cao luc",
+      "ko ra mo hoi nua",
+      "da kho nhiet buong luc",
+      "het mo hoi da hot"
+    ],
+    "group3_indirect_everyday": [
+      "Da mình khô phèn, nóng hầm hập.",
+      "Cảm giác da bị rút hết nước, nóng ran.",
+      "Da khô rát, không thấy giọt mồ hôi nào.",
+      "Da nóng bừng lên mà khô khốc.",
+      "Cảm giác da bị thiêu, khô và nóng.",
+      "Da mình khô đi, nóng lên từng đợt."
+    ],
+    "group4_compound_negated": [
+      "Da nóng nhưng không thấy mồ hôi.",
+      "Đã hết đổ mồ hôi, da khô nóng.",
+      "Nóng ran mà da khô bần bật.",
+      "Da khô rát, không còn ẩm ướt."
+    ]
+  },
+  "sym_heavy_sweating": {
+    "group1_short_panicked": [
+      "Mồ hôi ướt sũng rồi!",
+      "Đổ mồ hôi nhiều quá.",
+      "Vã mồ hôi như tắm.",
+      "Quá nóng, mồ hôi tuôn.",
+      "Áo ướt đẫm mồ hôi.",
+      "Mồ hôi đầm đìa rồi."
+    ],
+    "group2_unaccented_slang": [
+      "mo hoi dam dia",
+      "do mo hoi nhieu qua",
+      "va mo hoi nhu tam",
+      "mo hoi uot sung ao",
+      "tuon mo hoi nhieu",
+      "do mo hoi dam thiet"
+    ],
+    "group3_indirect_everyday": [
+      "Áo mình ướt hết trơn rồi.",
+      "Nóng quá, người ướt đẫm.",
+      "Mồ hôi chảy ròng ròng.",
+      "Thấy người ướt sũng mồ hôi.",
+      "Đổ mồ hôi không ngớt.",
+      "Nước trên người ướt át."
+    ],
+    "group4_compound_negated": [
+      "Nắng nóng nhưng không chịu nổi.",
+      "Mồ hôi tuôn mà người vẫn ướt.",
+      "Đã hết nắng nhưng mồ hôi vẫn chảy.",
+      "Nóng bức, mồ hôi ướt đẫm."
+    ]
+  },
+  "sym_uncontrollable_shivering": {
+    "group1_short_panicked": [
+      "Run cầm cập quá!",
+      "Lạnh run người luôn.",
+      "Răng đánh lập cập kìm nổi.",
+      "Run bần bật hết cả mình.",
+      "Chân tay run cầm cập.",
+      "Rét run không kiểm soát."
+    ],
+    "group2_unaccented_slang": [
+      "Run cam cap luon.",
+      "Lang run nguoi kiu.",
+      "Rang danh lap cap.",
+      "Run ban bat vi lang.",
+      "Cam tay run cam cap.",
+      "Ret run khong kham duoc."
+    ],
+    "group3_indirect_everyday": [
+      "Nhanh tao tao, tay ko cầm nổi.",
+      "Chân mày run bần bật.",
+      "Răng va vào nhau lập cập.",
+      "Cơ thể co giật vì lạnh.",
+      "Run lên từng cơn liên tục.",
+      "Không thể giữ tay cho ổn định."
+    ],
+    "group4_compound_negated": [
+      "Lạnh run nhưng không kiểm soát được.",
+      "Đã đắp chăn nhưng vẫn run cầm cập.",
+      "Run lập cập mà tay không cầm nổi.",
+      "Rét run bần bật, không dừng lại được."
+    ]
+  },
+  "sym_stopped_shivering_stiff": {
+    "group1_short_panicked": [
+      "Hết run rồi!",
+      "Cơ cứng đơ quá.",
+      "Người cứng vì lạnh.",
+      "Không run nữa.",
+      "Khớp cứng hết.",
+      "Lạnh cóng cứng người."
+    ],
+    "group2_unaccented_slang": [
+      "het run roi",
+      "co cung do",
+      "nguoi cung vi lanh",
+      "khong con run nua",
+      "khop cung het",
+      "lanh cong cung nguoi"
+    ],
+    "group3_indirect_everyday": [
+      "Tay chân cứng đơ không cử động được.",
+      "Người co lại vì quá lạnh.",
+      "Khớp bị đông cứng vì rét.",
+      "Cảm giác người bị đóng băng.",
+      "Cơ bắp cứng nhắc bất thường.",
+      "Lạnh đến mức người cứng đờ."
+    ],
+    "group4_compound_negated": [
+      "Đã hết run nhưng người vẫn cứng.",
+      "Không run nữa mà cơ vẫn đơ.",
+      "Hết co giật nhưng khớp cứng đơ.",
+      "Không còn run rẩy nhưng lạnh cóng."
+    ]
+  },
+  "sym_slurred_speech": {
+    "group1_short_panicked": [
+      "Nó nói lắp quá!",
+      "Lời nói líu lưỡi.",
+      "Phản ứng chậm chạp.",
+      "Nói không rõ chữ.",
+      "Miệng nó lờ đờ.",
+      "Nói ngọng bất thường."
+    ],
+    "group2_unaccented_slang": [
+      "no noi lap luon",
+      "loi no liu luan",
+      "pham ung cham cham",
+      "no ko ro chu",
+      "mieng lo do qua",
+      "no ngong bat thuong"
+    ],
+    "group3_indirect_everyday": [
+      "Nó mở miệng ra là chữ không thành câu.",
+      "Hỏi gì cũng trả lời bập bẹ, chậm chạp.",
+      "Môi nó cử động nhưng lời nói bị dính vào nhau.",
+      "Nói chuyện với nó mà phải nghe đi nghe lại mới hiểu.",
+      "Trông nó tỉnh mà câu nói thì rào rào rối rắm.",
+      "Miệng nó cứ lúng búng, chữ nào cũng bị nuốt mất."
+    ],
+    "group4_compound_negated": [
+      "Nó nói lắp nhưng không phải do say.",
+      "Lời nói ngọng mà không rõ nghĩa.",
+      "Phản ứng chậm chạp rồi không nghe lời.",
+      "Nói líu lưỡi nhưng vẫn cố gắng trả lời."
+    ]
+  },
+  "sym_seizure": {
+    "group1_short_panicked": [
+      "Nó đang co giật!",
+      "Cứu! Bạn co giật rồi!",
+      "Tay chân nó giật dữ!",
+      "Méo mặt, đang co rút!",
+      "Nó cứng đơ, co giật!",
+      "Sùi bọt mép, co giật!"
+    ],
+    "group2_unaccented_slang": [
+      "No dang co giat",
+      "Ban co giat roi",
+      "Tay chan no giat",
+      "No co giat nang",
+      "Cay rang chay mat",
+      "Su bọt mep co giat"
+    ],
+    "group3_indirect_everyday": [
+      "Nó đang quằn quại trên đất.",
+      "Thân hình bạn đang rung lên.",
+      "Nó cứng người và giật liên tục.",
+      "Mặt nó méo xệch, tay chân co duỗi.",
+      "Bạn đang nằm đó, thân mình co giật.",
+      "Nó bất tỉnh, tay chân co rút."
+    ],
+    "group4_compound_negated": [
+      "Nó co giật nhưng không tỉnh lại.",
+      "Đã hết cơn co giật rồi.",
+      "Tay chân co giật mà mắt thì trợn ngược.",
+      "Nó co giật nhưng miệng thì sùi bọt."
+    ]
+  },
+  "sym_puncture_fang_marks": {
+    "group1_short_panicked": [
+      "Trời ơi, hai chấm đỏ!",
+      "Da bị cắn hai lỗ!",
+      "Răng nanh in lên da.",
+      "Hai vết chấm nhỏ quá.",
+      "Bị rắn cắn hai điểm.",
+      "Da có hai dấu răng."
+    ],
+    "group2_unaccented_slang": [
+      "co 2 cham rang nanh",
+      "da bi can 2 lo nho",
+      "2 vet cham nho tren da",
+      "bi rang nanh in len",
+      "da co 2 diem do",
+      "2 cham rang cua ran"
+    ],
+    "group3_indirect_everyday": [
+      "Cầm chân lên thấy hai điểm đỏ.",
+      "Mấy bạn bảo bị rắn cắn nhẹ.",
+      "Da hơi bầm ở hai chỗ nhỏ.",
+      "Thấy hai vết lõm li ti trên cẳng chân.",
+      "Có hai chấm nhỏ như kim châm.",
+      "Vết cắn chỉ để lại hai dấu nhỏ."
+    ],
+    "group4_compound_negated": [
+      "Có hai vết nhưng không sưng to.",
+      "Bị cắn hai chấm mà không đau nhiều.",
+      "Hai lỗ răng nanh nhưng không chảy máu.",
+      "Vết cắn nhỏ nhưng không thấy sốt."
+    ]
+  },
+  "sym_rapid_limb_swelling": {
+    "group1_short_panicked": [
+      "Sưng lan nhanh quá!",
+      "Chân sưng vù rồi!",
+      "Vết cắn tấy đỏ!",
+      "Sưng phù dữ dội!",
+      "Lan rộng nhanh lắm!",
+      "Sưng to bất thường!"
+    ],
+    "group2_unaccented_slang": [
+      "sung lan nhanh luon",
+      "chan sung vu roi",
+      "vet can tay do",
+      "sung phu nhanh lam",
+      "lan rong khong dong",
+      "sung to bat thuong"
+    ],
+    "group3_indirect_everyday": [
+      "Da quanh vết cắn căng tức",
+      "Bắp chân nặng nề bất thường",
+      "Vùng bị đốt đỏ rực lên",
+      "Đau lan ra xung quanh vết",
+      "Da căng bóng do sưng",
+      "Vết thương phồng to nhanh"
+    ],
+    "group4_compound_negated": [
+      "Sưng lan rộng nhưng chưa sốt",
+      "Vết cắn tấy đỏ rồi",
+      "Đau nhức nhưng da không lạnh",
+      "Sưng phù nhanh mà không ngứa"
+    ]
+  },
+  "sym_local_pain_burning": {
+    "group1_short_panicked": [
+      "Đau buốt quá!",
+      "Nóng rát tại chỗ.",
+      "Nhức buốt vết đốt.",
+      "Đau nhói ghê.",
+      "Rát bỏng vết cắn.",
+      "Cháy rát tại chỗ."
+    ],
+    "group2_unaccented_slang": [
+      "doi buot chet dc",
+      "nong rat that chet",
+      "nhuc buot vi dot",
+      "doi noi vi chich",
+      "rat bong vi can",
+      "chay rat tai cho"
+    ],
+    "group3_indirect_everyday": [
+      "Chỗ bị cắn đang nóng ran lên.",
+      "Cảm giác như bị bỏng nhẹ vậy.",
+      "Vết đốt đang nhức nhối mãi không dứt.",
+      "Nơi bị chích cứ châm chích đau.",
+      "Da chỗ bị cắn đỏ và rát bỏng.",
+      "Cảm giác nóng buốt lan ra quanh vết."
+    ],
+    "group4_compound_negated": [
+      "Đau buốt nhưng không sưng to.",
+      "Nóng rát mà không thấy ngứa.",
+      "Nhức buốt rồi cũng dịu dần.",
+      "Rát bỏng nhưng không chảy máu."
+    ]
+  },
+  "sym_oozing_bleeding_bite": {
+    "group1_short_panicked": [
+      "Máu rỉ mãi, sao không đông?",
+      "Cắn sâu, máu chảy hoài.",
+      "Băng rồi mà vẫn rỉ.",
+      "Máu loãng, không cầm lại.",
+      "Rỉ máu từ nãy giờ.",
+      "Vết cắn cứ chảy máu."
+    ],
+    "group2_unaccented_slang": [
+      "mau ri mau k dong",
+      "vet can mau chay loan",
+      "ban roi ma van ri",
+      "mau rong k cam lai",
+      "ri mau tu nay gio",
+      "vet can cu chay mau"
+    ],
+    "group3_indirect_everyday": [
+      "Vết thương cứ ướt đẫm băng gạc.",
+      "Máu cứ thấm qua lớp vải liên tục.",
+      "Dừng lại băng bó mà máu vẫn loang.",
+      "Băng gạc đẫm máu dù mới băng xong.",
+      "Vết thương không khô lại được.",
+      "Máu cứ nhỏ giọt mãi không ngừng."
+    ],
+    "group4_compound_negated": [
+      "Băng bó rồi nhưng máu vẫn rỉ ra.",
+      "Đã ép chặt nhưng vết thương không cầm máu.",
+      "Đợi lâu mà máu vẫn không đông lại.",
+      "Băng gạc đã thấm đẫm nhưng máu vẫn chảy."
+    ]
+  },
+  "sym_ptosis_droopy_eyelids": {
+    "group1_short_panicked": [
+      "Mắt sụp rồi!",
+      "Khó mở mắt quá.",
+      "Mí mắt trĩu xuống.",
+      "Mắt nặng quá.",
+      "Không mở được mắt.",
+      "Mí sụp hết rồi."
+    ],
+    "group2_unaccented_slang": [
+      "Mat sap roi",
+      "Kho mo mat",
+      "Mi mat trong xuong",
+      "Mat trong qua",
+      "Ko mo duoc mat",
+      "Mi sap het roi"
+    ],
+    "group3_indirect_everyday": [
+      "Mắt cứ nặng trĩu xuống.",
+      "Cảm giác như không tài nào mở mắt ra được.",
+      "Mí mắt cứ rủ xuống hoài.",
+      "Mắt bị tê liệt, không nhắm mở được.",
+      "Cảm giác mắt bị kéo xuống dưới.",
+      "Mắt cứ muốn khép lại mãi."
+    ],
+    "group4_compound_negated": [
+      "Mắt đã hết sưng nhưng mí vẫn sụp.",
+      "Đã uống thuốc mà mắt vẫn khó mở.",
+      "Nó không đau nhưng mí mắt lại sụp xuống.",
+      "Mắt không bị đỏ nhưng khó mở lắm."
+    ]
+  },
+  "sym_hives_widespread_rash": {
+    "group1_short_panicked": [
+      "Nổi mề đay khắp người!",
+      "Mẩn đỏ ngứa cả thân!",
+      "Dị ứng nổi ban đỏ!",
+      "Nổi cục ngứa khắp người!",
+      "Mẩn đỏ lan khắp mình!",
+      "Ngứa ran toàn thân!"
+    ],
+    "group2_unaccented_slang": [
+      "noi me day khang nguoi",
+      "man do ngua ca than",
+      "di ung noi ban do",
+      "noi cuc ngua khoi nguoi",
+      "man do lan khang minh",
+      "ngura ran toan than"
+    ],
+    "group3_indirect_everyday": [
+      "Da nổi sần sùi đỏ ửng",
+      "Cả người ngứa ngáy khó chịu",
+      "Nổi những đốm đỏ li ti",
+      "Da mẩn đỏ như bị côn trùng đốt",
+      "Cả người ngứa như kiến bò",
+      "Da nổi gai đỏ khắp nơi"
+    ],
+    "group4_compound_negated": [
+      "Nổi mẩn nhưng không đau",
+      "Đã hết sốt nhưng vẫn ngứa",
+      "Nổi ban đỏ kèm theo ngứa",
+      "Nổi cục nhưng không sưng tấy"
+    ]
+  },
+  "sym_local_redness_itch": {
+    "group1_short_panicked": [
+      "Đỏ ngứa quá!",
+      "Sưng cục nhỏ đây.",
+      "Ngứa rát tại chỗ.",
+      "Nốt cắn đỏ tấy.",
+      "Chỗ đốt sưng lên.",
+      "Đỏ và ngứa ghê."
+    ],
+    "group2_unaccented_slang": [
+      "do nga chon di",
+      "sungs mot cuc nho",
+      "cho bi dot do",
+      "nga nhuc khong di",
+      "dot cay do tays",
+      "sungs nhoc mat"
+    ],
+    "group3_indirect_everyday": [
+      "Chỗ này hơi nóng đỏ.",
+      "Có cục nhỏ nổi lên.",
+      "Da bị mẩn đỏ nhẹ.",
+      "Cảm giác châm chích tại chỗ.",
+      "Vùng da bị tấy lên.",
+      "Có nốt nhỏ đỏ trên da."
+    ],
+    "group4_compound_negated": [
+      "Đỏ nhưng không lan rộng.",
+      "Sưng nhỏ mà không đau.",
+      "Ngứa nhưng không nổi mề đay.",
+      "Đã hết nóng nhưng vẫn đỏ."
+    ]
+  },
+  "sym_stinger_embedded": {
+    "group1_short_panicked": [
+      "Còn ngòi ong đây!",
+      "Ngòi đen dính da!",
+      "Sót kim ong!",
+      "Ngòi ong chưa rời!",
+      "Da còn ngòi chích!",
+      "Ngòi ong vẫn còn!"
+    ],
+    "group2_unaccented_slang": [
+      "con ngoi ong van con tren da",
+      "thay diem den o day roi",
+      "khong loat het ngoi ong",
+      "kin ong sot lai tren tay",
+      "co ngoi ong den dat",
+      "da co ngoi ong chich"
+    ],
+    "group3_indirect_everyday": [
+      "Có cái chấm đen cứng trên da",
+      "Thấy đầu kim nhỏ vẫn cắm",
+      "Vết chích còn sót vật lạ",
+      "Da có cái đầu đen nhọn",
+      "Chưa hết cái kim nhỏ đó",
+      "Còn cái đầu ong đen đen"
+    ],
+    "group4_compound_negated": [
+      "Đã gắp nhưng còn sót ngòi",
+      "Ngòi đen vẫn nằm đó, không hết",
+      "Vết chích đã hết đau nhưng còn ngòi",
+      "Cảm giác nhẹ hơn nhưng ngòi vẫn còn"
+    ]
+  },
+  "sym_attached_worm_sucker": {
+    "group1_short_panicked": [
+      "Trời ơi, vắt bám chân!",
+      "Đỉa hút máu kìa!",
+      "Vắt còn dính da!",
+      "Con vắt chui vào!",
+      "Nhanh lên, vắt bám!",
+      "Đỉa đang hút máu!"
+    ],
+    "group2_unaccented_slang": [
+      "co con vac bam chan",
+      "dia hut mau kia",
+      "vac con dinh da",
+      "con vac chui vao nguoi",
+      "vac bam roi",
+      "dia hut mau roi"
+    ],
+    "group3_indirect_everyday": [
+      "Cảm giác có con gì bò trên da",
+      "Chân bị nặng tê tê do con gì đó",
+      "Thấy có thứ gì đó dính chặt vào",
+      "Da bị hút chùn lại chỗ đó",
+      "Có con trùng gì đó đang bám",
+      "Cảm giác bị hút máu từ từ"
+    ],
+    "group4_compound_negated": [
+      "Vắt bám nhưng không gỡ ra được",
+      "Đỉa hút máu rồi mới rời đi",
+      "Con vắt còn dính mà không thấy đau",
+      "Bị đỉa bám nhưng không hay biết ngay"
+    ]
+  },
+  "sym_attached_tick": {
+    "group1_short_panicked": [
+      "Ve bám rồi!",
+      "Con ve cắn ghim da.",
+      "Bị ve găm vào tay.",
+      "Ve dính chặt lắm.",
+      "Trời ơi ve bám.",
+      "Ve không nhả ra."
+    ],
+    "group2_unaccented_slang": [
+      "co ve bam vao da",
+      "bi ve cho ghep",
+      "ve rung can chan",
+      "thay ve tren nguoi",
+      "ve dam chan khong nra",
+      "ve bam dai vao xac"
+    ],
+    "group3_indirect_everyday": [
+      "Có con bọ tròn nằm im trên da.",
+      "Thấy cái gì đó cứng ghim vào thịt.",
+      "Con vật nhỏ hút máu dính chặt.",
+      "Có thứ gì đó không chịu rời da.",
+      "Thấy con bọ đầu nhỏ thân to bám.",
+      "Cái gì đó cứng ngắc găm vào người."
+    ],
+    "group4_compound_negated": [
+      "Ve bám nhưng không gỡ được.",
+      "Đã cố cạy nhưng ve vẫn dính.",
+      "Cảm giác ngứa nhưng không thấy ve.",
+      "Ve cắn rồi mà không đau."
+    ]
+  },
+  "sym_contact_blisters_itch": {
+    "group1_short_panicked": [
+      "Đỏ rát quá!",
+      "Nổi mụn nước rồi!",
+      "Ngứa điên lên!",
+      "Da phồng rộp k?",
+      "Chạm vào là đau!",
+      "Ban đỏ lan rộng!"
+    ],
+    "group2_unaccented_slang": [
+      "da co hong mat rat",
+      "no muc nuoc theo vet",
+      "ngua dan khi cham la",
+      "phong da do sua cay",
+      "hong mat vi cham cay",
+      "ban do rat buoc"
+    ],
+    "group3_indirect_everyday": [
+      "Da chỗ va vào lá nóng ran.",
+      "Có mấy cái bọng nước li ti.",
+      "Vùng da tiếp xúc hơi sưng đỏ.",
+      "Cảm giác châm chích khi chạm vào.",
+      "Da bị kích ứng sau khi đi rừng.",
+      "Có vệt đỏ dọc theo chỗ cọ xát."
+    ],
+    "group4_compound_negated": [
+      "Đỏ nhưng không đau nhức.",
+      "Ngứa nhiều mà không bong tróc.",
+      "Nổi ban nhưng không lan toàn thân.",
+      "Da rát nhưng không có mủ."
+    ]
+  },
+  "sym_insomnia_altitude": {
+    "group1_short_panicked": [
+      "Trằn trọc cả đêm.",
+      "Không ngủ được.",
+      "Giật mình liên tục.",
+      "Mất ngủ kinh khủng.",
+      "Chập chờn không tỉnh.",
+      "Đóng cửa mắt cũng khó."
+    ],
+    "group2_unaccented_slang": [
+      "ko ng duoc cai",
+      "tren troc cay dem",
+      "ng chap chon thoi",
+      "giat minh tinh lai",
+      "khong ng duoc chi",
+      "mat ng ca dem"
+    ],
+    "group3_indirect_everyday": [
+      "Nằm hoài mà mắt cứ mở.",
+      "Cứ chợp mắt rồi lại bật dậy.",
+      "Thân xác mệt nhưng đầu óc tỉnh táo.",
+      "Cứ co ro trên lều mà đếm sao.",
+      "Ngủ không sâu, cứ lơ mơ.",
+      "Cảm giác như không muốn ngủ."
+    ],
+    "group4_compound_negated": [
+      "Mệt rã rời nhưng không ngủ được.",
+      "Đã tắt đèn mà vẫn giật mình.",
+      "Nằm im nhưng đầu óc cứ quay cuồng.",
+      "Cố ngủ nhưng mắt cứ nheo lại."
+    ]
+  },
+  "sym_loss_of_appetite": {
+    "group1_short_panicked": [
+      "Coi đồ ăn là rác.",
+      "Mở miệng là buồn nôn.",
+      "Không nuốt nổi miếng nào.",
+      "Ngán ngẩm quá trời.",
+      "Thấy cơm là ghê.",
+      "Mất hết cảm giác thèm."
+    ],
+    "group2_unaccented_slang": [
+      "ko thich an gi ca",
+      "ngan doc an cam nang",
+      "muc vao la nua non",
+      "khong muon mo mieng",
+      "thay com la che mat",
+      "mat cam gia thom an"
+    ],
+    "group3_indirect_everyday": [
+      "Đói nhưng thấy đồ ăn chán.",
+      "Nhai chậm rãi vì chẳng thấy ngon.",
+      "Món này bình thường mà giờ nhìn là sợ.",
+      "Cầm đũa lên rồi lại đặt xuống.",
+      "Không thấy bụng réo đòi ăn.",
+      "Ăn cho xong bữa thôi, không muốn nếm."
+    ],
+    "group4_compound_negated": [
+      "Đói lả nhưng nhìn đồ ăn không muốn ăn.",
+      "Đã nấu sẵn nhưng mở miệng là thấy ngán.",
+      "Thèm ăn nhưng ngửi mùi là thấy buồn nôn.",
+      "Còn nguyên tô cơm mà không dám đụng đũa."
+    ]
+  },
+  "sym_bruising_hematoma": {
+    "group1_short_panicked": [
+      "Bầm tím rồi!",
+      "Da thâm đen quá!",
+      "Tụ máu bầm đây!",
+      "Vết bầm to thế!",
+      "Sao bầm đen vậy?",
+      "Thâm tím bầm da!"
+    ],
+    "group2_unaccented_slang": [
+      "da bam tim nua",
+      "vet bam to qua",
+      "tu mau duoi da",
+      "tham den het roi",
+      "bam tim nhu dau",
+      "vet bam co mau"
+    ],
+    "group3_indirect_everyday": [
+      "Da chỗ đó đổi màu sẫm lại.",
+      "Vết thương để lại đốm tím.",
+      "Chỗ va chạm giờ thâm quầng.",
+      "Da bầm đi một mảng.",
+      "Cơn đau tan nhưng da sạm lại.",
+      "Vết tích để lại vết thâm."
+    ],
+    "group4_compound_negated": [
+      "Đã hết đau nhưng da bầm tím.",
+      "Không sưng to mà chỉ thâm lại.",
+      "Da không rách nhưng bầm đen.",
+      "Vết bầm không lan rộng nữa."
+    ]
+  }
+}

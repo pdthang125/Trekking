@@ -16,7 +16,7 @@ part 'app_database.g.dart';
 //  • Tọa độ lưu `latitude`/`longitude`; cột `location` (PostGIS) do server tự sinh.
 //  • `user_id` do server tự gán bằng auth.uid(), app không cần lưu.
 
-/// Hướng dẫn sơ cứu — nạp từ assets/data/first_aid_guides.json
+/// Bảng cũ giữ để tương thích DB. Cẩm nang hiện đọc từ lib/models/data.
 @DataClassName('FirstAidGuideData')
 class FirstAidGuides extends Table {
   TextColumn get id => text()();

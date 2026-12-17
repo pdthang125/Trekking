@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' as material;
-import 'package:google_fonts/google_fonts.dart';
 
 /// TrekGuard AI Design System — Material 3
 /// High-contrast outdoor UI, Dark Mode first
@@ -32,7 +31,7 @@ class AppTheme {
 
   // ─── Typography ───────────────────────────────────────────────────
   static material.TextTheme _buildTextTheme(material.Color textColor) {
-    final baseTheme = material.TextTheme(
+    return material.TextTheme(
         displayLarge: material.TextStyle(
           fontSize: 57, fontWeight: material.FontWeight.w700, color: textColor,
           letterSpacing: -0.25,
@@ -68,8 +67,6 @@ class AppTheme {
           letterSpacing: 0.1,
         ),
       );
-    // ignore: argument_type_not_assignable
-    return GoogleFonts.outfitTextTheme(baseTheme as dynamic) as material.TextTheme;
   }
 
   // ─── Dark Theme (Primary — outdoor use) ───────────────────────────
@@ -106,9 +103,9 @@ class AppTheme {
         foregroundColor: const material.Color(0xFFE8EDF2),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: const material.TextStyle(
           fontSize: 18, fontWeight: material.FontWeight.w600,
-          color: const material.Color(0xFFE8EDF2),
+          color: material.Color(0xFFE8EDF2),
         ),
       ),
       bottomNavigationBarTheme: const material.BottomNavigationBarThemeData(
@@ -127,7 +124,7 @@ class AppTheme {
           shape: material.RoundedRectangleBorder(
             borderRadius: material.BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const material.TextStyle(
             fontSize: 15, fontWeight: material.FontWeight.w600,
           ),
         ),
@@ -186,9 +183,9 @@ class AppTheme {
         foregroundColor: const material.Color(0xFF1A2332),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: const material.TextStyle(
           fontSize: 18, fontWeight: material.FontWeight.w600,
-          color: const material.Color(0xFF1A2332),
+          color: material.Color(0xFF1A2332),
         ),
       ),
       elevatedButtonTheme: material.ElevatedButtonThemeData(
@@ -200,7 +197,7 @@ class AppTheme {
           shape: material.RoundedRectangleBorder(
             borderRadius: material.BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const material.TextStyle(
             fontSize: 15, fontWeight: material.FontWeight.w600,
           ),
         ),

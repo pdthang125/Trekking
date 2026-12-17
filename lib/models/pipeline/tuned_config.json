@@ -1,0 +1,19 @@
+{
+  "theta_tfidf": 0.58,
+  "theta_emb": 0.9,
+  "tier3_enabled_during_tuning": true,
+  "dev_metrics": {
+    "recall": 0.8549,
+    "precision": 0.877,
+    "f1": 0.8658,
+    "negation_fp_rate": 0.0851
+  },
+  "test_metrics": {
+    "recall": 0.885,
+    "precision": 0.9103,
+    "f1": 0.8975,
+    "negation_fp_rate": 0.0206,
+    "top5_general_acc": 1.0,
+    "top5_danger_acc": 1.0
+  }
+}

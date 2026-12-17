@@ -12,7 +12,6 @@ class Symptom extends Object {
     required this.category,
   });
 
-  @override
   List<Object?> get props => [id, name];
 }
 
@@ -48,6 +47,7 @@ class FirstAidGuide {
   final SeverityLevel severity;
   final String description;
   final String descriptionVi;
+  final String emergencyNote;
   final List<FirstAidStep> steps;
   final List<String> doNots;       // Things to NOT do
   final List<String> doNotsVi;
@@ -63,6 +63,7 @@ class FirstAidGuide {
     required this.severity,
     required this.description,
     required this.descriptionVi,
+    this.emergencyNote = '',
     required this.steps,
     required this.doNots,
     required this.doNotsVi,

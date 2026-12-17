@@ -1,6 +1,6 @@
 /// Environment configuration
 /// 
-/// In production, use --dart-define or a .env loader.
+/// In production/development, use `--dart-define-from-file=.env`.
 /// Never commit real keys to git.
 class Env {
   Env._();
@@ -16,10 +16,13 @@ class Env {
     defaultValue: 'your_supabase_anon_key_here',
   );
 
-  // ─── Gemini API ───────────────────────────────────────────────────
-  static const String geminiApiKey = String.fromEnvironment(
-    'GEMINI_API_KEY',
-    defaultValue: 'YOUR_GEMINI_API_KEY',
+  // Optional key for development. Release builds accept session keys in chat.
+  static const String groqApiKey = bool.fromEnvironment('dart.vm.product')
+      ? ''
+      : String.fromEnvironment('GROQ_API_KEY');
+  static const String groqModel = String.fromEnvironment(
+    'GROQ_MODEL',
+    defaultValue: 'openai/gpt-oss-120b',
   );
 
   // ─── FastAPI Backend ──────────────────────────────────────────────
@@ -30,6 +33,5 @@ class Env {
 
   // ─── Feature Flags ────────────────────────────────────────────────
   static const bool enableOfflineMode = true;
-  static const bool enableGeminiOnline = true;
   static const bool enableSpeech = true;
 }
