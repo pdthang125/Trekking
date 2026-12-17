@@ -8,6 +8,5 @@ class SendChatMessageUseCase {
 
   final AiAssistantRepository repository;
 
-  Stream<AiReply> call(String query, {String? groqKey}) =>
-      repository.sendMessage(query: query, groqKey: groqKey);
+  Stream<AiReply> call(String query) => repository.sendMessage(query: query);
 }

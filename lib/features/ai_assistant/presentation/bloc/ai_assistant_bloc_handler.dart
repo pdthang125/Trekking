@@ -28,20 +28,11 @@ class AiAssistantBlocHandler extends Bloc<AiAssistantEvent, AiAssistantState> {
     on<ConnectivityChangedEvent>((event, emit) {
       emit(state.copyWith(isOnline: event.isOnline));
     });
-    on<ConfigureGroqEvent>((event, emit) {
-      if (state.busy) return;
-      _key = event.key.trim();
-      emit(state.copyWith(groqEnabled: _key.isNotEmpty));
-    });
     on<StopReplyEvent>((event, emit) {
       if (!state.busy) return;
       _cancel();
-      var turn = state.messages.last;
-      for (final part in [turn.local, turn.cloud]) {
-        if (part != null && part.pending) {
-          turn = turn.withReply(AiReply(part.source, ReplyStatus.stopped));
-        }
-      }
+      final turn =
+          state.messages.last.withReply(const AiReply(ReplyStatus.stopped));
       emit(state.copyWith(messages: [...state.messages]..last = turn));
     });
     on<ClearHistoryEvent>((event, emit) {
@@ -68,7 +59,6 @@ class AiAssistantBlocHandler extends Bloc<AiAssistantEvent, AiAssistantState> {
   late final StreamSubscription<bool> _networkSubscription;
   StreamSubscription<AiReply>? _replies;
   int _request = 0;
-  String _key = '';
 
   void _send(SendMessageEvent event, Emitter<AiAssistantState> emit) {
     final query = event.query.trim();
@@ -77,14 +67,12 @@ class AiAssistantBlocHandler extends Bloc<AiAssistantEvent, AiAssistantState> {
     final request = ++_request;
     final turn = ChatMessageEntity(
       query: query,
-      cloud: state.groqEnabled
-          ? AiReply(MessageSource.groqCloud,
-              state.isOnline ? ReplyStatus.loading : ReplyStatus.offline)
-          : null,
+      reply:
+          AiReply(state.isOnline ? ReplyStatus.loading : ReplyStatus.offline),
     );
     emit(state.copyWith(messages: [...state.messages, turn]));
-    _replies = _sendChatMessage(query, groqKey: state.isOnline ? _key : null)
-        .listen((reply) {
+    if (!state.isOnline) return;
+    _replies = _sendChatMessage(query).listen((reply) {
       if (!isClosed && request == _request) add(_ReplyReceived(request, reply));
     });
   }
@@ -98,7 +86,6 @@ class AiAssistantBlocHandler extends Bloc<AiAssistantEvent, AiAssistantState> {
   @override
   Future<void> close() async {
     _cancel();
-    _key = '';
     await _networkSubscription.cancel();
     await super.close();
   }

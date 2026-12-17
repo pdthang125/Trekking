@@ -2,74 +2,46 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:trekguard_ai/features/ai_assistant/data/datasources/ai_local_datasource.dart';
 import 'package:trekguard_ai/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
 import 'package:trekguard_ai/features/ai_assistant/domain/entities/chat_message_entity.dart';
 import 'package:trekguard_ai/features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 
 @Injectable(as: AiAssistantRepository)
 class AiAssistantRepositoryImpl implements AiAssistantRepository {
-  AiAssistantRepositoryImpl(this._local, this._remote);
+  AiAssistantRepositoryImpl(this._remote);
 
-  final AiLocalDatasource _local;
   final AiRemoteDatasource _remote;
 
   @override
   Stream<AiReply> sendMessage({
     required String query,
-    String? groqKey,
-    Duration cloudTimeout = const Duration(seconds: 12),
+    Duration cloudTimeout = const Duration(seconds: 30),
   }) {
     final token = CancelToken();
     final replies = StreamController<AiReply>();
-    final key = groqKey?.trim() ?? '';
-
-    Future<void> run() async {
-      // Publish each result immediately. Only closing the stream waits for both.
-      await Future.wait([
-        _lookup(query).then(replies.add),
-        if (key.isNotEmpty)
-          _ask(query, key, cloudTimeout, token).then(replies.add),
-      ]);
+    replies.onListen = () async {
+      replies.add(await _ask(query, cloudTimeout, token));
       await replies.close();
-    }
-
-    replies.onListen = () => unawaited(run());
+    };
     replies.onCancel = () {
       if (!replies.isClosed) token.cancel();
     };
     return replies.stream;
   }
 
-  Future<AiReply> _lookup(String query) async {
-    const source = MessageSource.localModel;
-    try {
-      final guide = await _local
-          .processOfflineQuery(query)
-          .timeout(const Duration(seconds: 20));
-      return guide == null
-          ? const AiReply(source, ReplyStatus.noMatch)
-          : AiReply(source, ReplyStatus.ready, guide: guide);
-    } on TimeoutException {
-      return const AiReply(source, ReplyStatus.timedOut);
-    } on Object {
-      return const AiReply(source, ReplyStatus.unavailable);
-    }
-  }
-
   Future<AiReply> _ask(
-      String query, String key, Duration timeout, CancelToken token) async {
-    const source = MessageSource.groqCloud;
+      String query, Duration timeout, CancelToken token) async {
     try {
       final text = await _remote.askGroq(
         prompt: query,
-        apiKey: key,
         timeout: timeout,
         cancelToken: token,
       );
-      return AiReply(source, ReplyStatus.ready, text: text);
+      return AiReply(ReplyStatus.ready, text: text);
+    } on MissingGroqConfig {
+      return const AiReply(ReplyStatus.missingConfig);
     } on TimeoutException {
-      return const AiReply(source, ReplyStatus.timedOut);
+      return const AiReply(ReplyStatus.timedOut);
     } on DioException catch (e) {
       final status = switch (e.type) {
         DioExceptionType.connectionTimeout ||
@@ -84,9 +56,9 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
             _ => ReplyStatus.unavailable,
           },
       };
-      return AiReply(source, status);
+      return AiReply(status);
     } on Object {
-      return const AiReply(source, ReplyStatus.unavailable);
+      return const AiReply(ReplyStatus.unavailable);
     }
   }
 }

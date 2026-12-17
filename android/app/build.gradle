@@ -5,7 +5,23 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Flutter run does not read .env unless --dart-define-from-file is passed.
+def debugGroq = [:]
+def envFile = rootProject.file('../.env')
+if (envFile.isFile()) {
+    envFile.eachLine('UTF-8') { line ->
+        def entry = line.split('=', 2)
+        if (entry.size() == 2 && entry[0].trim() in ['GROQ_API_KEY', 'GROQ_MODEL']) {
+            debugGroq[entry[0].trim()] = entry[1].trim().replaceAll(/^["']|["']$/, '')
+        }
+    }
+}
+
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "com.example.trekguard_ai"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
@@ -20,6 +36,8 @@ android {
     }
 
     defaultConfig {
+        buildConfigField 'String', 'GROQ_API_KEY', '""'
+        buildConfigField 'String', 'GROQ_MODEL', '""'
         applicationId "com.example.trekguard_ai"
         minSdkVersion 26
         targetSdkVersion 36
@@ -28,6 +46,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            ['GROQ_API_KEY', 'GROQ_MODEL'].each { name ->
+                buildConfigField 'String', name, groovy.json.JsonOutput.toJson(debugGroq[name] ?: '')
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

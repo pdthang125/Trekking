@@ -265,7 +265,7 @@ class HomeDashboardPage extends StatelessWidget {
                 _QuickActionCard(
                   icon: Icons.auto_awesome_rounded,
                   label: 'AI Chat',
-                  subtitle: 'Trên máy + Groq',
+                  subtitle: 'Groq Cloud',
                   color: AppTheme.safeColor,
                   route: AppRoutes.aiAssistant,
                 ),

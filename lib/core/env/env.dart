@@ -16,10 +16,7 @@ class Env {
     defaultValue: 'your_supabase_anon_key_here',
   );
 
-  // Optional key for development. Release builds accept session keys in chat.
-  static const String groqApiKey = bool.fromEnvironment('dart.vm.product')
-      ? ''
-      : String.fromEnvironment('GROQ_API_KEY');
+  static const String groqApiKey = String.fromEnvironment('GROQ_API_KEY');
   static const String groqModel = String.fromEnvironment(
     'GROQ_MODEL',
     defaultValue: 'openai/gpt-oss-120b',

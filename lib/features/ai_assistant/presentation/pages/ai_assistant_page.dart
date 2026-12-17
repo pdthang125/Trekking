@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trekguard_ai/core/di/injection_container.dart';
-import 'package:trekguard_ai/core/env/env.dart';
 import 'package:trekguard_ai/features/ai_assistant/domain/entities/chat_message_entity.dart';
 import 'package:trekguard_ai/features/ai_assistant/presentation/bloc/ai_assistant_bloc_handler.dart';
-import 'package:trekguard_ai/features/first_aid/presentation/pages/first_aid_page.dart';
-import 'package:trekguard_ai/features/first_aid/presentation/widgets/guide_card_widget.dart';
 
 class AiAssistantPage extends StatelessWidget {
   const AiAssistantPage({super.key});
@@ -37,16 +34,6 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
     bloc.add(SendMessageEvent(text));
   }
 
-  Future<void> _configure(bool enabled) async {
-    final result = await showDialog<String>(
-      context: context,
-      builder: (_) => _GroqDialog(enabled: enabled),
-    );
-    if (mounted && result != null) {
-      context.read<AiAssistantBlocHandler>().add(ConfigureGroqEvent(result));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AiAssistantBlocHandler>();
@@ -63,7 +50,6 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
         });
       },
       builder: (context, state) {
-        final hybrid = state.groqEnabled && state.isOnline;
         return Scaffold(
           appBar: AppBar(
             title: const Text('TrekGuard AI'),
@@ -85,36 +71,27 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
                     child: Row(children: [
                       Icon(
-                          hybrid
+                          state.isOnline
                               ? Icons.cloud_done_outlined
-                              : Icons.offline_bolt_outlined,
+                              : Icons.cloud_off_outlined,
                           size: 18,
                           color: theme.colorScheme.primary),
                       const SizedBox(width: 8),
                       Expanded(
                           child: Text(
-                              hybrid
-                                  ? 'Trên máy + Groq'
-                                  : state.isOnline
-                                      ? 'Chỉ trên máy'
-                                      : 'Ngoại tuyến • Trên máy',
+                              state.isOnline
+                                  ? 'Groq Cloud'
+                                  : 'Groq Cloud • Ngoại tuyến',
                               style: theme.textTheme.labelLarge)),
-                      TextButton(
-                        onPressed: state.busy
-                            ? null
-                            : () => _configure(state.groqEnabled),
-                        child: Text(
-                            state.groqEnabled ? 'Cài đặt Groq' : 'Bật Groq'),
-                      ),
                     ]),
                   ),
                   const Divider(height: 1),
                   Expanded(
                     child: state.messages.isEmpty
-                        ? _Suggestions(onSelected: _send, hybrid: hybrid)
+                        ? _Suggestions(onSelected: _send)
                         : ListView.builder(
                             controller: _scroll,
                             keyboardDismissBehavior:
@@ -137,9 +114,7 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _send(),
                         decoration: InputDecoration(
-                          hintText: hybrid
-                              ? 'Hỏi về chuyến đi hoặc sơ cứu'
-                              : 'Mô tả triệu chứng và bối cảnh',
+                          hintText: 'Nhắn tin với Groq Cloud',
                           hintMaxLines: 1,
                           isDense: true,
                           border: OutlineInputBorder(
@@ -173,88 +148,17 @@ class _AiAssistantViewState extends State<_AiAssistantView> {
   }
 }
 
-class _GroqDialog extends StatefulWidget {
-  const _GroqDialog({required this.enabled});
-  final bool enabled;
-  @override
-  State<_GroqDialog> createState() => _GroqDialogState();
-}
-
-class _GroqDialogState extends State<_GroqDialog> {
-  final _key = TextEditingController();
-
-  @override
-  void dispose() {
-    _key.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Groq Cloud'),
-        content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                  'Khi có mạng, mỗi câu hỏi mới sẽ được gửi đến Groq để xử lý song song với model trên máy. Không gửi lịch sử trò chuyện. Tránh nhập thông tin nhận dạng cá nhân.'),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _key,
-                obscureText: true,
-                enableSuggestions: false,
-                autocorrect: false,
-                enableIMEPersonalizedLearning: false,
-                decoration: InputDecoration(
-                  labelText: 'Groq API key',
-                  hintText: Env.groqApiKey.isEmpty
-                      ? 'gsk_…'
-                      : 'Dùng khóa bản phát triển',
-                  helperText: 'Khóa nhập tại đây chỉ dùng trong phiên chat.',
-                  helperMaxLines: 2,
-                ),
-              ),
-            ]),
-        actions: [
-          if (widget.enabled)
-            TextButton(
-                onPressed: () => Navigator.pop(context, ''),
-                child: const Text('Tắt Groq')),
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy')),
-          ValueListenableBuilder(
-            valueListenable: _key,
-            builder: (context, value, _) {
-              final key = value.text.trim().isEmpty
-                  ? Env.groqApiKey
-                  : value.text.trim();
-              return FilledButton(
-                onPressed: key.isEmpty || key.contains(RegExp(r'\s'))
-                    ? null
-                    : () => Navigator.pop(context, key),
-                child: Text(widget.enabled ? 'Đổi khóa' : 'Bật cho phiên này'),
-              );
-            },
-          ),
-        ],
-      );
-}
-
 class _Suggestions extends StatelessWidget {
-  const _Suggestions({required this.onSelected, required this.hybrid});
+  const _Suggestions({required this.onSelected});
   final ValueChanged<String> onSelected;
-  final bool hybrid;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final prompts = [
-      'Bị rắn cắn, có hai dấu răng nanh, sưng lan nhanh',
-      'Chóng mặt, buồn nôn khi đi dưới nắng',
-      'Trẹo mắt cá chân, không đi được',
-      if (hybrid) 'Cần mang gì cho chuyến đi rừng một ngày?',
+      'Cần mang gì cho chuyến đi rừng một ngày?',
+      'Làm sao để giữ đồ khô khi trời mưa?',
+      'Chọn giày trekking như thế nào?',
     ];
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -267,9 +171,8 @@ class _Suggestions extends StatelessWidget {
         const SizedBox(height: 12),
         Text('Bạn cần hỗ trợ gì?', style: theme.textTheme.headlineSmall),
         const SizedBox(height: 8),
-        Text(hybrid
-            ? 'Máy tìm hướng dẫn sơ cứu. Groq trả lời riêng cho từng câu hỏi.'
-            : 'Tra cứu 36 hướng dẫn sơ cứu trên máy. Bật Groq để hỏi thêm về hành trình.'),
+        const Text(
+            'Mỗi câu hỏi được gửi riêng đến Groq Cloud. Không gửi lịch sử trò chuyện.'),
         const SizedBox(height: 20),
         for (final prompt in prompts)
           Card(
@@ -306,38 +209,31 @@ class _Turn extends StatelessWidget {
                 Text(message.query, style: TextStyle(color: colors.onPrimary)),
           )),
       const SizedBox(height: 12),
-      _Answer(reply: message.local, query: message.query),
-      if (message.cloud case final cloud?)
-        _Answer(reply: cloud, query: message.query),
+      _Answer(reply: message.reply),
       const SizedBox(height: 16),
     ]);
   }
 }
 
 class _Answer extends StatelessWidget {
-  const _Answer({required this.reply, required this.query});
+  const _Answer({required this.reply});
   final AiReply reply;
-  final String query;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final local = reply.source == MessageSource.localModel;
-    final guide = reply.guide;
     final text = switch (reply.status) {
-      ReplyStatus.loading => local ? 'Đang tra cẩm nang…' : 'Đang chờ Groq…',
+      ReplyStatus.loading => 'Đang chờ Groq…',
       ReplyStatus.ready => reply.text,
-      ReplyStatus.noMatch =>
-        'Chưa đủ dữ liệu để gợi ý sơ cứu. Bạn có thể chọn triệu chứng thủ công.',
       ReplyStatus.offline =>
         'Không có kết nối đến Groq. Câu hỏi sẽ không tự gửi lại.',
       ReplyStatus.timedOut => 'Quá thời gian chờ. Hãy thử lại sau.',
+      ReplyStatus.missingConfig =>
+        'Bản ứng dụng này chưa được cấu hình Groq Cloud.',
       ReplyStatus.invalidKey =>
-        'Groq từ chối truy cập. Kiểm tra khóa và quyền dùng model trong Cài đặt Groq.',
+        'Ứng dụng chưa được phép truy cập Groq. Vui lòng liên hệ hỗ trợ.',
       ReplyStatus.rateLimited => 'Đã đạt giới hạn Groq. Vui lòng thử lại sau.',
-      ReplyStatus.unavailable => local
-          ? 'Không thể phân tích. Bạn vẫn có thể xem cẩm nang.'
-          : 'Groq chưa trả lời được. Hãy thử lại sau.',
+      ReplyStatus.unavailable => 'Groq chưa trả lời được. Hãy thử lại sau.',
       ReplyStatus.stopped => 'Đã dừng chờ.',
     };
     return Padding(
@@ -351,40 +247,16 @@ class _Answer extends StatelessWidget {
                     dimension: 16,
                     child: CircularProgressIndicator(strokeWidth: 2))
               else
-                Icon(local ? Icons.menu_book_outlined : Icons.cloud_outlined,
+                Icon(Icons.cloud_outlined,
                     size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Expanded(
-                  child: Text(local ? 'Cẩm nang trên máy' : 'Groq • Tham khảo',
+                  child: Text('Groq • Tham khảo',
                       style: theme.textTheme.labelLarge)),
-              if (local &&
-                  !reply.pending &&
-                  reply.status != ReplyStatus.stopped)
-                TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => FirstAidPage(
-                        initialQuery: reply.status == ReplyStatus.ready ||
-                                reply.status == ReplyStatus.noMatch
-                            ? query
-                            : null),
-                  )),
-                  child: Text(guide != null
-                      ? 'Kiểm tra triệu chứng'
-                      : reply.status == ReplyStatus.noMatch
-                          ? 'Chọn thủ công'
-                          : 'Cẩm nang'),
-                ),
             ]),
             const SizedBox(height: 6),
-            if (guide != null) ...[
-              Text('Gợi ý cần xác nhận • Chưa phải chẩn đoán',
-                  style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-              GuideCardWidget(guide: guide),
-            ] else
-              SelectableText(text,
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
+            SelectableText(text,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
           ],
         ));
   }

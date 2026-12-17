@@ -16,7 +16,7 @@
 | 🏥 **AI Sơ cứu On-Device** | Xác nhận triệu chứng, tra cứu 36 hướng dẫn (ONNX INT8) | ✅ **100% Offline** |
 | 🗺️ **Bản đồ offline** | OpenStreetMap tile caching + GPS tracking | ✅ **100% Offline** |
 | 📈 **Đồ thị độ cao** | Altitude Profile từ GPS tracklog | ✅ **100% Offline** |
-| 🤖 **Trợ lý AI** | Tra cẩm nang trên máy, tùy chọn hỏi Groq song song | Offline / Online |
+| 🤖 **Trợ lý AI** | Chat với Groq Cloud | Online |
 | 🔊 **Text-to-Speech** | Đọc hướng dẫn sơ cứu bằng giọng nói | ✅ Offline |
 
 ---
@@ -59,14 +59,14 @@ flutter pub get
 dart run build_runner build
 
 # 4. Run
-flutter run
+flutter run --dart-define-from-file=.env
 ```
 
 ### Trợ lý AI
 
-Tab **AI** tra cứu trên máy ngay cả khi mất mạng. Để dùng đồng thời [Groq](https://console.groq.com/keys), chọn **Bật Groq**, nhập khóa cá nhân và xác nhận. Khóa nhập trong ứng dụng chỉ được giữ trong phiên chat. Tab **Sơ cứu AI** luôn xử lý tại máy.
+Tab **AI** gửi từng câu hỏi đến Groq Cloud, không gửi lịch sử trò chuyện. Người dùng không cần bật Cloud hay nhập khóa. Tab **Sơ cứu AI** luôn xử lý tại máy.
 
-Khi phát triển, có thể đặt `GROQ_API_KEY` và `GROQ_MODEL` trong `.env` rồi chạy `flutter run --dart-define-from-file=.env`. Vẫn cần bật Groq trên giao diện. Không dùng khóa dùng chung trong bản phân phối.
+Đặt `GROQ_API_KEY` và `GROQ_MODEL` trong `.env`. Android debug tự đọc hai giá trị này khi build nếu không truyền khóa. Sau khi đổi khóa, dừng ứng dụng và chạy lại. Với các bản khác, truyền `--dart-define-from-file=.env` khi chạy hoặc build. Khóa trong ứng dụng có thể bị trích xuất. Khi phát hành công khai, nên chuyển việc gọi Groq sang backend.
 
 Mã xử lý nằm trong `lib/features/ai_assistant` và `lib/features/first_aid`. Bộ suy luận, tài nguyên và pipeline Python nằm trong `lib/models`. Khi đã tải đủ tài nguyên bằng Git LFS, bạn có thể chạy ứng dụng mà không cần sinh lại dữ liệu hoặc cài Python.
 
@@ -94,7 +94,7 @@ lib/
 │   ├── first_aid/      # AI Sơ cứu (Domain → Data → Presentation)
 │   ├── navigation/     # Bản đồ GPS
 │   ├── trail/          # Lộ trình & Altitude Profile
-│   ├── ai_assistant/   # Chat trên máy và Groq
+│   ├── ai_assistant/   # Chat với Groq Cloud
 │   └── auth/           # Supabase Auth
 └── main.dart
 ```

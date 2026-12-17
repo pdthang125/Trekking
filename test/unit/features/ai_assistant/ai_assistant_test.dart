@@ -2,27 +2,17 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:trekguard_ai/core/env/env.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trekguard_ai/core/di/injection_container.dart';
 import 'package:trekguard_ai/core/network/network_info.dart';
-import 'package:trekguard_ai/features/ai_assistant/data/datasources/ai_local_datasource.dart';
 import 'package:trekguard_ai/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
 import 'package:trekguard_ai/features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart';
 import 'package:trekguard_ai/features/ai_assistant/domain/entities/chat_message_entity.dart';
 import 'package:trekguard_ai/features/ai_assistant/domain/usecases/ai_chat_usecases.dart';
 import 'package:trekguard_ai/features/ai_assistant/presentation/bloc/ai_assistant_bloc_handler.dart';
 import 'package:trekguard_ai/features/ai_assistant/presentation/pages/ai_assistant_page.dart';
-import 'package:trekguard_ai/features/first_aid/domain/entities/first_aid_entities.dart';
-
-class _Local implements AiLocalDatasource {
-  final result = Completer<FirstAidGuide?>();
-  final calls = <String>[];
-  @override
-  Future<FirstAidGuide?> processOfflineQuery(String query) {
-    calls.add(query);
-    return result.future;
-  }
-}
 
 class _Cloud implements AiRemoteDatasource {
   final result = Completer<String>();
@@ -32,7 +22,6 @@ class _Cloud implements AiRemoteDatasource {
   @override
   Future<String> askGroq({
     required String prompt,
-    required String apiKey,
     required Duration timeout,
     required CancelToken cancelToken,
   }) {
@@ -51,54 +40,63 @@ class _Network implements NetworkInfo {
 }
 
 void main() {
-  late _Local local;
   late _Cloud cloud;
   late _Network network;
   late AiAssistantRepositoryImpl repo;
 
   setUp(() {
-    local = _Local();
     cloud = _Cloud();
     network = _Network();
-    repo = AiAssistantRepositoryImpl(local, cloud);
+    repo = AiAssistantRepositoryImpl(cloud);
   });
   tearDown(() => network.changes.close());
 
-  for (final localFirst in [true, false]) {
-    test(
-        'Starts both branches and emits the faster one first (localFirst=$localFirst)',
-        () async {
-      final replies =
-          StreamIterator(repo.sendMessage(query: 'hello', groqKey: 'key'));
-      final next = replies.moveNext();
-      expect(local.calls, ['hello']);
-      expect(cloud.calls, ['hello']);
-      if (localFirst) {
-        local.result.complete(null);
-      } else {
-        cloud.result.complete('reply');
-      }
-      expect(await next, isTrue);
-      expect(replies.current.source,
-          localFirst ? MessageSource.localModel : MessageSource.groqCloud);
-      if (localFirst) {
-        cloud.result.completeError(TimeoutException('groq'));
-      } else {
-        local.result.completeError(StateError('local'));
-      }
-      expect(await replies.moveNext(), isTrue);
-      expect(replies.current.status,
-          localFirst ? ReplyStatus.timedOut : ReplyStatus.unavailable);
-      expect(await replies.moveNext(), isFalse);
-    });
-  }
-
-  test('Without credentials the only request is local', () async {
-    local.result.complete(null);
-    final reply = await repo.sendMessage(query: 'test', groqKey: '  ').single;
-    expect(reply.status, ReplyStatus.noMatch);
-    expect(cloud.calls, isEmpty);
+  test('Missing app key prevents network requests', () async {
+    final dio = Dio();
+    var sent = false;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      sent = true;
+      handler.reject(DioException(requestOptions: options));
+    }));
+    final repo = AiAssistantRepositoryImpl(
+        AiRemoteDatasourceImpl.withClient(dio, apiKey: ' '));
+    expect((await repo.sendMessage(query: 'test').single).status,
+        ReplyStatus.missingConfig);
+    expect(sent, isFalse);
   });
+
+  testWidgets('Android debug can send without dart defines', (tester) async {
+    const channel = MethodChannel('trekguard/debug_config');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'groq');
+      return {'key': 'demo', 'model': 'qwen/qwen3.8-27b'};
+    });
+    final dio = Dio();
+    late RequestOptions request;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      request = options;
+      handler.resolve(Response<Object>(requestOptions: options, data: {
+        'choices': [
+          {
+            'finish_reason': 'stop',
+            'message': {'content': 'Xin chào'}
+          }
+        ],
+      }));
+    }));
+    final answer = await tester.runAsync(() =>
+        AiRemoteDatasourceImpl.withClient(dio).askGroq(
+            prompt: 'hello',
+            timeout: const Duration(seconds: 2),
+            cancelToken: CancelToken()));
+    expect(answer, 'Xin chào');
+    expect(request.headers['Authorization'], 'Bearer demo');
+    expect(request.data['model'], 'qwen/qwen3.8-27b');
+    expect(request.data['reasoning_effort'], 'none');
+  },
+      skip:
+          Env.groqApiKey.isNotEmpty || const bool.hasEnvironment('GROQ_MODEL'));
 
   test('Groq sends one user message and returns only the completed text',
       () async {
@@ -118,11 +116,11 @@ void main() {
         ],
       }));
     }));
-    final answer = await AiRemoteDatasourceImpl.withClient(dio).askGroq(
-        prompt: 'test',
-        apiKey: 'demo',
-        timeout: const Duration(seconds: 1),
-        cancelToken: CancelToken());
+    final answer = await AiRemoteDatasourceImpl.withClient(dio, apiKey: 'demo')
+        .askGroq(
+            prompt: 'test',
+            timeout: const Duration(seconds: 1),
+            cancelToken: CancelToken());
     expect(request.uri.toString(),
         'https://api.groq.com/openai/v1/chat/completions');
     expect(request.headers['Authorization'], 'Bearer demo');
@@ -134,12 +132,9 @@ void main() {
   });
 
   for (final code in [401, 403, 429, 500]) {
-    test('Groq HTTP $code leaves local available and hides raw errors',
-        () async {
+    test('Groq HTTP $code hides raw errors', () async {
       final options = RequestOptions(path: '/chat');
-      final replies =
-          repo.sendMessage(query: 'test', groqKey: 'secret').toList();
-      local.result.complete(null);
+      final replies = repo.sendMessage(query: 'test').toList();
       cloud.result.completeError(DioException(
         requestOptions: options,
         type: DioExceptionType.badResponse,
@@ -150,7 +145,6 @@ void main() {
       expect(
           results.map((r) => r.status),
           containsAll([
-            ReplyStatus.noMatch,
             switch (code) {
               401 || 403 => ReplyStatus.invalidKey,
               429 => ReplyStatus.rateLimited,
@@ -166,34 +160,31 @@ void main() {
     final bloc = AiAssistantBlocHandler(SendChatMessageUseCase(repo), network);
     addTearDown(bloc.close);
     await bloc.stream.firstWhere((s) => s.isOnline);
-    bloc
-      ..add(const ConfigureGroqEvent('demo'))
-      ..add(const SendMessageEvent('one'));
+    bloc.add(const SendMessageEvent('one'));
     await bloc.stream.firstWhere((s) => s.busy);
     network.changes.add(false);
     expect((await bloc.stream.firstWhere((s) => !s.isOnline)).busy, isTrue);
     bloc.add(const StopReplyEvent());
     final stopped = await bloc.stream.firstWhere((s) => !s.busy);
-    expect(stopped.messages.single.cloud?.status, ReplyStatus.stopped);
+    expect(stopped.messages.single.reply.status, ReplyStatus.stopped);
     expect(cloud.token?.isCancelled, isTrue);
     bloc
       ..add(const ClearHistoryEvent())
       ..add(const SendMessageEvent('two'));
-    await bloc.stream.firstWhere((s) => s.busy);
-    local.result.complete(null);
+    final last = await bloc.stream.firstWhere(
+        (s) => s.messages.isNotEmpty && s.messages.single.query == 'two');
     cloud.result.complete('late');
-    final last = await bloc.stream.firstWhere((s) => !s.busy);
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state, same(last));
     expect(last.messages.single.query, 'two');
-    expect(last.messages.single.cloud?.status, ReplyStatus.offline);
+    expect(last.messages.single.reply.status, ReplyStatus.offline);
     expect(cloud.calls, ['one']);
   });
 
-  testWidgets('Enable Groq, see the local reply while waiting, then clear',
-      (tester) async {
+  testWidgets('Chat directly with Groq then clear', (tester) async {
     // Create completers in the widget test's clock zone so pump drives them.
-    local = _Local();
     cloud = _Cloud();
-    repo = AiAssistantRepositoryImpl(local, cloud);
+    repo = AiAssistantRepositoryImpl(cloud);
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -203,21 +194,13 @@ void main() {
     addTearDown(() => sl.unregister<AiAssistantBlocHandler>());
     await tester.pumpWidget(const MaterialApp(home: AiAssistantPage()));
     await tester.pumpAndSettle();
-    expect(find.text('Chỉ trên máy'), findsOneWidget);
-    await tester.tap(find.text('Bật Groq'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'demo');
-    await tester.pump();
-    await tester.tap(find.text('Bật cho phiên này'));
-    await tester.pumpAndSettle();
-    expect(find.text('Trên máy + Groq'), findsOneWidget);
+    expect(find.text('Groq Cloud'), findsOneWidget);
+    expect(find.text('Bật Groq'), findsNothing);
     await tester.enterText(find.byType(TextField), 'test');
     await tester.tap(find.byTooltip('Gửi'));
     await tester.pump();
-    local.result.complete(null);
     await tester.pump();
-    await tester.pump();
-    expect(find.text('Chọn thủ công'), findsOneWidget);
+    expect(cloud.calls, ['test']);
     expect(find.text('Đang chờ Groq…'), findsOneWidget);
     cloud.result.complete('Đã xong');
     await tester.pumpAndSettle();

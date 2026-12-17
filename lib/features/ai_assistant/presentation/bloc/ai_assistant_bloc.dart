@@ -4,24 +4,20 @@ class AiAssistantState {
   const AiAssistantState({
     this.messages = const [],
     this.isOnline = false,
-    this.groqEnabled = false,
   });
 
   final List<ChatMessageEntity> messages;
   final bool isOnline;
-  final bool groqEnabled;
 
-  bool get busy => messages.lastOrNull?.pending ?? false;
+  bool get busy => messages.lastOrNull?.reply.pending ?? false;
 
   AiAssistantState copyWith({
     List<ChatMessageEntity>? messages,
     bool? isOnline,
-    bool? groqEnabled,
   }) =>
       AiAssistantState(
         messages: messages ?? this.messages,
         isOnline: isOnline ?? this.isOnline,
-        groqEnabled: groqEnabled ?? this.groqEnabled,
       );
 }
 
@@ -37,11 +33,6 @@ class SendMessageEvent extends AiAssistantEvent {
 class ConnectivityChangedEvent extends AiAssistantEvent {
   const ConnectivityChangedEvent({required this.isOnline});
   final bool isOnline;
-}
-
-class ConfigureGroqEvent extends AiAssistantEvent {
-  const ConfigureGroqEvent(this.key);
-  final String key;
 }
 
 class StopReplyEvent extends AiAssistantEvent {
