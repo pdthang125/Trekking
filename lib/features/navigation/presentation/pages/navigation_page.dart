@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -55,7 +54,6 @@ class _NavigationPageState extends State<NavigationPage>
     with SingleTickerProviderStateMixin {
   // ── Map ───────────────────────────────────────────────────────────────────
   final _mapController = MapController();
-  
 
   /// Vị trí mặc định: Bán đảo Sơn Trà, Đà Nẵng
   static const _defaultCenter = LatLng(16.1189, 108.2782);
@@ -74,13 +72,12 @@ class _NavigationPageState extends State<NavigationPage>
     LatLng(16.1258, 108.2885),
     LatLng(16.1265, 108.2898),
     LatLng(16.1272, 108.2912),
-
-    
   ];
 
   // ── Chế độ vị trí: Mô phỏng Đà Nẵng vs GPS Thực ───────────────────────────
   /// Mặc định bật chế độ Đà Nẵng để tránh bị máy ảo Android kéo sang Mountain View
   bool _useMockDaNang = true;
+  bool _isTopographicMap = false;
   int _mockStepIndex = 0;
 
   // ── GPS / Vị trí ──────────────────────────────────────────────────────────
@@ -168,7 +165,6 @@ class _NavigationPageState extends State<NavigationPage>
     super.dispose();
   }
 
-  
   // ─────────────────────────────────────────────────────────────────────────
   // GPS & Location Mode
   // ─────────────────────────────────────────────────────────────────────────
@@ -219,8 +215,7 @@ class _NavigationPageState extends State<NavigationPage>
   Future<void> _getCurrentRealPosition() async {
     try {
       // Kiểm tra dịch vụ định vị
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         throw Exception(
@@ -315,8 +310,7 @@ class _NavigationPageState extends State<NavigationPage>
   /// Khởi tạo GPS khi mở màn hình
   Future<void> _startGPS() async {
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         return;
@@ -412,7 +406,6 @@ class _NavigationPageState extends State<NavigationPage>
     );
   }
 
-
   /// Lắng nghe cảm biến la bàn của thiết bị
   void _startCompass() {
     _compassSub = FlutterCompass.events?.listen(
@@ -430,8 +423,6 @@ class _NavigationPageState extends State<NavigationPage>
     );
   }
 
-
-
   /// Đưa bản đồ về vị trí hiện tại
   void _centerOnLocation() {
     setState(() {
@@ -443,8 +434,6 @@ class _NavigationPageState extends State<NavigationPage>
       16.5,
     );
   }
-
-
 
   // ─────────────────────────────────────────────────────────────────────────
   // Track Recording
@@ -487,8 +476,7 @@ class _NavigationPageState extends State<NavigationPage>
                 );
 
                 _currentPosition = nextPoint;
-                _currentAltitude =
-                    621.0 - (_mockStepIndex % 6) * 8.0;
+                _currentAltitude = 621.0 - (_mockStepIndex % 6) * 8.0;
                 _currentSpeed = 1.1;
                 _currentAccuracy = 3.0;
                 _trackPoints.add(nextPoint);
@@ -716,8 +704,7 @@ class _NavigationPageState extends State<NavigationPage>
         photosDir.createSync(recursive: true);
       }
 
-      final fileName =
-          'memory_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'memory_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       final savedPath = '${photosDir.path}/$fileName';
       await File(photo.path).copy(savedPath);
@@ -733,8 +720,7 @@ class _NavigationPageState extends State<NavigationPage>
       final wp = WaypointEntity(
         id: 'mem_${DateTime.now().millisecondsSinceEpoch}',
         tripId: 'active_trip',
-        name:
-            'Ảnh kỷ niệm ${DateTime.now().hour}:'
+        name: 'Ảnh kỷ niệm ${DateTime.now().hour}:'
             '${DateTime.now().minute.toString().padLeft(2, '0')}',
         position: gpsPoint,
         category: 'memory',
@@ -825,8 +811,7 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   void _selectSearchResult(_SearchResult result) {
-    _searchController.text =
-        result.displayName.split(',').first.trim();
+    _searchController.text = result.displayName.split(',').first.trim();
 
     setState(() {
       _showSearch = false;
@@ -856,8 +841,7 @@ class _NavigationPageState extends State<NavigationPage>
     final from = _currentPosition;
 
     try {
-      final url =
-          'https://router.project-osrm.org/route/v1/foot/'
+      final url = 'https://router.project-osrm.org/route/v1/foot/'
           '${from.longitude},${from.latitude};'
           '${destination.longitude},${destination.latitude}'
           '?overview=full&geometries=geojson';
@@ -873,15 +857,14 @@ class _NavigationPageState extends State<NavigationPage>
       final routes = resp.data['routes'] as List;
 
       if (routes.isNotEmpty) {
-        final coords =
-            (routes[0]['geometry']['coordinates'] as List)
-                .map(
-                  (c) => LatLng(
-                    (c[1] as num).toDouble(),
-                    (c[0] as num).toDouble(),
-                  ),
-                )
-                .toList();
+        final coords = (routes[0]['geometry']['coordinates'] as List)
+            .map(
+              (c) => LatLng(
+                (c[1] as num).toDouble(),
+                (c[0] as num).toDouble(),
+              ),
+            )
+            .toList();
 
         setState(() {
           _routePoints = coords;
@@ -950,9 +933,7 @@ class _NavigationPageState extends State<NavigationPage>
     final y = math.sin(dLon) * math.cos(lat2);
 
     final x = math.cos(lat1) * math.sin(lat2) -
-        math.sin(lat1) *
-            math.cos(lat2) *
-            math.cos(dLon);
+        math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
 
     return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
   }
@@ -1006,6 +987,57 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   // ─────────────────────────────────────────────────────────────────────────
+  PopupMenuItem<bool> _mapTypeMenuItem({
+    required bool value,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool selected,
+  }) {
+    return PopupMenuItem<bool>(
+      value: value,
+      height: 60,
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: selected ? AppTheme.safeColor : Colors.white70,
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selected)
+            const Icon(
+              Icons.check_rounded,
+              color: AppTheme.safeColor,
+              size: 18,
+            ),
+        ],
+      ),
+    );
+  }
+
   // Build
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -1033,16 +1065,16 @@ class _NavigationPageState extends State<NavigationPage>
                   setState(() => _isLockedToGPS = false);
                 }
               },
-              onLongPress: (tapPos, latLng) =>
-                  _addWaypointAt(latLng),
+              onLongPress: (tapPos, latLng) => _addWaypointAt(latLng),
             ),
             children: [
               // OSM Tile Layer
               TileLayer(
-                urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: _isTopographicMap
+                    ? 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png'
+                    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.vku.trekguard',
-                maxNativeZoom: 19,
+                maxNativeZoom: _isTopographicMap ? 17 : 19,
               ),
 
               // Route (đường đến điểm đến)
@@ -1091,8 +1123,7 @@ class _NavigationPageState extends State<NavigationPage>
                 markers: _waypointEntities.map((wp) {
                   final catInfo = _categoryInfo(wp.category);
                   final isPhoto =
-                      wp.category == 'memory' &&
-                      wp.photoPath != null;
+                      wp.category == 'memory' && wp.photoPath != null;
 
                   return Marker(
                     point: LatLng(
@@ -1165,6 +1196,42 @@ class _NavigationPageState extends State<NavigationPage>
           ),
 
           // ═══════════════════════════════════════════
+          // Persistent attribution for the active tile provider.
+          Positioned(
+            left: 10,
+            bottom: _showGpsInfo || _isTracking
+                ? 150
+                : _destinationPoint != null
+                    ? 96
+                    : 8,
+            child: IgnorePointer(
+              child: Container(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width - 88,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xD9161C2A),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  _isTopographicMap
+                      ? 'Map data: © OpenStreetMap contributors, SRTM\n'
+                          'Map style: © OpenTopoMap (CC-BY-SA)'
+                      : '© OpenStreetMap contributors',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 9,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
           // 2. TOP BAR (search + info)
           // ═══════════════════════════════════════════
           Positioned(
@@ -1182,16 +1249,12 @@ class _NavigationPageState extends State<NavigationPage>
                         // Search bar
                         Expanded(
                           child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _showSearch = true),
+                            onTap: () => setState(() => _showSearch = true),
                             child: AnimatedContainer(
-                              duration:
-                                  const Duration(milliseconds: 200),
+                              duration: const Duration(milliseconds: 200),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF161C2A)
-                                    .withAlpha(242),
-                                borderRadius:
-                                    BorderRadius.circular(12),
+                                color: const Color(0xFF161C2A).withAlpha(242),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: _showSearch
                                       ? AppTheme.safeColor
@@ -1208,8 +1271,7 @@ class _NavigationPageState extends State<NavigationPage>
                                         color: Colors.white,
                                       ),
                                       decoration: InputDecoration(
-                                        hintText:
-                                            'Tìm kiếm địa điểm...',
+                                        hintText: 'Tìm kiếm địa điểm...',
                                         hintStyle: const TextStyle(
                                           color: Color(0xFFB0BAC9),
                                         ),
@@ -1222,8 +1284,7 @@ class _NavigationPageState extends State<NavigationPage>
                                             Icons.close_rounded,
                                             color: Colors.white70,
                                           ),
-                                          onPressed: () =>
-                                              setState(() {
+                                          onPressed: () => setState(() {
                                             _showSearch = false;
                                             _searchController.clear();
                                             _searchResults = [];
@@ -1238,8 +1299,7 @@ class _NavigationPageState extends State<NavigationPage>
                                       ),
                                     )
                                   : Padding(
-                                      padding:
-                                          const EdgeInsets.symmetric(
+                                      padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
                                         vertical: 12,
                                       ),
@@ -1255,12 +1315,11 @@ class _NavigationPageState extends State<NavigationPage>
                                             _destinationName ??
                                                 'Tìm kiếm địa điểm...',
                                             style: TextStyle(
-                                              color:
-                                                  _destinationName != null
-                                                      ? Colors.white
-                                                      : const Color(
-                                                          0xFFB0BAC9,
-                                                        ),
+                                              color: _destinationName != null
+                                                  ? Colors.white
+                                                  : const Color(
+                                                      0xFFB0BAC9,
+                                                    ),
                                               fontSize: 14,
                                             ),
                                           ),
@@ -1307,8 +1366,7 @@ class _NavigationPageState extends State<NavigationPage>
                           maxHeight: 240,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1B2232)
-                              .withAlpha(240),
+                          color: const Color(0xFF1B2232).withAlpha(240),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: _isSearching
@@ -1322,14 +1380,12 @@ class _NavigationPageState extends State<NavigationPage>
                                 ),
                               )
                             : ListView.separated(
-                                padding:
-                                    const EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   vertical: 4,
                                 ),
                                 shrinkWrap: true,
                                 itemCount: _searchResults.length,
-                                separatorBuilder: (_, __) =>
-                                    const Divider(
+                                separatorBuilder: (_, __) => const Divider(
                                   height: 1,
                                   color: Colors.white10,
                                 ),
@@ -1343,10 +1399,7 @@ class _NavigationPageState extends State<NavigationPage>
                                       size: 20,
                                     ),
                                     title: Text(
-                                      r.displayName
-                                          .split(',')
-                                          .first
-                                          .trim(),
+                                      r.displayName.split(',').first.trim(),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 14,
@@ -1366,8 +1419,7 @@ class _NavigationPageState extends State<NavigationPage>
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     dense: true,
-                                    onTap: () =>
-                                        _selectSearchResult(r),
+                                    onTap: () => _selectSearchResult(r),
                                   );
                                 },
                               ),
@@ -1379,6 +1431,82 @@ class _NavigationPageState extends State<NavigationPage>
           ),
 
           // ═══════════════════════════════════════════
+          if (!_showSearch && _searchResults.isEmpty)
+            Positioned(
+              top: 100,
+              left: 10,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PopupMenuButton<bool>(
+                    tooltip: 'Loại bản đồ',
+                    color: const Color(0xFF1B2232),
+                    elevation: 10,
+                    offset: const Offset(0, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    onSelected: (isTopographic) {
+                      setState(() => _isTopographicMap = isTopographic);
+                    },
+                    itemBuilder: (context) => [
+                      _mapTypeMenuItem(
+                        value: false,
+                        icon: Icons.map_outlined,
+                        title: 'Normal Map',
+                        subtitle: 'OpenStreetMap',
+                        selected: !_isTopographicMap,
+                      ),
+                      _mapTypeMenuItem(
+                        value: true,
+                        icon: Icons.terrain_rounded,
+                        title: 'Topographic Map',
+                        subtitle: 'OpenTopoMap',
+                        selected: _isTopographicMap,
+                      ),
+                    ],
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF161C2A).withAlpha(242),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white24),
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black38, blurRadius: 8),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.layers_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF161C2A).withAlpha(220),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      _isTopographicMap ? 'TOPO' : 'OSM',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
           // 3. DIGITAL COMPASS
           // ═══════════════════════════════════════════
           Positioned(
@@ -1386,9 +1514,8 @@ class _NavigationPageState extends State<NavigationPage>
             right: 12,
             child: _CompassIndicator(
               heading: _heading,
-              direction: _heading == null
-                  ? '--'
-                  : _bearingToCardinal(_heading!),
+              direction:
+                  _heading == null ? '--' : _bearingToCardinal(_heading!),
             ),
           ),
 
@@ -1407,9 +1534,7 @@ class _NavigationPageState extends State<NavigationPage>
                   icon: _isLockedToGPS
                       ? Icons.gps_fixed_rounded
                       : Icons.gps_not_fixed_rounded,
-                  color: _isLockedToGPS
-                      ? AppTheme.safeColor
-                      : Colors.white70,
+                  color: _isLockedToGPS ? AppTheme.safeColor : Colors.white70,
                   tooltip: 'Căn giữa vị trí',
                   onPressed: _centerOnLocation,
                 ),
@@ -1421,11 +1546,8 @@ class _NavigationPageState extends State<NavigationPage>
                   icon: _isTracking
                       ? Icons.stop_rounded
                       : Icons.play_arrow_rounded,
-                  color: _isTracking
-                      ? AppTheme.dangerColor
-                      : Colors.white70,
-                  tooltip:
-                      _isTracking ? 'Dừng ghi vết' : 'Ghi vết GPS',
+                  color: _isTracking ? AppTheme.dangerColor : Colors.white70,
+                  tooltip: _isTracking ? 'Dừng ghi vết' : 'Ghi vết GPS',
                   onPressed: _toggleTracking,
                 ),
                 const SizedBox(height: 10),
@@ -1454,12 +1576,9 @@ class _NavigationPageState extends State<NavigationPage>
                 _MapFab(
                   heroTag: 'gps_info',
                   icon: Icons.info_outline_rounded,
-                  color: _showGpsInfo
-                      ? Colors.blueAccent
-                      : Colors.white,
+                  color: _showGpsInfo ? Colors.blueAccent : Colors.white,
                   tooltip: 'Thông tin GPS',
-                  onPressed: () =>
-                      setState(() => _showGpsInfo = !_showGpsInfo),
+                  onPressed: () => setState(() => _showGpsInfo = !_showGpsInfo),
                 ),
               ],
             ),
@@ -1518,8 +1637,7 @@ class _NavigationPageState extends State<NavigationPage>
                     ),
                     _StatRow(
                       icon: Icons.straighten_rounded,
-                      value:
-                          '${_totalDistanceKm.toStringAsFixed(2)} km',
+                      value: '${_totalDistanceKm.toStringAsFixed(2)} km',
                       color: Colors.white,
                     ),
                     _StatRow(
@@ -1644,16 +1762,14 @@ class _NavigationPageState extends State<NavigationPage>
                     const SizedBox(height: 6),
                     _StatRow(
                       icon: Icons.my_location_rounded,
-                      value:
-                          '${_currentPosition.latitude.toStringAsFixed(5)}, '
+                      value: '${_currentPosition.latitude.toStringAsFixed(5)}, '
                           '${_currentPosition.longitude.toStringAsFixed(5)}',
                       color: Colors.white,
                     ),
                     if (_currentAltitude != null)
                       _StatRow(
                         icon: Icons.terrain_rounded,
-                        value:
-                            '${_currentAltitude!.toStringAsFixed(0)} m',
+                        value: '${_currentAltitude!.toStringAsFixed(0)} m',
                         color: Colors.white,
                       ),
                     if (_currentSpeed != null)
@@ -1666,8 +1782,7 @@ class _NavigationPageState extends State<NavigationPage>
                     if (_currentAccuracy != null)
                       _StatRow(
                         icon: Icons.gps_fixed_rounded,
-                        value:
-                            '±${_currentAccuracy!.toStringAsFixed(0)} m',
+                        value: '±${_currentAccuracy!.toStringAsFixed(0)} m',
                         color: Colors.white70,
                       ),
                   ],
@@ -1735,9 +1850,7 @@ class _CompassIndicator extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            heading == null
-                ? '--°'
-                : '${heading!.round()}°',
+            heading == null ? '--°' : '${heading!.round()}°',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 17,
@@ -1782,8 +1895,7 @@ class _MapFab extends StatelessWidget {
       message: tooltip,
       child: FloatingActionButton.small(
         heroTag: heroTag,
-        backgroundColor:
-            const Color(0xFF161C2A).withAlpha(242),
+        backgroundColor: const Color(0xFF161C2A).withAlpha(242),
         foregroundColor: color,
         elevation: 4,
         shape: CircleBorder(
@@ -1934,8 +2046,7 @@ class _PhotoThumbnailMarker extends StatelessWidget {
           width: 50,
           height: 50,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
-              const Icon(
+          errorBuilder: (_, __, ___) => const Icon(
             Icons.broken_image_rounded,
             color: Colors.pinkAccent,
           ),
