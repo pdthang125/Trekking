@@ -5,10 +5,26 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Flutter run does not read .env unless --dart-define-from-file is passed.
+def debugGroq = [:]
+def envFile = rootProject.file('../.env')
+if (envFile.isFile()) {
+    envFile.eachLine('UTF-8') { line ->
+        def entry = line.split('=', 2)
+        if (entry.size() == 2 && entry[0].trim() in ['GROQ_API_KEY', 'GROQ_MODEL']) {
+            debugGroq[entry[0].trim()] = entry[1].trim().replaceAll(/^["']|["']$/, '')
+        }
+    }
+}
+
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "com.example.trekguard_ai"
     compileSdk = 36
-    ndkVersion = "26.3.11579264"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,6 +36,8 @@ android {
     }
 
     defaultConfig {
+        buildConfigField 'String', 'GROQ_API_KEY', '""'
+        buildConfigField 'String', 'GROQ_MODEL', '""'
         applicationId "com.example.trekguard_ai"
         minSdkVersion 26
         targetSdkVersion 36
@@ -28,6 +46,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            ['GROQ_API_KEY', 'GROQ_MODEL'].each { name ->
+                buildConfigField 'String', name, groovy.json.JsonOutput.toJson(debugGroq[name] ?: '')
+            }
+        }
         release {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
@@ -38,4 +61,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Use the same C API on 16 KB Android devices and x86_64 emulators.
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:1.23.2"
 }

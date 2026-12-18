@@ -1,3 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/di/injection_container.dart';
+import '../bloc/first_aid_bloc.dart';
+import '../pages/first_aid_detail_page.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/first_aid_entities.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -8,16 +12,16 @@ class GuideCardWidget extends StatelessWidget {
   const GuideCardWidget({super.key, required this.guide});
 
   Color _severityColor(SeverityLevel level) => switch (level) {
-    SeverityLevel.danger => AppTheme.dangerColor,
-    SeverityLevel.warning => AppTheme.warningColor,
-    SeverityLevel.safe => AppTheme.safeColor,
-  };
+        SeverityLevel.danger => AppTheme.dangerColor,
+        SeverityLevel.warning => AppTheme.warningColor,
+        SeverityLevel.safe => AppTheme.safeColor,
+      };
 
   String _severityLabel(SeverityLevel level) => switch (level) {
-    SeverityLevel.danger => '🔴 NGUY HIỂM',
-    SeverityLevel.warning => '🟡 CẦN CHÚ Ý',
-    SeverityLevel.safe => '🟢 TỰ XỬ LÝ',
-  };
+        SeverityLevel.danger => '🔴 NGUY HIỂM',
+        SeverityLevel.warning => '🟡 CẦN CHÚ Ý',
+        SeverityLevel.safe => '🟢 TỰ XỬ LÝ',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,11 @@ class GuideCardWidget extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          // TODO: Navigate to guide detail page
+          Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => BlocProvider(
+                    create: (_) => sl<FirstAidBloc>(),
+                    child: FirstAidDetailPage(guide: guide),
+                  )));
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -49,7 +57,8 @@ class GuideCardWidget extends StatelessWidget {
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: color.withAlpha(30),
@@ -59,7 +68,8 @@ class GuideCardWidget extends StatelessWidget {
                     child: Text(
                       _severityLabel(guide.severity),
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: color, fontSize: 11,
+                        color: color,
+                        fontSize: 11,
                       ),
                     ),
                   ),
@@ -69,7 +79,9 @@ class GuideCardWidget extends StatelessWidget {
 
               // ── Description ─────────────────────────────────
               Text(
-                guide.descriptionVi,
+                guide.emergencyNote.isEmpty
+                    ? guide.descriptionVi
+                    : guide.emergencyNote,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -82,8 +94,7 @@ class GuideCardWidget extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.format_list_numbered_rounded,
-                      size: 14,
-                      color: theme.colorScheme.primary),
+                      size: 14, color: theme.colorScheme.primary),
                   const SizedBox(width: 4),
                   Text(
                     '${guide.steps.length} bước',
@@ -94,8 +105,7 @@ class GuideCardWidget extends StatelessWidget {
                   const SizedBox(width: 12),
                   if (guide.confidenceScore > 0) ...[
                     Icon(Icons.psychology_rounded,
-                        size: 14,
-                        color: theme.colorScheme.secondary),
+                        size: 14, color: theme.colorScheme.secondary),
                     const SizedBox(width: 4),
                     Text(
                       'AI: ${(guide.confidenceScore * 100).toStringAsFixed(0)}%',

@@ -1,34 +1,26 @@
-import 'package:equatable/equatable.dart';
-
-/// Nguồn xử lý câu trả lời
-enum MessageSource {
-  user,
-  geminiCloud, // Xử lý trực tuyến qua Gemini API
-  localModel,  // Xử lý ngoại tuyến bằng On-Device Model (Member 2 train riêng)
-  system,      // Thông báo hệ thống / chuyển luồng
+enum ReplyStatus {
+  loading,
+  ready,
+  offline,
+  timedOut,
+  missingConfig,
+  invalidKey,
+  rateLimited,
+  unavailable,
+  stopped
 }
 
-/// Thực thể tin nhắn trong chatbot
-class ChatMessageEntity extends Equatable {
-  final String id;
+class AiReply {
+  const AiReply(this.status, {this.text = ''});
+  final ReplyStatus status;
   final String text;
-  final bool isUser;
-  final MessageSource source;
-  final DateTime timestamp;
-  final double? confidence; // Độ tin cậy nếu đến từ local model
-  final String? matchedConditionId; // ID bệnh lý sơ cứu nếu khớp
-
-  const ChatMessageEntity({
-    required this.id,
-    required this.text,
-    required this.isUser,
-    required this.source,
-    required this.timestamp,
-    this.confidence,
-    this.matchedConditionId,
-  });
-
-  @override
-  List<Object?> get props => [id, text, isUser, source, timestamp];
+  bool get pending => status == ReplyStatus.loading;
 }
 
+class ChatMessageEntity {
+  const ChatMessageEntity({required this.query, required this.reply});
+  final String query;
+  final AiReply reply;
+  ChatMessageEntity withReply(AiReply reply) =>
+      ChatMessageEntity(query: query, reply: reply);
+}

@@ -13,16 +13,17 @@ final GetIt sl = GetIt.instance;
   asExtension: true,
 )
 Future<void> init() async {
-  // External dependencies — đăng ký thủ công các type không có @injectable
+  // ─── External / Third-party dependencies ─────────────────────
+  // Connectivity — phát hiện trạng thái mạng
   sl.registerLazySingleton<Connectivity>(() => Connectivity());
 
-  // Chỉ đăng ký SupabaseClient nếu Supabase đã được khởi tạo
+  // Supabase — chỉ đăng ký nếu đã được khởi tạo thành công (tránh lỗi ở Offline mode)
   try {
     sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
   } catch (_) {
-    // Supabase chưa init → bỏ qua, app chạy offline mode
+    // Supabase chưa khởi tạo → bỏ qua, app chạy offline mode
   }
 
-  // Run injectable generated code
+  // ─── Run injectable generated code ───────────────────────────
   await sl.init();
 }

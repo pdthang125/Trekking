@@ -17,12 +17,13 @@
 
 ### Tuần 2 — Code Generation & Dart Tokenizer
 - [ ] Chạy `dart run build_runner build --delete-conflicting-outputs` sinh Drift DB & DI
-- [ ] Viết `TfliteTokenizer` bằng Dart thuần để tách từ, padding câu tiếng Việt cho model AI
+- [x] Đối chiếu tokenizer SentencePiece trong Dart với 100 câu tham chiếu Python
 - [ ] Thiết lập biến môi trường `.env` kết nối Supabase Cloud
 
-### Tuần 3 — TFLite On-Device Engine & Audio
-- [ ] Nhận model `.tflite` từ Member 2, cấu hình `tflite_flutter`
-- [ ] Viết bộ nạp Tensor, chạy suy luận Offline và map kết quả vào `FirstAidBlocHandler`
+### Tuần 3 — ONNX và trợ lý AI
+- [x] Nạp ONNX INT8, chạy suy luận offline và hiển thị hướng dẫn sau xác nhận
+- [x] Tích hợp Groq song song với tra cứu trên máy và kiểm thử bằng phản hồi mô phỏng
+- [ ] Kiểm tra Groq bằng tài khoản thật và đo thời gian phản hồi trên điện thoại
 - [ ] Tích hợp Micro (Speech-to-Text) và Loa (Text-to-Speech đọc to hướng dẫn sơ cứu)
 
 ### Tuần 4 — Offline Map Tile Caching Engine
@@ -48,23 +49,20 @@
 
 ### Tuần 1–2 — Dataset & Model Training
 - [ ] Clone repo: `git clone https://github.com/pdthang125/Trekking.git`
-- [ ] Cài Python: `pip install torch transformers datasets scikit-learn tensorflow`
-- [ ] Thu thập 150+ mẫu triệu chứng dã ngoại (tiếng Việt & Anh) vào `assets/data/first_aid_dataset.json`
-- [ ] Chạy `docs/ai_pipeline/pipeline_guide.py` huấn luyện mô hình phân loại Intent (Accuracy ≥ 85%)
-- [ ] Lượng tử hóa sang INT8 `.tflite` (< 20MB)
-- [ ] Bàn giao `first_aid_model.tflite`, `labels.txt`, `vocab.txt` cho Member 1
-
+- [x] Chuẩn bị [pipeline local](ai_pipeline/QUY_TRINH_TAO_MODEL_LOCAL.mod) và dữ liệu 78 nhãn
+- [x] Xuất model E5 INT8, từ vựng SentencePiece và các chỉ mục
+- [ ] Tăng số câu mẫu sau lọc trùng và rà soát nội dung y tế
 ### Tuần 3–4 — Supabase PostGIS & Elevation API
 - [ ] Khởi tạo Supabase Cloud, chạy `docs/supabase/schema.sql` bật PostGIS
 - [ ] Cấu hình Row Level Security (RLS) bảo mật dữ liệu cá nhân
 - [ ] Viết hàm gọi Open-Elevation API / OpenTopography lấy độ cao địa hình
-- [ ] Mở rộng cẩm nang từ 4 lên 15+ bệnh lý sơ cứu chuyên sâu
+- [x] Tích hợp cẩm nang 36 hướng dẫn sơ cứu
 
 ### Tuần 5–6 — Benchmark AI & Báo cáo
 - [ ] Đo đạc độ trễ suy luận AI trên máy Android thật (Latency < 150ms)
 - [ ] Tinh chỉnh cấu hình nhận diện giọng nói tiếng Việt
 - [ ] Stress test database Supabase khi nhận hàng loạt toạ độ GPS
-- [ ] Viết chương báo cáo: *"Kiến trúc mô hình On-Device AI và kỹ thuật lượng tử hoá"*
+- [x] Viết báo cáo quy trình tạo và kiểm thử model local
 
 ### Tuần 7 — Phản biện Hội đồng
 - [ ] Chuẩn bị bảng số liệu so sánh mô hình gốc vs bản quantize INT8 để phản biện

@@ -5,8 +5,18 @@ import 'package:injectable/injectable.dart';
 part 'app_database.g.dart';
 
 // ─── Table Definitions ────────────────────────────────────────────────────────
+//
+// Quy ước đồng bộ với Supabase:
+//  • Mọi khóa chính là UUID (text) do app tự sinh (package `uuid`), để đẩy lại
+//    sau khi mất mạng dùng upsert mà không tạo bản ghi trùng.
+//  • `synced = false` nghĩa là dòng đang chờ đẩy lên server.
+//  • Mỗi lần SỬA: đặt `updatedAt = DateTime.now()` và `synced = false`.
+//  • Mỗi lần XÓA: đặt `deletedAt = DateTime.now()` và `synced = false`
+//    (xóa mềm), không dùng delete thật để lệnh xóa lan được lên server.
+//  • Tọa độ lưu `latitude`/`longitude`; cột `location` (PostGIS) do server tự sinh.
+//  • `user_id` do server tự gán bằng auth.uid(), app không cần lưu.
 
-/// First Aid Guides — seeded from assets/data/first_aid_guides.json
+/// Bảng cũ giữ để tương thích DB. Cẩm nang hiện đọc từ lib/models/data.
 @DataClassName('FirstAidGuideData')
 class FirstAidGuides extends Table {
   TextColumn get id => text()();
@@ -21,15 +31,21 @@ class FirstAidGuides extends Table {
   TextColumn get tagsJson => text()(); // JSON array of tags
   TextColumn get whenToEvacuate => text().nullable()();
   TextColumn get whenToEvacuateVi => text().nullable()();
+
+  /// Tăng khi nội dung được cập nhật; dùng để kéo bản mới từ server.
+  IntColumn get version => integer().withDefault(const Constant(1))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
-/// GPS Track Points — recorded during active trip
+/// Điểm GPS — ghi trong lúc đang có chuyến đi (chỉ thêm, không sửa)
+@TableIndex(name: 'idx_track_points_trip', columns: {#tripId, #recordedAt})
+@TableIndex(name: 'idx_track_points_synced', columns: {#synced})
 class TrackPoints extends Table {
-  IntColumn get id => integer().autoIncrement()();
+  TextColumn get id => text()(); // UUID
   TextColumn get tripId => text()();
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
@@ -37,11 +53,15 @@ class TrackPoints extends Table {
   RealColumn get accuracy => real().nullable()();
   DateTimeColumn get recordedAt => dateTime().withDefault(currentDateAndTime)();
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
-/// Waypoints — user-defined points of interest on map
+/// Điểm đánh dấu do người dùng tạo trên bản đồ
+@TableIndex(name: 'idx_waypoints_trip', columns: {#tripId})
 class Waypoints extends Table {
-  TextColumn get id => text()();
+  TextColumn get id => text()(); // UUID
   TextColumn get tripId => text()();
   TextColumn get name => text()();
   TextColumn get note => text().nullable()();
@@ -53,15 +73,17 @@ class Waypoints extends Table {
   /// Đường dẫn ảnh kỷ niệm (nullable)
   TextColumn get photoPath => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
-/// Trips — each trekking journey
+/// Chuyến đi — mỗi hành trình trekking
 class Trips extends Table {
-  TextColumn get id => text()();
+  TextColumn get id => text()(); // UUID
   TextColumn get name => text()();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get startedAt => dateTime().nullable()();
@@ -69,6 +91,8 @@ class Trips extends Table {
   RealColumn get totalDistanceKm => real().withDefault(const Constant(0.0))();
   RealColumn get maxAltitude => real().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
 
   @override
@@ -110,9 +134,12 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
-        // Thêm 2 columns mới vào bảng waypoints (schema v2)
-        await m.addColumn(waypoints, waypoints.category);
-        await m.addColumn(waypoints, waypoints.photoPath);
+        // v1 -> v2: đổi khóa chính TrackPoints sang UUID, thêm category/photoPath cho Waypoints,
+        // thêm updatedAt/deletedAt, version và bảng SosEvents.
+        for (final table in allTables) {
+          await m.drop(table);
+        }
+        await m.createAll();
       }
     },
     beforeOpen: (details) async {

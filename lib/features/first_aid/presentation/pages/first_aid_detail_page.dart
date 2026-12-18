@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../first_aid/domain/entities/first_aid_entities.dart';
-import '../pages/first_aid_detail_page.dart';
+
 import '../bloc/first_aid_bloc.dart';
 import '../widgets/severity_badge_widget.dart';
 
@@ -30,9 +30,13 @@ class FirstAidDetailPage extends StatelessWidget {
                 tooltip: isSpeaking ? 'Dừng đọc' : 'Đọc hướng dẫn',
                 onPressed: () {
                   if (isSpeaking) {
-                    context.read<FirstAidBlocHandler>().add(const StopSpeakingEvent());
+                    context
+                        .read<FirstAidBlocHandler>()
+                        .add(const StopSpeakingEvent());
                   } else {
-                    context.read<FirstAidBlocHandler>().add(SpeakGuideEvent(guide: guide));
+                    context
+                        .read<FirstAidBlocHandler>()
+                        .add(SpeakGuideEvent(guide: guide));
                   }
                 },
               );
@@ -47,6 +51,18 @@ class FirstAidDetailPage extends StatelessWidget {
           children: [
             // ── Severity Badge ─────────────────────────────────
             SeverityBadgeWidget(level: guide.severity, large: true),
+            if (guide.emergencyNote.isNotEmpty)
+              Card(
+                color: theme.colorScheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(guide.emergencyNote,
+                      style: TextStyle(
+                        color: theme.colorScheme.onErrorContainer,
+                        fontWeight: FontWeight.bold,
+                      )),
+                ),
+              ),
             const SizedBox(height: 16),
 
             // ── Description ────────────────────────────────────
@@ -56,11 +72,13 @@ class FirstAidDetailPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Mô tả', style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                    )),
+                    Text('Mô tả',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        )),
                     const SizedBox(height: 8),
-                    Text(guide.descriptionVi, style: theme.textTheme.bodyMedium),
+                    Text(guide.descriptionVi,
+                        style: theme.textTheme.bodyMedium),
                   ],
                 ),
               ),
@@ -72,7 +90,8 @@ class FirstAidDetailPage extends StatelessWidget {
             const SizedBox(height: 12),
             BlocBuilder<FirstAidBlocHandler, FirstAidState>(
               builder: (context, state) {
-                final currentStep = state is FirstAidSpeaking ? state.currentStep : -1;
+                final currentStep =
+                    state is FirstAidSpeaking ? state.currentStep : -1;
                 return ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -89,25 +108,28 @@ class FirstAidDetailPage extends StatelessWidget {
 
             // ── Do NOT list ────────────────────────────────────
             if (guide.doNotsVi.isNotEmpty) ...[
-              Text('⛔ Không được làm', style: theme.textTheme.titleMedium?.copyWith(
-                color: AppTheme.dangerColor,
-              )),
+              Text('⛔ Không được làm',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: AppTheme.dangerColor,
+                  )),
               const SizedBox(height: 8),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
-                    children: guide.doNotsVi.map((d) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Icon(Icons.cancel_rounded,
-                              color: AppTheme.dangerColor, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(d)),
-                        ],
-                      ),
-                    )).toList(),
+                    children: guide.doNotsVi
+                        .map((d) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.cancel_rounded,
+                                      color: AppTheme.dangerColor, size: 18),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(d)),
+                                ],
+                              ),
+                            ))
+                        .toList(),
                   ),
                 ),
               ),
@@ -129,7 +151,8 @@ class FirstAidDetailPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Khi nào cần di tản?',
+                            Text(
+                              'Khi nào cần di tản?',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: AppTheme.dangerColor,
                               ),
@@ -190,7 +213,9 @@ class _StepCard extends StatelessWidget {
               child: Text(
                 '${step.stepNumber}',
                 style: TextStyle(
-                  color: isActive || step.isWarning ? Colors.black : theme.colorScheme.onSurface,
+                  color: isActive || step.isWarning
+                      ? Colors.black
+                      : theme.colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),

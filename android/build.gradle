@@ -8,6 +8,12 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    if (project.name == "onnxruntime") {
+        // Keep the Dart bindings. The plugin bundles ARM-only, 4 KB native libraries.
+        project.plugins.withId("com.android.library") {
+            project.android.sourceSets.main.jniLibs.setSrcDirs([])
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
@@ -16,7 +22,7 @@ subprojects {
             compileSdkVersion: 36,
             minSdkVersion: 24,
             targetSdkVersion: 36,
-            ndkVersion: "26.3.11579264"
+            ndkVersion: "28.2.13676358"
         ])
     }
 }

@@ -119,3 +119,18 @@ class SpeakGuideEvent extends FirstAidEvent {
 class StopSpeakingEvent extends FirstAidEvent {
   const StopSpeakingEvent();
 }
+
+class ReviewSymptoms extends FirstAidState {
+  const ReviewSymptoms(this.catalog, this.matches);
+  final List<Symptom> catalog;
+  final Map<String, bool> matches;
+  @override
+  List<Object?> get props => [catalog, matches];
+}
+
+class ConfirmSymptoms extends FirstAidEvent {
+  const ConfirmSymptoms(this.selection);
+  final Map<String, bool> selection;
+  @override
+  List<Object?> get props => [selection];
+}

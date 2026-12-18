@@ -37,7 +37,7 @@ class _SplashPageState extends State<SplashPage>
   }
 
   Future<void> _navigateAfterDelay() async {
-    await Future.delayed(const Duration(seconds: 3));
+    await Future<void>.delayed(const Duration(seconds: 3));
     if (mounted) context.go(AppRoutes.home);
   }
 
@@ -277,7 +277,7 @@ class HomeDashboardPage extends StatelessWidget {
                 _QuickActionCard(
                   icon: Icons.auto_awesome_rounded,
                   label: 'AI Chat',
-                  subtitle: 'Gemini powered',
+                  subtitle: 'Groq Cloud',
                   color: AppTheme.safeColor,
                   route: AppRoutes.aiAssistant,
                 ),

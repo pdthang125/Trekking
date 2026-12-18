@@ -1,0 +1,180 @@
+{"present_ids": ["sym_joint_pain_swelling", "sym_bruising_hematoma", "ctx_trauma_fall"], "negated_ids": ["sym_limb_deformity", "sym_crepitus_grating"], "target_disease_id": "ankle_sprain"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_bruising_hematoma", "sym_unable_bear_weight"], "negated_ids": ["sym_limb_deformity", "sym_bone_protrusion"], "target_disease_id": "ankle_sprain"}
+{"present_ids": ["sym_joint_pain_swelling", "ctx_trauma_fall"], "negated_ids": ["sym_limb_deformity", "sym_crepitus_grating", "sym_unable_bear_weight"], "target_disease_id": "ankle_sprain"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_bruising_hematoma"], "negated_ids": ["sym_crepitus_grating"], "target_disease_id": "ankle_sprain"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_unable_bear_weight", "ctx_trauma_fall"], "negated_ids": ["sym_limb_deformity", "sym_crepitus_grating", "sym_back_neck_pain"], "target_disease_id": "ankle_sprain"}
+{"present_ids": ["sym_muscle_cramp_spasm"], "negated_ids": ["sym_bruising_hematoma"], "target_disease_id": "muscle_strain_cramp"}
+{"present_ids": ["sym_muscle_cramp_spasm", "sym_unable_bear_weight"], "negated_ids": ["ctx_trauma_fall", "sym_joint_pain_swelling"], "target_disease_id": "muscle_strain_cramp"}
+{"present_ids": ["sym_muscle_cramp_spasm", "sym_extreme_weakness", "sym_heavy_sweating"], "negated_ids": ["sym_dizziness_vertigo"], "target_disease_id": "muscle_strain_cramp"}
+{"present_ids": ["sym_muscle_cramp_spasm", "sym_dry_mouth_thirst"], "negated_ids": ["sym_dark_low_urine"], "target_disease_id": "muscle_strain_cramp"}
+{"present_ids": ["sym_muscle_cramp_spasm", "sym_extreme_weakness"], "negated_ids": ["ctx_hot_sun", "sym_joint_pain_swelling"], "target_disease_id": "muscle_strain_cramp"}
+{"present_ids": ["ctx_trauma_fall", "sym_limb_deformity", "sym_unable_bear_weight", "sym_crepitus_grating"], "negated_ids": ["sym_bone_protrusion"], "target_disease_id": "suspected_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_limb_deformity", "sym_joint_pain_swelling", "sym_bruising_hematoma"], "negated_ids": ["sym_bone_protrusion"], "target_disease_id": "suspected_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_crepitus_grating", "sym_unable_bear_weight"], "negated_ids": ["sym_deep_laceration"], "target_disease_id": "suspected_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_limb_deformity", "sym_unable_bear_weight"], "negated_ids": ["sym_bone_protrusion", "sym_profuse_bleeding"], "target_disease_id": "suspected_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_limb_deformity", "sym_crepitus_grating", "sym_bruising_hematoma"], "negated_ids": ["sym_bone_protrusion"], "target_disease_id": "suspected_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_bone_protrusion", "sym_deep_laceration", "sym_profuse_bleeding"], "negated_ids": [], "target_disease_id": "open_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_bone_protrusion", "sym_limb_deformity"], "negated_ids": [], "target_disease_id": "open_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_bone_protrusion", "sym_unable_bear_weight", "sym_deep_laceration"], "negated_ids": [], "target_disease_id": "open_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_bone_protrusion", "sym_profuse_bleeding"], "negated_ids": [], "target_disease_id": "open_fracture"}
+{"present_ids": ["ctx_trauma_fall", "sym_bone_protrusion", "sym_limb_deformity", "sym_unable_bear_weight"], "negated_ids": [], "target_disease_id": "open_fracture"}
+{"present_ids": ["sym_minor_skin_scrape", "ctx_trauma_fall"], "negated_ids": ["sym_profuse_bleeding", "sym_deep_laceration"], "target_disease_id": "minor_wound_abrasion"}
+{"present_ids": ["sym_minor_skin_scrape", "sym_local_pain_burning"], "negated_ids": ["ctx_animal_bite", "ctx_burn_exposure"], "target_disease_id": "minor_wound_abrasion"}
+{"present_ids": ["sym_minor_skin_scrape", "sym_bruising_hematoma"], "negated_ids": ["sym_joint_pain_swelling", "sym_deep_laceration"], "target_disease_id": "minor_wound_abrasion"}
+{"present_ids": ["sym_minor_skin_scrape"], "negated_ids": ["sym_pus_warm_wound", "sym_profuse_bleeding"], "target_disease_id": "minor_wound_abrasion"}
+{"present_ids": ["sym_minor_skin_scrape", "ctx_trauma_fall", "sym_bruising_hematoma"], "negated_ids": ["sym_limb_deformity", "sym_unable_bear_weight"], "target_disease_id": "minor_wound_abrasion"}
+{"present_ids": ["sym_profuse_bleeding", "sym_deep_laceration"], "negated_ids": ["sym_bone_protrusion"], "target_disease_id": "severe_bleeding"}
+{"present_ids": ["sym_profuse_bleeding", "sym_deep_laceration", "sym_dizziness_vertigo", "sym_cold_clammy_sweat"], "negated_ids": ["sym_bone_protrusion"], "target_disease_id": "severe_bleeding"}
+{"present_ids": ["sym_profuse_bleeding", "sym_cyanosis_pale_lips", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "severe_bleeding"}
+{"present_ids": ["sym_profuse_bleeding", "ctx_trauma_fall", "sym_deep_laceration"], "negated_ids": ["sym_bone_protrusion", "sym_limb_deformity"], "target_disease_id": "severe_bleeding"}
+{"present_ids": ["sym_profuse_bleeding", "sym_cold_clammy_sweat"], "negated_ids": ["sym_chest_pain_pressure"], "target_disease_id": "severe_bleeding"}
+{"present_ids": ["ctx_trauma_fall", "sym_severe_worsening_headache", "sym_vomiting", "sym_dizziness_vertigo"], "negated_ids": ["ctx_high_altitude"], "target_disease_id": "head_injury_concussion"}
+{"present_ids": ["ctx_trauma_fall", "sym_headache", "sym_confusion_disorientation", "sym_loss_of_consciousness"], "negated_ids": ["sym_back_neck_pain"], "target_disease_id": "head_injury_concussion"}
+{"present_ids": ["ctx_trauma_fall", "sym_severe_worsening_headache", "sym_vision_blurring"], "negated_ids": ["sym_limb_numbness_paralysis"], "target_disease_id": "head_injury_concussion"}
+{"present_ids": ["ctx_trauma_fall", "sym_loss_of_consciousness", "sym_dizziness_vertigo", "sym_vomiting"], "negated_ids": [], "target_disease_id": "head_injury_concussion"}
+{"present_ids": ["ctx_trauma_fall", "sym_headache", "sym_confusion_disorientation", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "head_injury_concussion"}
+{"present_ids": ["ctx_trauma_fall", "sym_back_neck_pain", "sym_limb_numbness_paralysis"], "negated_ids": [], "target_disease_id": "spinal_injury_suspected"}
+{"present_ids": ["ctx_trauma_fall", "sym_back_neck_pain", "sym_limb_numbness_paralysis", "sym_unable_bear_weight"], "negated_ids": [], "target_disease_id": "spinal_injury_suspected"}
+{"present_ids": ["ctx_trauma_fall", "sym_back_neck_pain", "sym_unable_bear_weight"], "negated_ids": ["sym_joint_pain_swelling"], "target_disease_id": "spinal_injury_suspected"}
+{"present_ids": ["ctx_trauma_fall", "sym_limb_numbness_paralysis", "sym_loss_of_consciousness"], "negated_ids": [], "target_disease_id": "spinal_injury_suspected"}
+{"present_ids": ["ctx_trauma_fall", "sym_back_neck_pain", "sym_limb_numbness_paralysis", "sym_loss_of_consciousness"], "negated_ids": [], "target_disease_id": "spinal_injury_suspected"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_unable_bear_weight"], "negated_ids": ["ctx_trauma_fall", "sym_bruising_hematoma", "sym_limb_deformity"], "target_disease_id": "knee_overuse_pain"}
+{"present_ids": ["sym_joint_pain_swelling"], "negated_ids": ["ctx_trauma_fall", "sym_bruising_hematoma", "sym_limb_deformity"], "target_disease_id": "knee_overuse_pain"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_muscle_cramp_spasm"], "negated_ids": ["ctx_trauma_fall", "sym_bruising_hematoma"], "target_disease_id": "knee_overuse_pain"}
+{"present_ids": ["sym_joint_pain_swelling", "sym_unable_bear_weight"], "negated_ids": ["sym_bruising_hematoma", "sym_crepitus_grating"], "target_disease_id": "knee_overuse_pain"}
+{"present_ids": ["sym_joint_pain_swelling"], "negated_ids": ["sym_bruising_hematoma", "sym_crepitus_grating"], "target_disease_id": "knee_overuse_pain"}
+{"present_ids": ["sym_foot_blister", "sym_local_pain_burning"], "negated_ids": ["ctx_burn_exposure", "ctx_plant_contact"], "target_disease_id": "blister_foot"}
+{"present_ids": ["sym_foot_blister", "sym_unable_bear_weight"], "negated_ids": ["ctx_trauma_fall"], "target_disease_id": "blister_foot"}
+{"present_ids": ["sym_foot_blister"], "negated_ids": ["sym_pus_warm_wound"], "target_disease_id": "blister_foot"}
+{"present_ids": ["sym_foot_blister", "sym_local_pain_burning", "sym_unable_bear_weight"], "negated_ids": ["ctx_burn_exposure"], "target_disease_id": "blister_foot"}
+{"present_ids": ["sym_foot_blister", "sym_local_pain_burning"], "negated_ids": ["sym_pus_warm_wound", "sym_high_fever"], "target_disease_id": "blister_foot"}
+{"present_ids": ["ctx_hot_sun", "sym_heavy_sweating", "sym_extreme_weakness", "sym_dizziness_vertigo"], "negated_ids": ["sym_hot_dry_skin", "sym_confusion_disorientation"], "target_disease_id": "heat_exhaustion"}
+{"present_ids": ["ctx_hot_sun", "sym_heavy_sweating", "sym_nausea", "sym_headache"], "negated_ids": ["sym_hot_dry_skin"], "target_disease_id": "heat_exhaustion"}
+{"present_ids": ["ctx_hot_sun", "sym_heavy_sweating", "sym_dry_mouth_thirst", "sym_muscle_cramp_spasm"], "negated_ids": ["sym_loss_of_consciousness"], "target_disease_id": "heat_exhaustion"}
+{"present_ids": ["ctx_hot_sun", "sym_extreme_weakness", "sym_dizziness_vertigo", "sym_rapid_palpitations"], "negated_ids": ["sym_hot_dry_skin", "sym_high_fever"], "target_disease_id": "heat_exhaustion"}
+{"present_ids": ["ctx_hot_sun", "sym_heavy_sweating", "sym_extreme_weakness", "sym_nausea"], "negated_ids": ["sym_seizure", "sym_confusion_disorientation"], "target_disease_id": "heat_exhaustion"}
+{"present_ids": ["ctx_hot_sun", "sym_hot_dry_skin", "sym_high_fever", "sym_confusion_disorientation"], "negated_ids": ["sym_heavy_sweating"], "target_disease_id": "heat_stroke"}
+{"present_ids": ["ctx_hot_sun", "sym_hot_dry_skin", "sym_loss_of_consciousness", "sym_high_fever"], "negated_ids": [], "target_disease_id": "heat_stroke"}
+{"present_ids": ["ctx_hot_sun", "sym_hot_dry_skin", "sym_seizure", "sym_high_fever"], "negated_ids": [], "target_disease_id": "heat_stroke"}
+{"present_ids": ["ctx_hot_sun", "sym_high_fever", "sym_confusion_disorientation", "sym_rapid_palpitations", "sym_rapid_breathing"], "negated_ids": ["sym_heavy_sweating"], "target_disease_id": "heat_stroke"}
+{"present_ids": ["ctx_hot_sun", "sym_hot_dry_skin", "sym_confusion_disorientation", "sym_vomiting"], "negated_ids": [], "target_disease_id": "heat_stroke"}
+{"present_ids": ["ctx_cold_wet", "sym_uncontrollable_shivering", "sym_ataxia_loss_balance"], "negated_ids": ["sym_stopped_shivering_stiff", "sym_confusion_disorientation"], "target_disease_id": "hypothermia_mild"}
+{"present_ids": ["ctx_cold_wet", "sym_uncontrollable_shivering", "sym_slurred_speech", "sym_extreme_weakness"], "negated_ids": ["sym_stopped_shivering_stiff"], "target_disease_id": "hypothermia_mild"}
+{"present_ids": ["ctx_cold_wet", "sym_uncontrollable_shivering", "sym_extreme_weakness"], "negated_ids": ["sym_loss_of_consciousness", "sym_stopped_shivering_stiff"], "target_disease_id": "hypothermia_mild"}
+{"present_ids": ["ctx_cold_wet", "sym_uncontrollable_shivering", "sym_cyanosis_pale_lips"], "negated_ids": ["sym_confusion_disorientation"], "target_disease_id": "hypothermia_mild"}
+{"present_ids": ["ctx_cold_wet", "sym_uncontrollable_shivering", "sym_ataxia_loss_balance", "sym_slurred_speech"], "negated_ids": ["sym_loss_of_consciousness"], "target_disease_id": "hypothermia_mild"}
+{"present_ids": ["ctx_cold_wet", "sym_stopped_shivering_stiff", "sym_confusion_disorientation"], "negated_ids": ["sym_uncontrollable_shivering"], "target_disease_id": "hypothermia_severe"}
+{"present_ids": ["ctx_cold_wet", "sym_stopped_shivering_stiff", "sym_loss_of_consciousness", "sym_cyanosis_pale_lips"], "negated_ids": [], "target_disease_id": "hypothermia_severe"}
+{"present_ids": ["ctx_cold_wet", "sym_stopped_shivering_stiff", "sym_slurred_speech", "sym_ataxia_loss_balance"], "negated_ids": [], "target_disease_id": "hypothermia_severe"}
+{"present_ids": ["ctx_cold_wet", "sym_confusion_disorientation", "sym_loss_of_consciousness", "sym_cyanosis_pale_lips"], "negated_ids": ["sym_uncontrollable_shivering"], "target_disease_id": "hypothermia_severe"}
+{"present_ids": ["ctx_cold_wet", "sym_stopped_shivering_stiff", "sym_confusion_disorientation", "sym_slurred_speech"], "negated_ids": [], "target_disease_id": "hypothermia_severe"}
+{"present_ids": ["sym_dry_mouth_thirst", "sym_dark_low_urine", "sym_dizziness_vertigo"], "negated_ids": ["sym_watery_diarrhea", "sym_vomiting"], "target_disease_id": "dehydration"}
+{"present_ids": ["sym_dry_mouth_thirst", "sym_dark_low_urine", "sym_extreme_weakness", "sym_headache"], "negated_ids": ["sym_watery_diarrhea"], "target_disease_id": "dehydration"}
+{"present_ids": ["sym_dry_mouth_thirst", "sym_dark_low_urine", "sym_muscle_cramp_spasm"], "negated_ids": ["sym_poor_oral_intake"], "target_disease_id": "dehydration"}
+{"present_ids": ["sym_dry_mouth_thirst", "sym_dark_low_urine", "ctx_hot_sun"], "negated_ids": ["sym_hot_dry_skin", "sym_confusion_disorientation"], "target_disease_id": "dehydration"}
+{"present_ids": ["sym_dry_mouth_thirst", "sym_dark_low_urine", "sym_extreme_weakness"], "negated_ids": ["sym_bloody_mucus_stool", "sym_high_fever"], "target_disease_id": "dehydration"}
+{"present_ids": ["ctx_high_altitude", "sym_headache", "sym_nausea", "sym_insomnia_altitude"], "negated_ids": ["sym_dyspnea_at_rest", "sym_ataxia_loss_balance"], "target_disease_id": "ams_altitude_sickness"}
+{"present_ids": ["ctx_high_altitude", "sym_headache", "sym_dizziness_vertigo", "sym_loss_of_appetite"], "negated_ids": ["sym_cough_frothy_sputum", "sym_confusion_disorientation"], "target_disease_id": "ams_altitude_sickness"}
+{"present_ids": ["ctx_high_altitude", "sym_headache", "sym_insomnia_altitude", "sym_extreme_weakness"], "negated_ids": ["sym_dyspnea_at_rest"], "target_disease_id": "ams_altitude_sickness"}
+{"present_ids": ["ctx_high_altitude", "sym_headache", "sym_vomiting", "sym_loss_of_appetite"], "negated_ids": ["sym_ataxia_loss_balance", "sym_confusion_disorientation"], "target_disease_id": "ams_altitude_sickness"}
+{"present_ids": ["ctx_high_altitude", "sym_headache", "sym_nausea", "sym_dizziness_vertigo", "sym_insomnia_altitude"], "negated_ids": ["sym_dyspnea_at_rest"], "target_disease_id": "ams_altitude_sickness"}
+{"present_ids": ["ctx_high_altitude", "sym_dyspnea_at_rest", "sym_cough_frothy_sputum", "sym_shortness_of_breath"], "negated_ids": [], "target_disease_id": "hape_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_dyspnea_at_rest", "sym_rapid_breathing", "sym_cyanosis_pale_lips"], "negated_ids": [], "target_disease_id": "hape_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_cough_frothy_sputum", "sym_rapid_breathing", "sym_chest_pain_pressure"], "negated_ids": [], "target_disease_id": "hape_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_shortness_of_breath", "sym_dyspnea_at_rest", "sym_extreme_weakness", "sym_cyanosis_pale_lips"], "negated_ids": [], "target_disease_id": "hape_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_cough_frothy_sputum", "sym_shortness_of_breath", "sym_rapid_breathing"], "negated_ids": ["sym_confusion_disorientation"], "target_disease_id": "hape_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_ataxia_loss_balance", "sym_confusion_disorientation", "sym_severe_worsening_headache"], "negated_ids": [], "target_disease_id": "hace_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_ataxia_loss_balance", "sym_vomiting", "sym_vision_blurring"], "negated_ids": ["sym_cough_frothy_sputum"], "target_disease_id": "hace_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_confusion_disorientation", "sym_loss_of_consciousness", "sym_severe_worsening_headache"], "negated_ids": [], "target_disease_id": "hace_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_ataxia_loss_balance", "sym_confusion_disorientation", "sym_loss_of_consciousness"], "negated_ids": ["sym_dyspnea_at_rest"], "target_disease_id": "hace_altitude"}
+{"present_ids": ["ctx_high_altitude", "sym_severe_worsening_headache", "sym_ataxia_loss_balance", "sym_vomiting"], "negated_ids": [], "target_disease_id": "hace_altitude"}
+{"present_ids": ["ctx_animal_bite", "sym_puncture_fang_marks", "sym_rapid_limb_swelling", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "venomous_snakebite"}
+{"present_ids": ["ctx_animal_bite", "sym_puncture_fang_marks", "sym_ptosis_droopy_eyelids", "sym_vision_blurring"], "negated_ids": [], "target_disease_id": "venomous_snakebite"}
+{"present_ids": ["ctx_animal_bite", "sym_rapid_limb_swelling", "sym_oozing_bleeding_bite", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "venomous_snakebite"}
+{"present_ids": ["ctx_animal_bite", "sym_puncture_fang_marks", "sym_ptosis_droopy_eyelids", "sym_shortness_of_breath"], "negated_ids": [], "target_disease_id": "venomous_snakebite"}
+{"present_ids": ["ctx_animal_bite", "sym_puncture_fang_marks", "sym_rapid_limb_swelling", "sym_nausea", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "venomous_snakebite"}
+{"present_ids": ["ctx_animal_bite", "sym_minor_skin_scrape", "sym_local_redness_itch"], "negated_ids": ["sym_puncture_fang_marks", "sym_rapid_limb_swelling", "sym_ptosis_droopy_eyelids"], "target_disease_id": "non_venomous_bite"}
+{"present_ids": ["ctx_animal_bite", "sym_minor_skin_scrape", "sym_local_pain_burning"], "negated_ids": ["sym_puncture_fang_marks", "sym_rapid_limb_swelling"], "target_disease_id": "non_venomous_bite"}
+{"present_ids": ["ctx_animal_bite", "sym_minor_skin_scrape"], "negated_ids": ["sym_puncture_fang_marks", "sym_oozing_bleeding_bite", "sym_rapid_limb_swelling"], "target_disease_id": "non_venomous_bite"}
+{"present_ids": ["ctx_animal_bite", "sym_local_redness_itch"], "negated_ids": ["sym_puncture_fang_marks", "sym_rapid_limb_swelling"], "target_disease_id": "non_venomous_bite"}
+{"present_ids": ["ctx_animal_bite", "sym_minor_skin_scrape", "sym_local_redness_itch", "sym_local_pain_burning"], "negated_ids": ["sym_rapid_limb_swelling", "sym_ptosis_droopy_eyelids"], "target_disease_id": "non_venomous_bite"}
+{"present_ids": ["ctx_insect_sting", "sym_local_pain_burning", "sym_local_redness_itch", "sym_stinger_embedded"], "negated_ids": ["sym_hives_widespread_rash", "sym_shortness_of_breath"], "target_disease_id": "bee_wasp_sting"}
+{"present_ids": ["ctx_insect_sting", "sym_local_pain_burning", "sym_local_redness_itch"], "negated_ids": ["sym_facial_lip_swelling", "sym_throat_swelling_hoarse"], "target_disease_id": "bee_wasp_sting"}
+{"present_ids": ["ctx_insect_sting", "sym_stinger_embedded", "sym_local_pain_burning"], "negated_ids": ["sym_shortness_of_breath"], "target_disease_id": "bee_wasp_sting"}
+{"present_ids": ["ctx_insect_sting", "sym_local_redness_itch", "sym_stinger_embedded"], "negated_ids": ["sym_hives_widespread_rash"], "target_disease_id": "bee_wasp_sting"}
+{"present_ids": ["ctx_insect_sting", "sym_local_pain_burning"], "negated_ids": ["sym_hives_widespread_rash", "sym_facial_lip_swelling", "sym_wheezing"], "target_disease_id": "bee_wasp_sting"}
+{"present_ids": ["sym_hives_widespread_rash", "sym_facial_lip_swelling", "sym_throat_swelling_hoarse", "sym_shortness_of_breath"], "negated_ids": [], "target_disease_id": "anaphylaxis"}
+{"present_ids": ["ctx_insect_sting", "sym_hives_widespread_rash", "sym_wheezing", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "anaphylaxis"}
+{"present_ids": ["sym_facial_lip_swelling", "sym_throat_swelling_hoarse", "sym_rapid_palpitations"], "negated_ids": [], "target_disease_id": "anaphylaxis"}
+{"present_ids": ["ctx_insect_sting", "sym_facial_lip_swelling", "sym_shortness_of_breath", "sym_loss_of_consciousness"], "negated_ids": [], "target_disease_id": "anaphylaxis"}
+{"present_ids": ["sym_hives_widespread_rash", "sym_throat_swelling_hoarse", "sym_shortness_of_breath", "sym_wheezing"], "negated_ids": [], "target_disease_id": "anaphylaxis"}
+{"present_ids": ["ctx_leech_forest", "sym_attached_worm_sucker", "sym_oozing_bleeding_bite"], "negated_ids": [], "target_disease_id": "leech_bite"}
+{"present_ids": ["ctx_leech_forest", "sym_attached_worm_sucker", "sym_local_redness_itch"], "negated_ids": [], "target_disease_id": "leech_bite"}
+{"present_ids": ["ctx_leech_forest", "sym_oozing_bleeding_bite", "sym_local_redness_itch"], "negated_ids": ["sym_puncture_fang_marks", "sym_rapid_limb_swelling"], "target_disease_id": "leech_bite"}
+{"present_ids": ["ctx_leech_forest", "sym_attached_worm_sucker"], "negated_ids": [], "target_disease_id": "leech_bite"}
+{"present_ids": ["ctx_leech_forest", "sym_oozing_bleeding_bite"], "negated_ids": ["ctx_animal_bite", "sym_profuse_bleeding"], "target_disease_id": "leech_bite"}
+{"present_ids": ["ctx_insect_sting", "sym_attached_tick", "sym_local_redness_itch"], "negated_ids": ["sym_stinger_embedded"], "target_disease_id": "tick_bite"}
+{"present_ids": ["ctx_insect_sting", "sym_attached_tick"], "negated_ids": ["sym_local_pain_burning"], "target_disease_id": "tick_bite"}
+{"present_ids": ["sym_attached_tick", "sym_local_redness_itch"], "negated_ids": ["sym_hives_widespread_rash"], "target_disease_id": "tick_bite"}
+{"present_ids": ["ctx_insect_sting", "sym_attached_tick"], "negated_ids": ["sym_hives_widespread_rash", "sym_shortness_of_breath"], "target_disease_id": "tick_bite"}
+{"present_ids": ["sym_attached_tick"], "negated_ids": ["sym_attached_worm_sucker"], "target_disease_id": "tick_bite"}
+{"present_ids": ["ctx_plant_contact", "sym_contact_blisters_itch", "sym_local_redness_itch"], "negated_ids": ["ctx_burn_exposure"], "target_disease_id": "poisonous_plant_dermatitis"}
+{"present_ids": ["ctx_plant_contact", "sym_contact_blisters_itch", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "poisonous_plant_dermatitis"}
+{"present_ids": ["ctx_plant_contact", "sym_contact_blisters_itch"], "negated_ids": ["sym_facial_lip_swelling"], "target_disease_id": "poisonous_plant_dermatitis"}
+{"present_ids": ["ctx_plant_contact", "sym_local_redness_itch", "sym_local_pain_burning"], "negated_ids": ["ctx_insect_sting"], "target_disease_id": "poisonous_plant_dermatitis"}
+{"present_ids": ["ctx_plant_contact", "sym_contact_blisters_itch", "sym_local_redness_itch", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "poisonous_plant_dermatitis"}
+{"present_ids": ["sym_watery_diarrhea", "sym_abdominal_pain"], "negated_ids": ["sym_bloody_mucus_stool", "sym_poor_oral_intake", "sym_vomiting"], "target_disease_id": "acute_diarrhea"}
+{"present_ids": ["sym_watery_diarrhea", "sym_bloating_indigestion"], "negated_ids": ["sym_high_fever", "sym_bloody_mucus_stool"], "target_disease_id": "acute_diarrhea"}
+{"present_ids": ["sym_watery_diarrhea", "sym_abdominal_pain", "sym_bloating_indigestion"], "negated_ids": ["sym_poor_oral_intake", "sym_dark_low_urine"], "target_disease_id": "acute_diarrhea"}
+{"present_ids": ["sym_watery_diarrhea"], "negated_ids": ["sym_vomiting", "sym_bloody_mucus_stool", "sym_high_fever"], "target_disease_id": "acute_diarrhea"}
+{"present_ids": ["sym_watery_diarrhea", "sym_nausea"], "negated_ids": ["sym_vomiting", "sym_poor_oral_intake", "sym_dark_low_urine"], "target_disease_id": "acute_diarrhea"}
+{"present_ids": ["sym_vomiting", "sym_nausea", "sym_abdominal_pain", "sym_watery_diarrhea"], "negated_ids": ["sym_bloody_mucus_stool", "sym_poor_oral_intake"], "target_disease_id": "food_poisoning"}
+{"present_ids": ["sym_vomiting", "sym_nausea", "sym_abdominal_pain"], "negated_ids": ["sym_dark_low_urine"], "target_disease_id": "food_poisoning"}
+{"present_ids": ["sym_vomiting", "sym_abdominal_pain", "sym_high_fever"], "negated_ids": ["sym_bloody_mucus_stool"], "target_disease_id": "food_poisoning"}
+{"present_ids": ["sym_vomiting", "sym_nausea", "sym_watery_diarrhea", "sym_extreme_weakness"], "negated_ids": ["sym_poor_oral_intake", "sym_dark_low_urine"], "target_disease_id": "food_poisoning"}
+{"present_ids": ["sym_vomiting", "sym_nausea", "sym_high_fever", "sym_abdominal_pain"], "negated_ids": [], "target_disease_id": "food_poisoning"}
+{"present_ids": ["sym_watery_diarrhea", "sym_bloody_mucus_stool", "sym_poor_oral_intake", "sym_dry_mouth_thirst", "sym_dark_low_urine"], "negated_ids": [], "target_disease_id": "severe_gi_dehydration"}
+{"present_ids": ["sym_watery_diarrhea", "sym_poor_oral_intake", "sym_dark_low_urine", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "severe_gi_dehydration"}
+{"present_ids": ["sym_bloody_mucus_stool", "sym_high_fever", "sym_abdominal_pain", "sym_dry_mouth_thirst"], "negated_ids": [], "target_disease_id": "severe_gi_dehydration"}
+{"present_ids": ["sym_watery_diarrhea", "sym_poor_oral_intake", "sym_dry_mouth_thirst", "sym_high_fever"], "negated_ids": [], "target_disease_id": "severe_gi_dehydration"}
+{"present_ids": ["sym_watery_diarrhea", "sym_bloody_mucus_stool", "sym_dark_low_urine", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "severe_gi_dehydration"}
+{"present_ids": ["sym_epigastric_burning", "sym_bloating_indigestion", "sym_nausea"], "negated_ids": ["sym_watery_diarrhea", "sym_vomiting"], "target_disease_id": "gastritis_reflux"}
+{"present_ids": ["sym_epigastric_burning", "sym_abdominal_pain"], "negated_ids": ["sym_watery_diarrhea", "sym_chest_pain_pressure"], "target_disease_id": "gastritis_reflux"}
+{"present_ids": ["sym_epigastric_burning", "sym_bloating_indigestion", "sym_loss_of_appetite"], "negated_ids": ["ctx_high_altitude"], "target_disease_id": "gastritis_reflux"}
+{"present_ids": ["sym_epigastric_burning", "sym_nausea", "sym_abdominal_pain"], "negated_ids": ["sym_watery_diarrhea", "sym_high_fever"], "target_disease_id": "gastritis_reflux"}
+{"present_ids": ["sym_epigastric_burning"], "negated_ids": ["sym_radiating_chest_pain"], "target_disease_id": "gastritis_reflux"}
+{"present_ids": ["sym_pus_warm_wound", "sym_local_pain_burning", "sym_high_fever"], "negated_ids": [], "target_disease_id": "wound_infection"}
+{"present_ids": ["sym_pus_warm_wound", "sym_local_redness_itch"], "negated_ids": ["ctx_insect_sting"], "target_disease_id": "wound_infection"}
+{"present_ids": ["sym_pus_warm_wound", "sym_local_pain_burning", "sym_local_redness_itch"], "negated_ids": ["ctx_animal_bite"], "target_disease_id": "wound_infection"}
+{"present_ids": ["sym_pus_warm_wound"], "negated_ids": [], "target_disease_id": "wound_infection"}
+{"present_ids": ["sym_pus_warm_wound", "sym_high_fever"], "negated_ids": ["sym_watery_diarrhea"], "target_disease_id": "wound_infection"}
+{"present_ids": ["sym_wheezing", "sym_shortness_of_breath", "sym_dyspnea_at_rest"], "negated_ids": ["sym_hives_widespread_rash", "sym_cough_frothy_sputum"], "target_disease_id": "asthma_bronchospasm"}
+{"present_ids": ["sym_wheezing", "sym_shortness_of_breath", "sym_rapid_breathing"], "negated_ids": ["sym_facial_lip_swelling", "ctx_high_altitude"], "target_disease_id": "asthma_bronchospasm"}
+{"present_ids": ["sym_wheezing", "sym_chest_pain_pressure", "sym_cyanosis_pale_lips"], "negated_ids": ["sym_radiating_chest_pain"], "target_disease_id": "asthma_bronchospasm"}
+{"present_ids": ["sym_wheezing", "sym_shortness_of_breath", "ctx_cold_wet"], "negated_ids": ["sym_uncontrollable_shivering"], "target_disease_id": "asthma_bronchospasm"}
+{"present_ids": ["sym_wheezing", "sym_dyspnea_at_rest", "sym_rapid_breathing"], "negated_ids": ["sym_cough_frothy_sputum"], "target_disease_id": "asthma_bronchospasm"}
+{"present_ids": ["sym_hunger_sweating_hypo", "sym_trembling_shakiness", "sym_cold_clammy_sweat"], "negated_ids": ["sym_chest_pain_pressure"], "target_disease_id": "hypoglycemia"}
+{"present_ids": ["sym_hunger_sweating_hypo", "sym_trembling_shakiness", "sym_dizziness_vertigo", "sym_vision_blurring"], "negated_ids": [], "target_disease_id": "hypoglycemia"}
+{"present_ids": ["sym_hunger_sweating_hypo", "sym_confusion_disorientation", "sym_rapid_palpitations", "sym_cold_clammy_sweat"], "negated_ids": [], "target_disease_id": "hypoglycemia"}
+{"present_ids": ["sym_trembling_shakiness", "sym_cold_clammy_sweat", "sym_hunger_sweating_hypo", "sym_loss_of_consciousness"], "negated_ids": [], "target_disease_id": "hypoglycemia"}
+{"present_ids": ["sym_hunger_sweating_hypo", "sym_dizziness_vertigo", "sym_trembling_shakiness"], "negated_ids": ["ctx_hot_sun"], "target_disease_id": "hypoglycemia"}
+{"present_ids": ["sym_chest_pain_pressure", "sym_radiating_chest_pain", "sym_shortness_of_breath", "sym_cold_clammy_sweat"], "negated_ids": [], "target_disease_id": "cardiac_chest_pain"}
+{"present_ids": ["sym_chest_pain_pressure", "sym_radiating_chest_pain", "sym_dizziness_vertigo"], "negated_ids": [], "target_disease_id": "cardiac_chest_pain"}
+{"present_ids": ["sym_chest_pain_pressure", "sym_radiating_chest_pain", "sym_nausea", "sym_rapid_palpitations"], "negated_ids": [], "target_disease_id": "cardiac_chest_pain"}
+{"present_ids": ["sym_chest_pain_pressure", "sym_cold_clammy_sweat", "sym_shortness_of_breath"], "negated_ids": ["sym_wheezing", "ctx_high_altitude"], "target_disease_id": "cardiac_chest_pain"}
+{"present_ids": ["sym_radiating_chest_pain", "sym_chest_pain_pressure", "sym_cold_clammy_sweat"], "negated_ids": [], "target_disease_id": "cardiac_chest_pain"}
+{"present_ids": ["sym_loss_of_consciousness", "sym_dizziness_vertigo", "sym_vision_blurring"], "negated_ids": ["ctx_trauma_fall", "sym_chest_pain_pressure", "sym_hunger_sweating_hypo"], "target_disease_id": "syncope_fainting"}
+{"present_ids": ["sym_loss_of_consciousness", "sym_dizziness_vertigo", "sym_cold_clammy_sweat"], "negated_ids": ["sym_chest_pain_pressure", "sym_trembling_shakiness", "sym_hunger_sweating_hypo"], "target_disease_id": "syncope_fainting"}
+{"present_ids": ["sym_loss_of_consciousness", "sym_dizziness_vertigo", "sym_extreme_weakness"], "negated_ids": ["ctx_hot_sun", "ctx_trauma_fall", "sym_seizure"], "target_disease_id": "syncope_fainting"}
+{"present_ids": ["sym_loss_of_consciousness", "sym_vision_blurring", "sym_cold_clammy_sweat"], "negated_ids": ["sym_hunger_sweating_hypo", "sym_radiating_chest_pain"], "target_disease_id": "syncope_fainting"}
+{"present_ids": ["sym_loss_of_consciousness", "sym_dizziness_vertigo"], "negated_ids": ["ctx_trauma_fall", "sym_seizure", "sym_confusion_disorientation"], "target_disease_id": "syncope_fainting"}
+{"present_ids": ["ctx_burn_exposure", "sym_burn_blister_redness", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "thermal_burn"}
+{"present_ids": ["ctx_burn_exposure", "sym_burn_blister_redness"], "negated_ids": [], "target_disease_id": "thermal_burn"}
+{"present_ids": ["ctx_burn_exposure", "sym_local_pain_burning"], "negated_ids": [], "target_disease_id": "thermal_burn"}
+{"present_ids": ["ctx_burn_exposure", "sym_burn_blister_redness", "sym_local_pain_burning"], "negated_ids": ["sym_deep_laceration"], "target_disease_id": "thermal_burn"}
+{"present_ids": ["ctx_burn_exposure", "sym_burn_blister_redness"], "negated_ids": ["ctx_plant_contact"], "target_disease_id": "thermal_burn"}
+{"present_ids": ["ctx_enclosed_tent_stove", "sym_cherry_red_or_drowsy", "sym_headache", "sym_nausea"], "negated_ids": [], "target_disease_id": "carbon_monoxide_poisoning"}
+{"present_ids": ["ctx_enclosed_tent_stove", "sym_cherry_red_or_drowsy", "sym_dizziness_vertigo", "sym_confusion_disorientation"], "negated_ids": [], "target_disease_id": "carbon_monoxide_poisoning"}
+{"present_ids": ["ctx_enclosed_tent_stove", "sym_headache", "sym_shortness_of_breath", "sym_cherry_red_or_drowsy"], "negated_ids": [], "target_disease_id": "carbon_monoxide_poisoning"}
+{"present_ids": ["ctx_enclosed_tent_stove", "sym_cherry_red_or_drowsy", "sym_loss_of_consciousness"], "negated_ids": [], "target_disease_id": "carbon_monoxide_poisoning"}
+{"present_ids": ["ctx_enclosed_tent_stove", "sym_headache", "sym_nausea", "sym_dizziness_vertigo"], "negated_ids": ["ctx_high_altitude"], "target_disease_id": "carbon_monoxide_poisoning"}

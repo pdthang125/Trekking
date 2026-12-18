@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// TrekGuard AI Design System — Material 3
 /// High-contrast outdoor UI, Dark Mode first
@@ -35,42 +34,58 @@ class AppTheme {
 
   // ─── Typography ───────────────────────────────────────────────────
   static TextTheme _buildTextTheme(Color textColor) {
-    return GoogleFonts.outfitTextTheme(
-      TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 57, fontWeight: FontWeight.w700, color: textColor,
-          letterSpacing: -0.25,
-        ),
-        displayMedium: TextStyle(
-          fontSize: 45, fontWeight: FontWeight.w600, color: textColor,
-        ),
-        headlineLarge: TextStyle(
-          fontSize: 32, fontWeight: FontWeight.w700, color: textColor,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 28, fontWeight: FontWeight.w600, color: textColor,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 24, fontWeight: FontWeight.w600, color: textColor,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 22, fontWeight: FontWeight.w600, color: textColor,
-        ),
-        titleMedium: TextStyle(
-          fontSize: 16, fontWeight: FontWeight.w500, color: textColor,
-          letterSpacing: 0.15,
-        ),
-        titleSmall: TextStyle(
-          fontSize: 14, fontWeight: FontWeight.w500, color: textColor,
-          letterSpacing: 0.1,
-        ),
-        bodyLarge: TextStyle(fontSize: 16, color: textColor),
-        bodyMedium: TextStyle(fontSize: 14, color: textColor),
-        bodySmall: TextStyle(fontSize: 12, color: textColor),
-        labelLarge: TextStyle(
-          fontSize: 14, fontWeight: FontWeight.w600, color: textColor,
-          letterSpacing: 0.1,
-        ),
+    return TextTheme(
+      displayLarge: TextStyle(
+        fontSize: 57,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: -0.25,
+      ),
+      displayMedium: TextStyle(
+        fontSize: 45,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+      headlineLarge: TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+      titleLarge: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        color: textColor,
+        letterSpacing: 0.15,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: textColor,
+        letterSpacing: 0.1,
+      ),
+      bodyLarge: TextStyle(fontSize: 16, color: textColor),
+      bodyMedium: TextStyle(fontSize: 14, color: textColor),
+      bodySmall: TextStyle(fontSize: 12, color: textColor),
+      labelLarge: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+        letterSpacing: 0.1,
       ),
     );
   }
@@ -108,14 +123,14 @@ class AppTheme {
           side: const BorderSide(color: _darkBorder, width: 1),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: _darkBackground,
         foregroundColor: _darkTextPrimary,
-        iconTheme: const IconThemeData(color: _darkTextPrimary),
+        iconTheme: IconThemeData(color: _darkTextPrimary),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: _darkTextPrimary,
@@ -134,13 +149,13 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.outfit(
+            return const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: _primaryGreen,
             );
           }
-          return GoogleFonts.outfit(
+          return const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: _darkTextSecondary,
@@ -157,12 +172,12 @@ class AppTheme {
       dialogTheme: DialogTheme(
         backgroundColor: _darkCard,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: const TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: _darkTextPrimary,
         ),
-        contentTextStyle: GoogleFonts.outfit(
+        contentTextStyle: const TextStyle(
           fontSize: 14,
           color: _darkTextSecondary,
         ),
@@ -180,7 +195,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF283248),
-        contentTextStyle: GoogleFonts.outfit(
+        contentTextStyle: const TextStyle(
           color: _darkTextPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w500,
@@ -200,8 +215,9 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.outfit(
-            fontSize: 15, fontWeight: FontWeight.w700,
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -223,7 +239,8 @@ class AppTheme {
           borderSide: const BorderSide(color: _primaryGreen, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16, vertical: 14,
+          horizontal: 16,
+          vertical: 14,
         ),
       ),
       dividerColor: _darkBorder,
@@ -256,14 +273,15 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: _lightBackground,
-        foregroundColor: const Color(0xFF1A2332),
+        foregroundColor: Color(0xFF1A2332),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.outfit(
-          fontSize: 18, fontWeight: FontWeight.w600,
-          color: const Color(0xFF1A2332),
+        titleTextStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF1A2332),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -275,8 +293,9 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.outfit(
-            fontSize: 15, fontWeight: FontWeight.w600,
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

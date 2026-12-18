@@ -23,25 +23,29 @@ platform :android do
     sh("flutter test --coverage")
   end
 
+  private_lane :build_flutter do |options|
+    args = ["flutter", "build", options[:target], options[:mode]]
+    env_file = File.expand_path("../.env", __dir__)
+    args << "--dart-define-from-file=#{env_file}" if File.file?(env_file)
+    %w[SUPABASE_URL SUPABASE_ANON_KEY GEMINI_API_KEY GROQ_API_KEY GROQ_MODEL].each do |name|
+      args << "--dart-define=#{name}=#{ENV[name]}" unless ENV[name].to_s.empty?
+    end
+    sh(*args, log: false)
+  end
+
   desc "Build debug APK for internal testing"
   lane :build_debug do
-    sh("flutter build apk --debug")
+    build_flutter(target: "apk", mode: "--debug")
   end
 
   desc "Build release APK + Sign with keystore"
   lane :build_release do
-    sh("flutter build apk --release " \
-       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
-       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']} " \
-       "--dart-define=GEMINI_API_KEY=#{ENV['GEMINI_API_KEY']}")
+    build_flutter(target: "apk", mode: "--release")
   end
 
   desc "Build App Bundle (AAB) for Play Store"
   lane :build_aab do
-    sh("flutter build appbundle --release " \
-       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
-       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']} " \
-       "--dart-define=GEMINI_API_KEY=#{ENV['GEMINI_API_KEY']}")
+    build_flutter(target: "appbundle", mode: "--release")
   end
 
   desc "Full CI pipeline: lint → test → build release APK"

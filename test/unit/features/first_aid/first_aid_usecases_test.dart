@@ -57,7 +57,7 @@ void main() {
       ));
 
       // assert
-      expect(result, const Right([tGuide]));
+      expect(result, const Right<Failure, List<FirstAidGuide>>([tGuide]));
       verify(() => mockRepository.predictFromSymptoms(
         symptomText: 'rắn cắn vào chân, sưng đỏ',
         useOnDevice: true,
@@ -78,7 +78,7 @@ void main() {
       ));
 
       // assert
-      expect(result, const Left(AIInferenceFailure()));
+      expect(result, const Left<Failure, List<FirstAidGuide>>(AIInferenceFailure()));
     });
 
     test('should default to on-device mode', () async {
@@ -112,7 +112,7 @@ void main() {
       final result = await getAllUseCase(NoParams());
 
       // assert
-      expect(result, const Right([tGuide]));
+      expect(result, const Right<Failure, List<FirstAidGuide>>([tGuide]));
       verify(() => mockRepository.getAllGuides()).called(1);
     });
 
@@ -125,7 +125,7 @@ void main() {
       final result = await getAllUseCase(NoParams());
 
       // assert
-      expect(result, const Left(CacheFailure()));
+      expect(result, const Left<Failure, List<FirstAidGuide>>(CacheFailure()));
     });
   });
 }

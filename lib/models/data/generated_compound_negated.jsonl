@@ -1,0 +1,312 @@
+{"text": "Té nhưng không gãy", "seed_symptom_id": "ctx_trauma_fall", "needs_manual_label_review": true}
+{"text": "Ngã mà đau nhói", "seed_symptom_id": "ctx_trauma_fall", "needs_manual_label_review": true}
+{"text": "Va đập rồi sưng", "seed_symptom_id": "ctx_trauma_fall", "needs_manual_label_review": true}
+{"text": "Lật chân nhưng còn đi được", "seed_symptom_id": "ctx_trauma_fall", "needs_manual_label_review": true}
+{"text": "Nắng gắt nhưng không có bóng râm.", "seed_symptom_id": "ctx_hot_sun", "needs_manual_label_review": true}
+{"text": "Đã hết nước uống mà trời vẫn nóng.", "seed_symptom_id": "ctx_hot_sun", "needs_manual_label_review": true}
+{"text": "Nóng bức nhưng không dám dừng lại.", "seed_symptom_id": "ctx_hot_sun", "needs_manual_label_review": true}
+{"text": "Trời oi mà quần áo ướt đẫm mồ hôi.", "seed_symptom_id": "ctx_hot_sun", "needs_manual_label_review": true}
+{"text": "Ướt sũng nhưng không có áo khô.", "seed_symptom_id": "ctx_cold_wet", "needs_manual_label_review": true}
+{"text": "Lạnh run mà vẫn phải đi tiếp.", "seed_symptom_id": "ctx_cold_wet", "needs_manual_label_review": true}
+{"text": "Dầm mưa rồi, người lạnh ngắt.", "seed_symptom_id": "ctx_cold_wet", "needs_manual_label_review": true}
+{"text": "Gió rét buốt nhưng không dừng lại được.", "seed_symptom_id": "ctx_cold_wet", "needs_manual_label_review": true}
+{"text": "Lên độ cao lớn nhưng không thở được bình thường.", "seed_symptom_id": "ctx_high_altitude", "needs_manual_label_review": true}
+{"text": "Đã lên trên 3000m mà đầu vẫn còn choáng váng.", "seed_symptom_id": "ctx_high_altitude", "needs_manual_label_review": true}
+{"text": "Đi lên đỉnh cao nhưng cơ thể chưa kịp thích nghi.", "seed_symptom_id": "ctx_high_altitude", "needs_manual_label_review": true}
+{"text": "Ở vùng không khí loãng, cảm giác mệt mỏi không giảm đi.", "seed_symptom_id": "ctx_high_altitude", "needs_manual_label_review": true}
+{"text": "Bị cắn nhưng không thấy đau", "seed_symptom_id": "ctx_animal_bite", "needs_manual_label_review": true}
+{"text": "Có vết thương nhưng chưa sưng", "seed_symptom_id": "ctx_animal_bite", "needs_manual_label_review": true}
+{"text": "Rắn cắn rồi mà không chảy máu", "seed_symptom_id": "ctx_animal_bite", "needs_manual_label_review": true}
+{"text": "Đã rửa vết cắn nhưng vẫn đỏ", "seed_symptom_id": "ctx_animal_bite", "needs_manual_label_review": true}
+{"text": "Đã gảy đầu kim nhưng vẫn đau.", "seed_symptom_id": "ctx_insect_sting", "needs_manual_label_review": true}
+{"text": "Sưng lên nhưng không sốt.", "seed_symptom_id": "ctx_insect_sting", "needs_manual_label_review": true}
+{"text": "Vết đốt đã khô mà vẫn đỏ.", "seed_symptom_id": "ctx_insect_sting", "needs_manual_label_review": true}
+{"text": "Bị chích nhưng không ngất xỉu.", "seed_symptom_id": "ctx_insect_sting", "needs_manual_label_review": true}
+{"text": "Bị cắn nhưng không thấy đau nhiều.", "seed_symptom_id": "ctx_leech_forest", "needs_manual_label_review": true}
+{"text": "Đã gỡ ra nhưng vẫn còn vết đỏ.", "seed_symptom_id": "ctx_leech_forest", "needs_manual_label_review": true}
+{"text": "Lội suối mà bị vắt bám cả chân.", "seed_symptom_id": "ctx_leech_forest", "needs_manual_label_review": true}
+{"text": "Nó bám chặt nhưng không cắn sâu.", "seed_symptom_id": "ctx_leech_forest", "needs_manual_label_review": true}
+{"text": "Chạm vào nhưng không thấy đau", "seed_symptom_id": "ctx_plant_contact", "needs_manual_label_review": true}
+{"text": "Đã rửa sạch nhưng vẫn ngứa", "seed_symptom_id": "ctx_plant_contact", "needs_manual_label_review": true}
+{"text": "Mà da lại nổi mẩn đỏ", "seed_symptom_id": "ctx_plant_contact", "needs_manual_label_review": true}
+{"text": "Nhưng không biết cây gì", "seed_symptom_id": "ctx_plant_contact", "needs_manual_label_review": true}
+{"text": "Đã rửa nước nhưng vẫn rát.", "seed_symptom_id": "ctx_burn_exposure", "needs_manual_label_review": true}
+{"text": "Nước sôi tràn ra, may không phồng to.", "seed_symptom_id": "ctx_burn_exposure", "needs_manual_label_review": true}
+{"text": "Đụng nồi nóng, đau nhưng không sưng.", "seed_symptom_id": "ctx_burn_exposure", "needs_manual_label_review": true}
+{"text": "Bỏng nhẹ, không thấy da cháy đen.", "seed_symptom_id": "ctx_burn_exposure", "needs_manual_label_review": true}
+{"text": "Đốt than nhưng lều đóng kín.", "seed_symptom_id": "ctx_enclosed_tent_stove", "needs_manual_label_review": true}
+{"text": "Nấu ăn mà không mở lều ra.", "seed_symptom_id": "ctx_enclosed_tent_stove", "needs_manual_label_review": true}
+{"text": "Sưởi bếp gas nhưng lều bít bùng.", "seed_symptom_id": "ctx_enclosed_tent_stove", "needs_manual_label_review": true}
+{"text": "Mở lửa sưởi nhưng không thông gió.", "seed_symptom_id": "ctx_enclosed_tent_stove", "needs_manual_label_review": true}
+{"text": "Đau cổ chân nhưng không gãy xương.", "seed_symptom_id": "sym_joint_pain_swelling", "needs_manual_label_review": true}
+{"text": "Sưng gối mà vẫn đi được.", "seed_symptom_id": "sym_joint_pain_swelling", "needs_manual_label_review": true}
+{"text": "Đau khớp gối nhưng không tê bì.", "seed_symptom_id": "sym_joint_pain_swelling", "needs_manual_label_review": true}
+{"text": "Sưng cổ tay rồi nhưng chưa giảm.", "seed_symptom_id": "sym_joint_pain_swelling", "needs_manual_label_review": true}
+{"text": "Đã nghỉ rồi nhưng vẫn không bước được.", "seed_symptom_id": "sym_unable_bear_weight", "needs_manual_label_review": true}
+{"text": "Muốn đi nhưng chân không chịu lực.", "seed_symptom_id": "sym_unable_bear_weight", "needs_manual_label_review": true}
+{"text": "Nói là đứng vững mà thực ra không đứng nổi.", "seed_symptom_id": "sym_unable_bear_weight", "needs_manual_label_review": true}
+{"text": "Đã cố đi nhưng không chống chân được nữa.", "seed_symptom_id": "sym_unable_bear_weight", "needs_manual_label_review": true}
+{"text": "Chân bị vẹo nhưng không gãy.", "seed_symptom_id": "sym_limb_deformity", "needs_manual_label_review": true}
+{"text": "Xương lệch mà vẫn đi được.", "seed_symptom_id": "sym_limb_deformity", "needs_manual_label_review": true}
+{"text": "Tay cong hẳn nhưng không đau lắm.", "seed_symptom_id": "sym_limb_deformity", "needs_manual_label_review": true}
+{"text": "Trật khớp rồi nhưng không sưng.", "seed_symptom_id": "sym_limb_deformity", "needs_manual_label_review": true}
+{"text": "Da rách nhưng không thấy thịt, chỉ thấy xương.", "seed_symptom_id": "sym_bone_protrusion", "needs_manual_label_review": true}
+{"text": "Vết thương sâu mà có đầu xương lồi ra ngoài.", "seed_symptom_id": "sym_bone_protrusion", "needs_manual_label_review": true}
+{"text": "Nó gãy nhưng không kín, xương đâm ra ngoài.", "seed_symptom_id": "sym_bone_protrusion", "needs_manual_label_review": true}
+{"text": "Máu đã ngừng nhưng đầu xương vẫn trồi lên.", "seed_symptom_id": "sym_bone_protrusion", "needs_manual_label_review": true}
+{"text": "Nghe tiếng rắc nhưng không thấy đau", "seed_symptom_id": "sym_crepitus_grating", "needs_manual_label_review": true}
+{"text": "Kêu răng rắc mà vẫn đi được", "seed_symptom_id": "sym_crepitus_grating", "needs_manual_label_review": true}
+{"text": "Có tiếng lạo xạo nhưng không sưng", "seed_symptom_id": "sym_crepitus_grating", "needs_manual_label_review": true}
+{"text": "Nghe tiếng gãy nhưng không bất tỉnh", "seed_symptom_id": "sym_crepitus_grating", "needs_manual_label_review": true}
+{"text": "Đau dữ nhưng không thấy bầm tím.", "seed_symptom_id": "sym_muscle_cramp_spasm", "needs_manual_label_review": true}
+{"text": "Co cứng mà vẫn còn sức bước.", "seed_symptom_id": "sym_muscle_cramp_spasm", "needs_manual_label_review": true}
+{"text": "Căng cơ rồi nhưng chưa hết đau.", "seed_symptom_id": "sym_muscle_cramp_spasm", "needs_manual_label_review": true}
+{"text": "Bị rút chân nhưng không ngã.", "seed_symptom_id": "sym_muscle_cramp_spasm", "needs_manual_label_review": true}
+{"text": "Đau cổ mà không cúi được", "seed_symptom_id": "sym_back_neck_pain", "needs_manual_label_review": true}
+{"text": "Lưng đau nhưng không nằm được", "seed_symptom_id": "sym_back_neck_pain", "needs_manual_label_review": true}
+{"text": "Cổ gáy đau nhưng không xoay được", "seed_symptom_id": "sym_back_neck_pain", "needs_manual_label_review": true}
+{"text": "Đau cột sống nhưng không đứng thẳng", "seed_symptom_id": "sym_back_neck_pain", "needs_manual_label_review": true}
+{"text": "Tay tê nhưng không đau.", "seed_symptom_id": "sym_limb_numbness_paralysis", "needs_manual_label_review": true}
+{"text": "Chân yếu mà không liệt hẳn.", "seed_symptom_id": "sym_limb_numbness_paralysis", "needs_manual_label_review": true}
+{"text": "Đã hết run nhưng vẫn tê.", "seed_symptom_id": "sym_limb_numbness_paralysis", "needs_manual_label_review": true}
+{"text": "Tê bì mà không mất sức.", "seed_symptom_id": "sym_limb_numbness_paralysis", "needs_manual_label_review": true}
+{"text": "Trầy nhẹ nhưng không sâu lắm.", "seed_symptom_id": "sym_minor_skin_scrape", "needs_manual_label_review": true}
+{"text": "Xát da rớm máu nhưng đã cầm.", "seed_symptom_id": "sym_minor_skin_scrape", "needs_manual_label_review": true}
+{"text": "Xây xát nhỏ mà không sưng.", "seed_symptom_id": "sym_minor_skin_scrape", "needs_manual_label_review": true}
+{"text": "Da trợt nhẹ rồi, không chảy nhiều.", "seed_symptom_id": "sym_minor_skin_scrape", "needs_manual_label_review": true}
+{"text": "Da rách nhưng không thấy xương", "seed_symptom_id": "sym_deep_laceration", "needs_manual_label_review": true}
+{"text": "Vết cắt sâu mà không đóng lại", "seed_symptom_id": "sym_deep_laceration", "needs_manual_label_review": true}
+{"text": "Rách da rộng nhưng chỉ có máu", "seed_symptom_id": "sym_deep_laceration", "needs_manual_label_review": true}
+{"text": "Da bị xé nhưng không đau nhiều", "seed_symptom_id": "sym_deep_laceration", "needs_manual_label_review": true}
+{"text": "Băng ép nhưng máu vẫn phun ra", "seed_symptom_id": "sym_profuse_bleeding", "needs_manual_label_review": true}
+{"text": "Đã cầm máu mà không hiệu quả", "seed_symptom_id": "sym_profuse_bleeding", "needs_manual_label_review": true}
+{"text": "Máu chảy nhiều nhưng không ngừng", "seed_symptom_id": "sym_profuse_bleeding", "needs_manual_label_review": true}
+{"text": "Dùng bông gòn nhưng không cầm được", "seed_symptom_id": "sym_profuse_bleeding", "needs_manual_label_review": true}
+{"text": "Đau đầu nhưng không buồn nôn.", "seed_symptom_id": "sym_headache", "needs_manual_label_review": true}
+{"text": "Đã hết đau rồi.", "seed_symptom_id": "sym_headache", "needs_manual_label_review": true}
+{"text": "Đau nhẹ nhưng không bị chóng mặt.", "seed_symptom_id": "sym_headache", "needs_manual_label_review": true}
+{"text": "Nặng đầu nhưng không sốt.", "seed_symptom_id": "sym_headache", "needs_manual_label_review": true}
+{"text": "Đau đầu dữ dội nhưng không giảm.", "seed_symptom_id": "sym_severe_worsening_headache", "needs_manual_label_review": true}
+{"text": "Cơn đau tăng dần mà không thuyên giảm.", "seed_symptom_id": "sym_severe_worsening_headache", "needs_manual_label_review": true}
+{"text": "Đau như búa bổ nhưng vẫn cố đi.", "seed_symptom_id": "sym_severe_worsening_headache", "needs_manual_label_review": true}
+{"text": "Nhức đầu khủng khiếp mà không chịu được.", "seed_symptom_id": "sym_severe_worsening_headache", "needs_manual_label_review": true}
+{"text": "Choáng váng nhưng không buồn nôn.", "seed_symptom_id": "sym_dizziness_vertigo", "needs_manual_label_review": true}
+{"text": "Tối sầm mặt rồi lại sáng lại.", "seed_symptom_id": "sym_dizziness_vertigo", "needs_manual_label_review": true}
+{"text": "Quay cuồng mà vẫn đi được.", "seed_symptom_id": "sym_dizziness_vertigo", "needs_manual_label_review": true}
+{"text": "Xây xẩm nhưng không ngất xỉu.", "seed_symptom_id": "sym_dizziness_vertigo", "needs_manual_label_review": true}
+{"text": "Nói nhiều nhưng không đúng sự thật.", "seed_symptom_id": "sym_confusion_disorientation", "needs_manual_label_review": true}
+{"text": "Đã đi nhưng không nhớ đường về.", "seed_symptom_id": "sym_confusion_disorientation", "needs_manual_label_review": true}
+{"text": "Tỉnh táo nhưng lại nói sảng.", "seed_symptom_id": "sym_confusion_disorientation", "needs_manual_label_review": true}
+{"text": "Có mặt nhưng không nhận ra ai.", "seed_symptom_id": "sym_confusion_disorientation", "needs_manual_label_review": true}
+{"text": "Ngất đi nhưng không thở.", "seed_symptom_id": "sym_loss_of_consciousness", "needs_manual_label_review": true}
+{"text": "Đã xỉu mà không tỉnh lại.", "seed_symptom_id": "sym_loss_of_consciousness", "needs_manual_label_review": true}
+{"text": "Bất tỉnh nhưng còn mạch.", "seed_symptom_id": "sym_loss_of_consciousness", "needs_manual_label_review": true}
+{"text": "Xỉu rồi mà không đáp ứng.", "seed_symptom_id": "sym_loss_of_consciousness", "needs_manual_label_review": true}
+{"text": "Em đi loạng choạng nhưng không ngã.", "seed_symptom_id": "sym_ataxia_loss_balance", "needs_manual_label_review": true}
+{"text": "Chân em xiêu vẹo mà không đứng vững.", "seed_symptom_id": "sym_ataxia_loss_balance", "needs_manual_label_review": true}
+{"text": "Đã cố đi thẳng nhưng vẫn mất thăng bằng.", "seed_symptom_id": "sym_ataxia_loss_balance", "needs_manual_label_review": true}
+{"text": "Em vấp nhiều nhưng không bị thương.", "seed_symptom_id": "sym_ataxia_loss_balance", "needs_manual_label_review": true}
+{"text": "Chân phồng to nhưng không dám đi tiếp.", "seed_symptom_id": "sym_foot_blister", "needs_manual_label_review": true}
+{"text": "Bóng nước đã xẹp nhưng vẫn còn đau.", "seed_symptom_id": "sym_foot_blister", "needs_manual_label_review": true}
+{"text": "Gót chân rộp mà không có băng cá nhân.", "seed_symptom_id": "sym_foot_blister", "needs_manual_label_review": true}
+{"text": "Ngón chân phồng nhưng vẫn cố đi tới trạm.", "seed_symptom_id": "sym_foot_blister", "needs_manual_label_review": true}
+{"text": "Vết thương đã khô nhưng lại sưng đỏ.", "seed_symptom_id": "sym_pus_warm_wound", "needs_manual_label_review": true}
+{"text": "Không đau nữa mà chảy mủ vàng.", "seed_symptom_id": "sym_pus_warm_wound", "needs_manual_label_review": true}
+{"text": "Da đã hết trùng nhưng lại nóng ran.", "seed_symptom_id": "sym_pus_warm_wound", "needs_manual_label_review": true}
+{"text": "Mủ đã hết nhưng vết thương lại hôi.", "seed_symptom_id": "sym_pus_warm_wound", "needs_manual_label_review": true}
+{"text": "Da đỏ nhưng không phồng", "seed_symptom_id": "sym_burn_blister_redness", "needs_manual_label_review": true}
+{"text": "Rát bỏng mà không chảy máu", "seed_symptom_id": "sym_burn_blister_redness", "needs_manual_label_review": true}
+{"text": "Đã hết nóng nhưng vẫn rát", "seed_symptom_id": "sym_burn_blister_redness", "needs_manual_label_review": true}
+{"text": "Bỏng nhẹ nhưng da đã tuột", "seed_symptom_id": "sym_burn_blister_redness", "needs_manual_label_review": true}
+{"text": "Đau quặn nhưng không nôn.", "seed_symptom_id": "sym_abdominal_pain", "needs_manual_label_review": true}
+{"text": "Bụng đau râm ran mà vẫn đi tiếp.", "seed_symptom_id": "sym_abdominal_pain", "needs_manual_label_review": true}
+{"text": "Cơn đau đã hết nhưng còn âm ỉ.", "seed_symptom_id": "sym_abdominal_pain", "needs_manual_label_review": true}
+{"text": "Đau bụng dưới nhưng không sốt.", "seed_symptom_id": "sym_abdominal_pain", "needs_manual_label_review": true}
+{"text": "Đau rát nhưng không nôn mửa", "seed_symptom_id": "sym_epigastric_burning", "needs_manual_label_review": true}
+{"text": "Ợ chua mà không có sốt", "seed_symptom_id": "sym_epigastric_burning", "needs_manual_label_review": true}
+{"text": "Nóng ran thượng vị nhưng vẫn tỉnh táo", "seed_symptom_id": "sym_epigastric_burning", "needs_manual_label_review": true}
+{"text": "Đau bao tử rồi nhưng chưa đỡ hẳn", "seed_symptom_id": "sym_epigastric_burning", "needs_manual_label_review": true}
+{"text": "Đói nhưng không dám ăn.", "seed_symptom_id": "sym_nausea", "needs_manual_label_review": true}
+{"text": "Muốn nôn nhưng không ra.", "seed_symptom_id": "sym_nausea", "needs_manual_label_review": true}
+{"text": "Đã nghỉ rồi mà vẫn lợm giọng.", "seed_symptom_id": "sym_nausea", "needs_manual_label_review": true}
+{"text": "Đau bụng nhưng không sốt.", "seed_symptom_id": "sym_nausea", "needs_manual_label_review": true}
+{"text": "Nôn nhiều nhưng vẫn còn buồn nôn.", "seed_symptom_id": "sym_vomiting", "needs_manual_label_review": true}
+{"text": "Đã nôn ra mật nhưng chưa hết ói.", "seed_symptom_id": "sym_vomiting", "needs_manual_label_review": true}
+{"text": "Nôn thốc tháo mà không kìm được.", "seed_symptom_id": "sym_vomiting", "needs_manual_label_review": true}
+{"text": "Nôn liên tục nhưng không thấy đỡ.", "seed_symptom_id": "sym_vomiting", "needs_manual_label_review": true}
+{"text": "Đã đi nhiều lần nhưng vẫn lỏng.", "seed_symptom_id": "sym_watery_diarrhea", "needs_manual_label_review": true}
+{"text": "Dùng thuốc rồi mà chưa hết tiêu.", "seed_symptom_id": "sym_watery_diarrhea", "needs_manual_label_review": true}
+{"text": "Bụng quặn kèm đi ngoài liên tục.", "seed_symptom_id": "sym_watery_diarrhea", "needs_manual_label_review": true}
+{"text": "Uống nước bù mà vẫn tiêu chảy.", "seed_symptom_id": "sym_watery_diarrhea", "needs_manual_label_review": true}
+{"text": "Phân có máu nhưng không đau.", "seed_symptom_id": "sym_bloody_mucus_stool", "needs_manual_label_review": true}
+{"text": "Đi ngoài ra máu mà không sốt.", "seed_symptom_id": "sym_bloody_mucus_stool", "needs_manual_label_review": true}
+{"text": "Phân nhầy máu rồi mới thấy mệt.", "seed_symptom_id": "sym_bloody_mucus_stool", "needs_manual_label_review": true}
+{"text": "Máu trong phân nhưng không nôn.", "seed_symptom_id": "sym_bloody_mucus_stool", "needs_manual_label_review": true}
+{"text": "Đã uống nước nhưng không giữ được", "seed_symptom_id": "sym_poor_oral_intake", "needs_manual_label_review": true}
+{"text": "Cứ uống vào lại nôn hết ra", "seed_symptom_id": "sym_poor_oral_intake", "needs_manual_label_review": true}
+{"text": "Rất khát nhưng không nuốt nổi", "seed_symptom_id": "sym_poor_oral_intake", "needs_manual_label_review": true}
+{"text": "Muốn ăn nhưng ăn vào là ói", "seed_symptom_id": "sym_poor_oral_intake", "needs_manual_label_review": true}
+{"text": "Khát lắm nhưng không có nước.", "seed_symptom_id": "sym_dry_mouth_thirst", "needs_manual_label_review": true}
+{"text": "Môi khô mà không dám liếm.", "seed_symptom_id": "sym_dry_mouth_thirst", "needs_manual_label_review": true}
+{"text": "Đã uống mà vẫn cảm thấy khô.", "seed_symptom_id": "sym_dry_mouth_thirst", "needs_manual_label_review": true}
+{"text": "Háo nước nhưng ko tìm thấy suối.", "seed_symptom_id": "sym_dry_mouth_thirst", "needs_manual_label_review": true}
+{"text": "Uống nước nhiều nhưng tiểu ít.", "seed_symptom_id": "sym_dark_low_urine", "needs_manual_label_review": true}
+{"text": "Đã đi vệ sinh nhưng nước sẫm màu.", "seed_symptom_id": "sym_dark_low_urine", "needs_manual_label_review": true}
+{"text": "Cảm giác buồn tiểu nhưng không ra được.", "seed_symptom_id": "sym_dark_low_urine", "needs_manual_label_review": true}
+{"text": "Nước tiểu vàng đậm nhưng không đau.", "seed_symptom_id": "sym_dark_low_urine", "needs_manual_label_review": true}
+{"text": "Đầy bụng nhưng không đau quặn.", "seed_symptom_id": "sym_bloating_indigestion", "needs_manual_label_review": true}
+{"text": "Chướng bụng mà ăn không tiêu được.", "seed_symptom_id": "sym_bloating_indigestion", "needs_manual_label_review": true}
+{"text": "Bụng căng tức nhưng chưa nôn.", "seed_symptom_id": "sym_bloating_indigestion", "needs_manual_label_review": true}
+{"text": "Đã hết đói nhưng bụng vẫn đầy.", "seed_symptom_id": "sym_bloating_indigestion", "needs_manual_label_review": true}
+{"text": "Đi bộ nhưng khó thở", "seed_symptom_id": "sym_shortness_of_breath", "needs_manual_label_review": true}
+{"text": "Nghỉ rồi mà vẫn hụt hơi", "seed_symptom_id": "sym_shortness_of_breath", "needs_manual_label_review": true}
+{"text": "Thở gấp nhưng không ra hơi", "seed_symptom_id": "sym_shortness_of_breath", "needs_manual_label_review": true}
+{"text": "Mệt quá nên thở không đều", "seed_symptom_id": "sym_shortness_of_breath", "needs_manual_label_review": true}
+{"text": "Đã nghỉ rồi nhưng vẫn khó thở.", "seed_symptom_id": "sym_dyspnea_at_rest", "needs_manual_label_review": true}
+{"text": "Ngồi yên mà không thở được.", "seed_symptom_id": "sym_dyspnea_at_rest", "needs_manual_label_review": true}
+{"text": "Hết đi bộ nhưng vẫn hụt hơi.", "seed_symptom_id": "sym_dyspnea_at_rest", "needs_manual_label_review": true}
+{"text": "Nằm xuống rồi mà vẫn khó thở.", "seed_symptom_id": "sym_dyspnea_at_rest", "needs_manual_label_review": true}
+{"text": "Thở rất khó nhưng không đau ngực.", "seed_symptom_id": "sym_wheezing", "needs_manual_label_review": true}
+{"text": "Đã uống thuốc nhưng vẫn còn khò khè.", "seed_symptom_id": "sym_wheezing", "needs_manual_label_review": true}
+{"text": "Nghe tiếng rít nhưng không bị sốt.", "seed_symptom_id": "sym_wheezing", "needs_manual_label_review": true}
+{"text": "Cảm giác tức ngực nhưng không ngất xỉu.", "seed_symptom_id": "sym_wheezing", "needs_manual_label_review": true}
+{"text": "Ho nhiều nhưng đờm màu hồng.", "seed_symptom_id": "sym_cough_frothy_sputum", "needs_manual_label_review": true}
+{"text": "Khạc ra bọt nhưng không phải nước.", "seed_symptom_id": "sym_cough_frothy_sputum", "needs_manual_label_review": true}
+{"text": "Ngực lọc xọc mà không đau.", "seed_symptom_id": "sym_cough_frothy_sputum", "needs_manual_label_review": true}
+{"text": "Ho ra máu nhưng kèm bọt trắng.", "seed_symptom_id": "sym_cough_frothy_sputum", "needs_manual_label_review": true}
+{"text": "Thở nhanh nhưng không thấy đỡ.", "seed_symptom_id": "sym_rapid_breathing", "needs_manual_label_review": true}
+{"text": "Đã ngừng đi nhưng vẫn thở gấp.", "seed_symptom_id": "sym_rapid_breathing", "needs_manual_label_review": true}
+{"text": "Thở nông mà không thể lấy hơi dài.", "seed_symptom_id": "sym_rapid_breathing", "needs_manual_label_review": true}
+{"text": "Cứ thở dốc nhưng không hết khó thở.", "seed_symptom_id": "sym_rapid_breathing", "needs_manual_label_review": true}
+{"text": "Đau ngực nhưng không thấy buồn nôn.", "seed_symptom_id": "sym_chest_pain_pressure", "needs_manual_label_review": true}
+{"text": "Tức ngực mà không bị chóng mặt.", "seed_symptom_id": "sym_chest_pain_pressure", "needs_manual_label_review": true}
+{"text": "Cảm giác đè ép ngực rồi mới đau.", "seed_symptom_id": "sym_chest_pain_pressure", "needs_manual_label_review": true}
+{"text": "Đã hết đau nhưng vẫn còn tức ngực.", "seed_symptom_id": "sym_chest_pain_pressure", "needs_manual_label_review": true}
+{"text": "Đau ngực nhưng không thấy khó thở.", "seed_symptom_id": "sym_radiating_chest_pain", "needs_manual_label_review": true}
+{"text": "Đã hết đau đầu nhưng vai vẫn đau lan.", "seed_symptom_id": "sym_radiating_chest_pain", "needs_manual_label_review": true}
+{"text": "Đau lan lên cổ mà không sốt.", "seed_symptom_id": "sym_radiating_chest_pain", "needs_manual_label_review": true}
+{"text": "Tay trái tê nhưng không yếu liệt.", "seed_symptom_id": "sym_radiating_chest_pain", "needs_manual_label_review": true}
+{"text": "Tim đập nhanh nhưng không đau.", "seed_symptom_id": "sym_rapid_palpitations", "needs_manual_label_review": true}
+{"text": "Đã hết mệt nhưng tim vẫn đập nhanh.", "seed_symptom_id": "sym_rapid_palpitations", "needs_manual_label_review": true}
+{"text": "Hồi hộp kèm cảm giác choáng nhẹ.", "seed_symptom_id": "sym_rapid_palpitations", "needs_manual_label_review": true}
+{"text": "Tim đập loạn nhịp mà không ngất.", "seed_symptom_id": "sym_rapid_palpitations", "needs_manual_label_review": true}
+{"text": "Môi tím nhưng không co giật.", "seed_symptom_id": "sym_cyanosis_pale_lips", "needs_manual_label_review": true}
+{"text": "Ngón tay tái nhợt mà vẫn ấm.", "seed_symptom_id": "sym_cyanosis_pale_lips", "needs_manual_label_review": true}
+{"text": "Mặt trắng bệch nhưng tỉnh táo.", "seed_symptom_id": "sym_cyanosis_pale_lips", "needs_manual_label_review": true}
+{"text": "Da tím tái nhưng không đau nhức.", "seed_symptom_id": "sym_cyanosis_pale_lips", "needs_manual_label_review": true}
+{"text": "Họng đau nhưng không nuốt được cơm.", "seed_symptom_id": "sym_throat_swelling_hoarse", "needs_manual_label_review": true}
+{"text": "Đã hết sốt nhưng cổ vẫn nghẹn.", "seed_symptom_id": "sym_throat_swelling_hoarse", "needs_manual_label_review": true}
+{"text": "Khàn tiếng kèm theo cảm giác sưng lưỡi.", "seed_symptom_id": "sym_throat_swelling_hoarse", "needs_manual_label_review": true}
+{"text": "Nuốt nước bọt nhưng không trôi xuống.", "seed_symptom_id": "sym_throat_swelling_hoarse", "needs_manual_label_review": true}
+{"text": "Mặt sưng nhưng không đau lắm.", "seed_symptom_id": "sym_facial_lip_swelling", "needs_manual_label_review": true}
+{"text": "Môi phù mà không đỏ tấy.", "seed_symptom_id": "sym_facial_lip_swelling", "needs_manual_label_review": true}
+{"text": "Đã hết ngứa nhưng vẫn sưng.", "seed_symptom_id": "sym_facial_lip_swelling", "needs_manual_label_review": true}
+{"text": "Mắt phù kèm khó chớp mắt.", "seed_symptom_id": "sym_facial_lip_swelling", "needs_manual_label_review": true}
+{"text": "Đổ mồ hôi nhưng da lạnh ngắt.", "seed_symptom_id": "sym_cold_clammy_sweat", "needs_manual_label_review": true}
+{"text": "Toát mồ hôi mà người lạnh buốt.", "seed_symptom_id": "sym_cold_clammy_sweat", "needs_manual_label_review": true}
+{"text": "Da ẩm ướt nhưng không hề nóng.", "seed_symptom_id": "sym_cold_clammy_sweat", "needs_manual_label_review": true}
+{"text": "Vã mồ hôi rồi mà vẫn lạnh run.", "seed_symptom_id": "sym_cold_clammy_sweat", "needs_manual_label_review": true}
+{"text": "Chân tay run rẩy nhưng không bị lạnh.", "seed_symptom_id": "sym_trembling_shakiness", "needs_manual_label_review": true}
+{"text": "Bủn rủn người mà không thấy mệt.", "seed_symptom_id": "sym_trembling_shakiness", "needs_manual_label_review": true}
+{"text": "Tay run bần bật nhưng vẫn cầm được bình nước.", "seed_symptom_id": "sym_trembling_shakiness", "needs_manual_label_review": true}
+{"text": "Chân bủn rủn rồi nhưng đi được nữa.", "seed_symptom_id": "sym_trembling_shakiness", "needs_manual_label_review": true}
+{"text": "Đi được chút nhưng không còn sức.", "seed_symptom_id": "sym_extreme_weakness", "needs_manual_label_review": true}
+{"text": "Đã hết sạch năng lượng rồi.", "seed_symptom_id": "sym_extreme_weakness", "needs_manual_label_review": true}
+{"text": "Mệt quá mà không dám dừng.", "seed_symptom_id": "sym_extreme_weakness", "needs_manual_label_review": true}
+{"text": "Còn đường dài nhưng người rã rời.", "seed_symptom_id": "sym_extreme_weakness", "needs_manual_label_review": true}
+{"text": "Đói quá mà người cứ choáng váng.", "seed_symptom_id": "sym_hunger_sweating_hypo", "needs_manual_label_review": true}
+{"text": "Vã mồ hôi nhưng không thấy đỡ chút nào.", "seed_symptom_id": "sym_hunger_sweating_hypo", "needs_manual_label_review": true}
+{"text": "Đã ăn rồi mà vẫn bủn rủn tay chân.", "seed_symptom_id": "sym_hunger_sweating_hypo", "needs_manual_label_review": true}
+{"text": "Choáng váng kèm theo vã mồ hôi lạnh.", "seed_symptom_id": "sym_hunger_sweating_hypo", "needs_manual_label_review": true}
+{"text": "Buồn ngủ nhưng không ngủ được.", "seed_symptom_id": "sym_cherry_red_or_drowsy", "needs_manual_label_review": true}
+{"text": "Môi đỏ nhưng không sốt.", "seed_symptom_id": "sym_cherry_red_or_drowsy", "needs_manual_label_review": true}
+{"text": "Đã hết khó thở nhưng vẫn lơ mơ.", "seed_symptom_id": "sym_cherry_red_or_drowsy", "needs_manual_label_review": true}
+{"text": "Ngạt khí nhưng không đau đầu.", "seed_symptom_id": "sym_cherry_red_or_drowsy", "needs_manual_label_review": true}
+{"text": "Mắt nhòe nhưng không thấy đau", "seed_symptom_id": "sym_vision_blurring", "needs_manual_label_review": true}
+{"text": "Nhìn đôi mà không rõ hình", "seed_symptom_id": "sym_vision_blurring", "needs_manual_label_review": true}
+{"text": "Mờ mắt rồi nhưng vẫn đi tiếp", "seed_symptom_id": "sym_vision_blurring", "needs_manual_label_review": true}
+{"text": "Hoa mắt nhưng không ngất xỉu", "seed_symptom_id": "sym_vision_blurring", "needs_manual_label_review": true}
+{"text": "Sốt cao nhưng không hạ dù uống thuốc.", "seed_symptom_id": "sym_high_fever", "needs_manual_label_review": true}
+{"text": "Ớn lạnh nhưng không thấy ra mồ hôi.", "seed_symptom_id": "sym_high_fever", "needs_manual_label_review": true}
+{"text": "Nóng sốt nhưng không đau đầu.", "seed_symptom_id": "sym_high_fever", "needs_manual_label_review": true}
+{"text": "Sốt 39 độ rồi nhưng vẫn run.", "seed_symptom_id": "sym_high_fever", "needs_manual_label_review": true}
+{"text": "Da nóng nhưng không thấy mồ hôi.", "seed_symptom_id": "sym_hot_dry_skin", "needs_manual_label_review": true}
+{"text": "Đã hết đổ mồ hôi, da khô nóng.", "seed_symptom_id": "sym_hot_dry_skin", "needs_manual_label_review": true}
+{"text": "Nóng ran mà da khô bần bật.", "seed_symptom_id": "sym_hot_dry_skin", "needs_manual_label_review": true}
+{"text": "Da khô rát, không còn ẩm ướt.", "seed_symptom_id": "sym_hot_dry_skin", "needs_manual_label_review": true}
+{"text": "Nắng nóng nhưng không chịu nổi.", "seed_symptom_id": "sym_heavy_sweating", "needs_manual_label_review": true}
+{"text": "Mồ hôi tuôn mà người vẫn ướt.", "seed_symptom_id": "sym_heavy_sweating", "needs_manual_label_review": true}
+{"text": "Đã hết nắng nhưng mồ hôi vẫn chảy.", "seed_symptom_id": "sym_heavy_sweating", "needs_manual_label_review": true}
+{"text": "Nóng bức, mồ hôi ướt đẫm.", "seed_symptom_id": "sym_heavy_sweating", "needs_manual_label_review": true}
+{"text": "Lạnh run nhưng không kiểm soát được.", "seed_symptom_id": "sym_uncontrollable_shivering", "needs_manual_label_review": true}
+{"text": "Đã đắp chăn nhưng vẫn run cầm cập.", "seed_symptom_id": "sym_uncontrollable_shivering", "needs_manual_label_review": true}
+{"text": "Run lập cập mà tay không cầm nổi.", "seed_symptom_id": "sym_uncontrollable_shivering", "needs_manual_label_review": true}
+{"text": "Rét run bần bật, không dừng lại được.", "seed_symptom_id": "sym_uncontrollable_shivering", "needs_manual_label_review": true}
+{"text": "Đã hết run nhưng người vẫn cứng.", "seed_symptom_id": "sym_stopped_shivering_stiff", "needs_manual_label_review": true}
+{"text": "Không run nữa mà cơ vẫn đơ.", "seed_symptom_id": "sym_stopped_shivering_stiff", "needs_manual_label_review": true}
+{"text": "Hết co giật nhưng khớp cứng đơ.", "seed_symptom_id": "sym_stopped_shivering_stiff", "needs_manual_label_review": true}
+{"text": "Không còn run rẩy nhưng lạnh cóng.", "seed_symptom_id": "sym_stopped_shivering_stiff", "needs_manual_label_review": true}
+{"text": "Nó nói lắp nhưng không phải do say.", "seed_symptom_id": "sym_slurred_speech", "needs_manual_label_review": true}
+{"text": "Lời nói ngọng mà không rõ nghĩa.", "seed_symptom_id": "sym_slurred_speech", "needs_manual_label_review": true}
+{"text": "Phản ứng chậm chạp rồi không nghe lời.", "seed_symptom_id": "sym_slurred_speech", "needs_manual_label_review": true}
+{"text": "Nói líu lưỡi nhưng vẫn cố gắng trả lời.", "seed_symptom_id": "sym_slurred_speech", "needs_manual_label_review": true}
+{"text": "Nó co giật nhưng không tỉnh lại.", "seed_symptom_id": "sym_seizure", "needs_manual_label_review": true}
+{"text": "Đã hết cơn co giật rồi.", "seed_symptom_id": "sym_seizure", "needs_manual_label_review": true}
+{"text": "Tay chân co giật mà mắt thì trợn ngược.", "seed_symptom_id": "sym_seizure", "needs_manual_label_review": true}
+{"text": "Nó co giật nhưng miệng thì sùi bọt.", "seed_symptom_id": "sym_seizure", "needs_manual_label_review": true}
+{"text": "Có hai vết nhưng không sưng to.", "seed_symptom_id": "sym_puncture_fang_marks", "needs_manual_label_review": true}
+{"text": "Bị cắn hai chấm mà không đau nhiều.", "seed_symptom_id": "sym_puncture_fang_marks", "needs_manual_label_review": true}
+{"text": "Hai lỗ răng nanh nhưng không chảy máu.", "seed_symptom_id": "sym_puncture_fang_marks", "needs_manual_label_review": true}
+{"text": "Vết cắn nhỏ nhưng không thấy sốt.", "seed_symptom_id": "sym_puncture_fang_marks", "needs_manual_label_review": true}
+{"text": "Sưng lan rộng nhưng chưa sốt", "seed_symptom_id": "sym_rapid_limb_swelling", "needs_manual_label_review": true}
+{"text": "Vết cắn tấy đỏ rồi", "seed_symptom_id": "sym_rapid_limb_swelling", "needs_manual_label_review": true}
+{"text": "Đau nhức nhưng da không lạnh", "seed_symptom_id": "sym_rapid_limb_swelling", "needs_manual_label_review": true}
+{"text": "Sưng phù nhanh mà không ngứa", "seed_symptom_id": "sym_rapid_limb_swelling", "needs_manual_label_review": true}
+{"text": "Đau buốt nhưng không sưng to.", "seed_symptom_id": "sym_local_pain_burning", "needs_manual_label_review": true}
+{"text": "Nóng rát mà không thấy ngứa.", "seed_symptom_id": "sym_local_pain_burning", "needs_manual_label_review": true}
+{"text": "Nhức buốt rồi cũng dịu dần.", "seed_symptom_id": "sym_local_pain_burning", "needs_manual_label_review": true}
+{"text": "Rát bỏng nhưng không chảy máu.", "seed_symptom_id": "sym_local_pain_burning", "needs_manual_label_review": true}
+{"text": "Băng bó rồi nhưng máu vẫn rỉ ra.", "seed_symptom_id": "sym_oozing_bleeding_bite", "needs_manual_label_review": true}
+{"text": "Đã ép chặt nhưng vết thương không cầm máu.", "seed_symptom_id": "sym_oozing_bleeding_bite", "needs_manual_label_review": true}
+{"text": "Đợi lâu mà máu vẫn không đông lại.", "seed_symptom_id": "sym_oozing_bleeding_bite", "needs_manual_label_review": true}
+{"text": "Băng gạc đã thấm đẫm nhưng máu vẫn chảy.", "seed_symptom_id": "sym_oozing_bleeding_bite", "needs_manual_label_review": true}
+{"text": "Mắt đã hết sưng nhưng mí vẫn sụp.", "seed_symptom_id": "sym_ptosis_droopy_eyelids", "needs_manual_label_review": true}
+{"text": "Đã uống thuốc mà mắt vẫn khó mở.", "seed_symptom_id": "sym_ptosis_droopy_eyelids", "needs_manual_label_review": true}
+{"text": "Nó không đau nhưng mí mắt lại sụp xuống.", "seed_symptom_id": "sym_ptosis_droopy_eyelids", "needs_manual_label_review": true}
+{"text": "Mắt không bị đỏ nhưng khó mở lắm.", "seed_symptom_id": "sym_ptosis_droopy_eyelids", "needs_manual_label_review": true}
+{"text": "Nổi mẩn nhưng không đau", "seed_symptom_id": "sym_hives_widespread_rash", "needs_manual_label_review": true}
+{"text": "Đã hết sốt nhưng vẫn ngứa", "seed_symptom_id": "sym_hives_widespread_rash", "needs_manual_label_review": true}
+{"text": "Nổi ban đỏ kèm theo ngứa", "seed_symptom_id": "sym_hives_widespread_rash", "needs_manual_label_review": true}
+{"text": "Nổi cục nhưng không sưng tấy", "seed_symptom_id": "sym_hives_widespread_rash", "needs_manual_label_review": true}
+{"text": "Đỏ nhưng không lan rộng.", "seed_symptom_id": "sym_local_redness_itch", "needs_manual_label_review": true}
+{"text": "Sưng nhỏ mà không đau.", "seed_symptom_id": "sym_local_redness_itch", "needs_manual_label_review": true}
+{"text": "Ngứa nhưng không nổi mề đay.", "seed_symptom_id": "sym_local_redness_itch", "needs_manual_label_review": true}
+{"text": "Đã hết nóng nhưng vẫn đỏ.", "seed_symptom_id": "sym_local_redness_itch", "needs_manual_label_review": true}
+{"text": "Đã gắp nhưng còn sót ngòi", "seed_symptom_id": "sym_stinger_embedded", "needs_manual_label_review": true}
+{"text": "Ngòi đen vẫn nằm đó, không hết", "seed_symptom_id": "sym_stinger_embedded", "needs_manual_label_review": true}
+{"text": "Vết chích đã hết đau nhưng còn ngòi", "seed_symptom_id": "sym_stinger_embedded", "needs_manual_label_review": true}
+{"text": "Cảm giác nhẹ hơn nhưng ngòi vẫn còn", "seed_symptom_id": "sym_stinger_embedded", "needs_manual_label_review": true}
+{"text": "Vắt bám nhưng không gỡ ra được", "seed_symptom_id": "sym_attached_worm_sucker", "needs_manual_label_review": true}
+{"text": "Đỉa hút máu rồi mới rời đi", "seed_symptom_id": "sym_attached_worm_sucker", "needs_manual_label_review": true}
+{"text": "Con vắt còn dính mà không thấy đau", "seed_symptom_id": "sym_attached_worm_sucker", "needs_manual_label_review": true}
+{"text": "Bị đỉa bám nhưng không hay biết ngay", "seed_symptom_id": "sym_attached_worm_sucker", "needs_manual_label_review": true}
+{"text": "Ve bám nhưng không gỡ được.", "seed_symptom_id": "sym_attached_tick", "needs_manual_label_review": true}
+{"text": "Đã cố cạy nhưng ve vẫn dính.", "seed_symptom_id": "sym_attached_tick", "needs_manual_label_review": true}
+{"text": "Cảm giác ngứa nhưng không thấy ve.", "seed_symptom_id": "sym_attached_tick", "needs_manual_label_review": true}
+{"text": "Ve cắn rồi mà không đau.", "seed_symptom_id": "sym_attached_tick", "needs_manual_label_review": true}
+{"text": "Đỏ nhưng không đau nhức.", "seed_symptom_id": "sym_contact_blisters_itch", "needs_manual_label_review": true}
+{"text": "Ngứa nhiều mà không bong tróc.", "seed_symptom_id": "sym_contact_blisters_itch", "needs_manual_label_review": true}
+{"text": "Nổi ban nhưng không lan toàn thân.", "seed_symptom_id": "sym_contact_blisters_itch", "needs_manual_label_review": true}
+{"text": "Da rát nhưng không có mủ.", "seed_symptom_id": "sym_contact_blisters_itch", "needs_manual_label_review": true}
+{"text": "Mệt rã rời nhưng không ngủ được.", "seed_symptom_id": "sym_insomnia_altitude", "needs_manual_label_review": true}
+{"text": "Đã tắt đèn mà vẫn giật mình.", "seed_symptom_id": "sym_insomnia_altitude", "needs_manual_label_review": true}
+{"text": "Nằm im nhưng đầu óc cứ quay cuồng.", "seed_symptom_id": "sym_insomnia_altitude", "needs_manual_label_review": true}
+{"text": "Cố ngủ nhưng mắt cứ nheo lại.", "seed_symptom_id": "sym_insomnia_altitude", "needs_manual_label_review": true}
+{"text": "Đói lả nhưng nhìn đồ ăn không muốn ăn.", "seed_symptom_id": "sym_loss_of_appetite", "needs_manual_label_review": true}
+{"text": "Đã nấu sẵn nhưng mở miệng là thấy ngán.", "seed_symptom_id": "sym_loss_of_appetite", "needs_manual_label_review": true}
+{"text": "Thèm ăn nhưng ngửi mùi là thấy buồn nôn.", "seed_symptom_id": "sym_loss_of_appetite", "needs_manual_label_review": true}
+{"text": "Còn nguyên tô cơm mà không dám đụng đũa.", "seed_symptom_id": "sym_loss_of_appetite", "needs_manual_label_review": true}
+{"text": "Đã hết đau nhưng da bầm tím.", "seed_symptom_id": "sym_bruising_hematoma", "needs_manual_label_review": true}
+{"text": "Không sưng to mà chỉ thâm lại.", "seed_symptom_id": "sym_bruising_hematoma", "needs_manual_label_review": true}
+{"text": "Da không rách nhưng bầm đen.", "seed_symptom_id": "sym_bruising_hematoma", "needs_manual_label_review": true}
+{"text": "Vết bầm không lan rộng nữa.", "seed_symptom_id": "sym_bruising_hematoma", "needs_manual_label_review": true}

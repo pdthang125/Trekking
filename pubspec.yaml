@@ -38,11 +38,8 @@ dependencies:
   geolocator: ^13.0.1
   flutter_compass: ^0.8.0
 
-  # ─── AI On-Device (TFLite) ─────────────────────────────────────────
-  tflite_flutter: ^0.10.4
-
-  # ─── Generative AI — Gemini API (Online) ───────────────────────────
-  google_generative_ai: ^0.4.6
+  # AI on-device. Groq uses the existing Dio client.
+  onnxruntime: ^1.4.1
 
   # ─── Speech Processing ─────────────────────────────────────────────
   speech_to_text: ^7.4.0
@@ -60,7 +57,6 @@ dependencies:
   fl_chart: ^0.69.0
 
   # ─── UI & Theming ──────────────────────────────────────────────────
-  google_fonts: ^6.2.1
   flutter_svg: ^2.0.10+1
   lottie: ^3.1.2
   shimmer: ^3.0.0
@@ -110,11 +106,18 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/models/
+    - lib/models/data/diseases.json
+    - lib/models/data/first_aid.json
+    - lib/models/data/symptoms.json
+    - lib/models/data/matrix.csv
+    - lib/models/build_assets/assets_manifest.json
+    - lib/models/build_assets/tfidf_index.bin
+    - lib/models/build_assets/e5_small_int8.onnx
+    - lib/models/build_assets/sp_vocab.json
+    - lib/models/build_assets/symptom_embeddings_int8.bin
     - assets/maps/
     - assets/images/
     - assets/icons/
-    - assets/data/
   # fonts:
   #   - family: Outfit
   #     fonts:

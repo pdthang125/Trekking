@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/di/injection_container.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/chat_message_entity.dart';
-import '../bloc/ai_assistant_bloc_handler.dart';
+import 'package:trekguard_ai/core/di/injection_container.dart';
+import 'package:trekguard_ai/features/ai_assistant/domain/entities/chat_message_entity.dart';
+import 'package:trekguard_ai/features/ai_assistant/presentation/bloc/ai_assistant_bloc_handler.dart';
 
 class AiAssistantPage extends StatelessWidget {
   const AiAssistantPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<AiAssistantBlocHandler>(),
-      child: const _AiAssistantView(),
-    );
-  }
+  Widget build(BuildContext context) => BlocProvider(
+        create: (_) => sl<AiAssistantBlocHandler>(),
+        child: const _AiAssistantView(),
+      );
 }
 
 class _AiAssistantView extends StatefulWidget {
@@ -26,343 +23,241 @@ class _AiAssistantView extends StatefulWidget {
 
 class _AiAssistantViewState extends State<_AiAssistantView> {
   final _controller = TextEditingController();
-  final _scrollController = ScrollController();
+  final _scroll = ScrollController();
 
-  final List<String> _quickPrompts = [
-    'Bị rắn cắn ở bắp chân',
-    'Chóng mặt, buồn nôn do nắng',
-    'Người lạnh run rẩy, môi tím',
-    'Trẹo mắt cá chân không đi được',
-    'Bị ong rừng đốt nhiều nốt',
-  ];
-
-  void _sendMessage([String? quickText]) {
-    final text = quickText ?? _controller.text.trim();
-    if (text.isEmpty) return;
-
-    if (quickText == null) {
-      _controller.clear();
-    }
-
-    context.read<AiAssistantBlocHandler>().add(SendMessageEvent(text));
-    _scrollToBottom();
-  }
-
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent + 80,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+  void _send([String? quickText]) {
+    final text = (quickText ?? _controller.text).trim();
+    final bloc = context.read<AiAssistantBlocHandler>();
+    if (text.isEmpty || bloc.state.busy) return;
+    if (quickText == null) _controller.clear();
+    FocusScope.of(context).unfocus();
+    bloc.add(SendMessageEvent(text));
   }
 
   @override
   Widget build(BuildContext context) {
+    final bloc = context.read<AiAssistantBlocHandler>();
     final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🤖 TrekGuard AI Chat'),
-        actions: [
-          BlocBuilder<AiAssistantBlocHandler, AiAssistantState>(
-            builder: (context, state) {
-              final isOnline = state.isOnline;
-              return Container(
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isOnline
-                      ? AppTheme.safeColor.withAlpha(30)
-                      : AppTheme.warningColor.withAlpha(30),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isOnline
-                        ? AppTheme.safeColor.withAlpha(120)
-                        : AppTheme.warningColor.withAlpha(120),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isOnline ? Icons.cloud_done_rounded : Icons.offline_bolt_rounded,
-                      size: 14,
-                      color: isOnline ? AppTheme.safeColor : AppTheme.warningColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      isOnline ? 'Online (Gemini)' : 'Offline (Local Model)',
-                      style: TextStyle(
-                        color: isOnline ? AppTheme.safeColor : AppTheme.warningColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_sweep_rounded),
-            tooltip: 'Xoá lịch sử',
-            onPressed: () {
-              context.read<AiAssistantBlocHandler>().add(const ClearHistoryEvent());
-            },
-          ),
-        ],
-      ),
-      body: BlocConsumer<AiAssistantBlocHandler, AiAssistantState>(
-        listener: (context, state) {
-          _scrollToBottom();
-        },
-        builder: (context, state) {
-          final messages = state.messages;
-          final isLoading = state is AiAssistantLoading;
-
-          return Column(
-            children: [
-              // ── Gợi ý câu hỏi nhanh ──────────────────────────
-              if (messages.isEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  margin: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withAlpha(80),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.colorScheme.outline.withAlpha(40)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.bolt_rounded, color: theme.colorScheme.primary, size: 20),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Tình huống khẩn cấp thường gặp:',
-                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _quickPrompts.map((prompt) {
-                          return ActionChip(
-                            label: Text(prompt, style: const TextStyle(fontSize: 12)),
-                            avatar: const Icon(Icons.medical_services_outlined, size: 14),
-                            onPressed: () => _sendMessage(prompt),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-
-              // ── Danh sách tin nhắn ──────────────────────────
-              Expanded(
-                child: messages.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.support_agent_rounded, size: 64, color: theme.colorScheme.primary.withAlpha(120)),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Nhập triệu chứng hoặc thắc mắc dã ngoại',
-                              style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Hệ thống tự động chuyển giữa Cloud Gemini và Local Model',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(16),
-                        itemCount: messages.length + (isLoading ? 1 : 0),
-                        itemBuilder: (_, i) {
-                          if (i == messages.length) return const _TypingIndicator();
-                          return _ChatBubble(message: messages[i]);
-                        },
-                      ),
-              ),
-
-              // ── Thanh nhập tin nhắn ──────────────────────────
-              Container(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  border: Border(
-                    top: BorderSide(color: theme.colorScheme.outline.withAlpha(50)),
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                child: SafeArea(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          decoration: InputDecoration(
-                            hintText: state.isOnline
-                                ? 'Hỏi sơ cứu, thời tiết (Cloud Gemini)...'
-                                : 'Tra cứu sơ cứu ngoại tuyến (Local Model)...',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              borderSide: BorderSide(color: theme.colorScheme.outline.withAlpha(80)),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                            filled: true,
-                            fillColor: theme.colorScheme.surfaceContainerHighest.withAlpha(50),
-                          ),
-                          onSubmitted: (_) => _sendMessage(),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: isLoading ? null : () => _sendMessage(),
-                        style: FilledButton.styleFrom(
-                          shape: const CircleBorder(),
-                          padding: const EdgeInsets.all(12),
-                        ),
-                        child: const Icon(Icons.send_rounded),
-                      ),
-                    ],
-                  ),
-                ),
+    return BlocConsumer<AiAssistantBlocHandler, AiAssistantState>(
+      listenWhen: (before, after) =>
+          before.messages.length < after.messages.length,
+      listener: (_, state) {
+        // Scroll only on send. A late cloud reply must not interrupt reading.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _scroll.hasClients) {
+            _scroll.jumpTo(_scroll.position.maxScrollExtent);
+          }
+        });
+      },
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('TrekGuard AI'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.delete_sweep_outlined),
+                tooltip: 'Xóa cuộc trò chuyện',
+                onPressed: state.messages.isEmpty
+                    ? null
+                    : () {
+                        _controller.clear();
+                        bloc.add(const ClearHistoryEvent());
+                      },
               ),
             ],
-          );
-        },
-      ),
+          ),
+          body: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
+                    child: Row(children: [
+                      Icon(
+                          state.isOnline
+                              ? Icons.cloud_done_outlined
+                              : Icons.cloud_off_outlined,
+                          size: 18,
+                          color: theme.colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                          child: Text(
+                              state.isOnline
+                                  ? 'Groq Cloud'
+                                  : 'Groq Cloud • Ngoại tuyến',
+                              style: theme.textTheme.labelLarge)),
+                    ]),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: state.messages.isEmpty
+                        ? _Suggestions(onSelected: _send)
+                        : ListView.builder(
+                            controller: _scroll,
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.all(16),
+                            itemCount: state.messages.length,
+                            itemBuilder: (_, i) =>
+                                _Turn(message: state.messages[i]),
+                          ),
+                  ),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                    child: Row(children: [
+                      Expanded(
+                          child: TextField(
+                        controller: _controller,
+                        minLines: 1,
+                        maxLines: 3,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: InputDecoration(
+                          hintText: 'Nhắn tin với Groq Cloud',
+                          hintMaxLines: 1,
+                          isDense: true,
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(22)),
+                        ),
+                      )),
+                      const SizedBox(width: 8),
+                      IconButton.filled(
+                        tooltip: state.busy ? 'Dừng chờ' : 'Gửi',
+                        onPressed: state.busy
+                            ? () => bloc.add(const StopReplyEvent())
+                            : _send,
+                        icon: Icon(state.busy
+                            ? Icons.stop_rounded
+                            : Icons.arrow_upward_rounded),
+                      ),
+                    ]),
+                  ),
+                ],
+              )),
+        );
+      },
     );
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _scrollController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 }
 
-class _ChatBubble extends StatelessWidget {
-  final ChatMessageEntity message;
-  const _ChatBubble({required this.message});
+class _Suggestions extends StatelessWidget {
+  const _Suggestions({required this.onSelected});
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isUser = message.isUser;
-
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.82,
-        ),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isUser
-              ? theme.colorScheme.primary
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16).copyWith(
-            bottomRight: isUser ? const Radius.circular(4) : null,
-            bottomLeft: !isUser ? const Radius.circular(4) : null,
-          ),
-          border: !isUser && message.source == MessageSource.localModel
-              ? Border.all(color: AppTheme.warningColor.withAlpha(140))
-              : (!isUser ? Border.all(color: theme.colorScheme.outline) : null),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Huy hiệu hiển thị nguồn phản hồi
-            if (!isUser) ...[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    message.source == MessageSource.geminiCloud
-                        ? Icons.cloud_rounded
-                        : Icons.memory_rounded,
-                    size: 13,
-                    color: message.source == MessageSource.geminiCloud
-                        ? theme.colorScheme.primary
-                        : AppTheme.warningColor,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    message.source == MessageSource.geminiCloud
-                        ? 'Gemini Cloud'
-                        : 'Local Model (On-Device)',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: message.source == MessageSource.geminiCloud
-                          ? theme.colorScheme.primary
-                          : AppTheme.warningColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-            ],
-
-            Text(
-              message.text,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isUser
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurface,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final prompts = [
+      'Cần mang gì cho chuyến đi rừng một ngày?',
+      'Làm sao để giữ đồ khô khi trời mưa?',
+      'Chọn giày trekking như thế nào?',
+    ];
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const SizedBox(height: 12),
+        Align(
+            alignment: Alignment.centerLeft,
+            child: Icon(Icons.landscape_outlined,
+                size: 42, color: theme.colorScheme.primary)),
+        const SizedBox(height: 12),
+        Text('Bạn cần hỗ trợ gì?', style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        const Text(
+            'Mỗi câu hỏi được gửi riêng đến Groq Cloud. Không gửi lịch sử trò chuyện.'),
+        const SizedBox(height: 20),
+        for (final prompt in prompts)
+          Card(
+              child: ListTile(
+            title: Text(prompt, style: theme.textTheme.bodyMedium),
+            trailing: const Icon(Icons.north_east_rounded, size: 18),
+            onTap: () => onSelected(prompt),
+          )),
+        const SizedBox(height: 16),
+        Text('AI có thể nhầm. Nếu khẩn cấp, hãy liên hệ cấp cứu ngay.',
+            style: theme.textTheme.bodySmall),
+      ],
     );
   }
 }
 
-class _TypingIndicator extends StatelessWidget {
-  const _TypingIndicator();
+class _Turn extends StatelessWidget {
+  const _Turn({required this.message});
+  final ChatMessageEntity message;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    final colors = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * .83),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+                color: colors.primary, borderRadius: BorderRadius.circular(18)),
+            child:
+                Text(message.query, style: TextStyle(color: colors.onPrimary)),
+          )),
+      const SizedBox(height: 12),
+      _Answer(reply: message.reply),
+      const SizedBox(height: 16),
+    ]);
+  }
+}
+
+class _Answer extends StatelessWidget {
+  const _Answer({required this.reply});
+  final AiReply reply;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = switch (reply.status) {
+      ReplyStatus.loading => 'Đang chờ Groq…',
+      ReplyStatus.ready => reply.text,
+      ReplyStatus.offline =>
+        'Không có kết nối đến Groq. Câu hỏi sẽ không tự gửi lại.',
+      ReplyStatus.timedOut => 'Quá thời gian chờ. Hãy thử lại sau.',
+      ReplyStatus.missingConfig =>
+        'Bản ứng dụng này chưa được cấu hình Groq Cloud.',
+      ReplyStatus.invalidKey =>
+        'Ứng dụng chưa được phép truy cập Groq. Vui lòng liên hệ hỗ trợ.',
+      ReplyStatus.rateLimited => 'Đã đạt giới hạn Groq. Vui lòng thử lại sau.',
+      ReplyStatus.unavailable => 'Groq chưa trả lời được. Hãy thử lại sau.',
+      ReplyStatus.stopped => 'Đã dừng chờ.',
+    };
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            const SizedBox(width: 10),
-            Text('Đang phân tích triệu chứng...', style: Theme.of(context).textTheme.bodySmall),
+            Row(children: [
+              if (reply.pending)
+                const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+              else
+                Icon(Icons.cloud_outlined,
+                    size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text('Groq • Tham khảo',
+                      style: theme.textTheme.labelLarge)),
+            ]),
+            const SizedBox(height: 6),
+            SelectableText(text,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
           ],
-        ),
-      ),
-    );
+        ));
   }
 }

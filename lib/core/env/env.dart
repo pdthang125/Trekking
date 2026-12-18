@@ -1,6 +1,6 @@
 /// Environment configuration
 /// 
-/// In production, use --dart-define or a .env loader.
+/// In production/development, use `--dart-define-from-file=.env`.
 /// Never commit real keys to git.
 class Env {
   Env._();
@@ -8,18 +8,18 @@ class Env {
   // ─── Supabase ─────────────────────────────────────────────────────
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://YOUR_PROJECT.supabase.co',
+    defaultValue: 'https://YOUR_PROJECT_ID.supabase.co',
   );
 
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'YOUR_ANON_KEY',
+    defaultValue: 'your_supabase_anon_key_here',
   );
 
-  // ─── Gemini API ───────────────────────────────────────────────────
-  static const String geminiApiKey = String.fromEnvironment(
-    'GEMINI_API_KEY',
-    defaultValue: 'YOUR_GEMINI_API_KEY',
+  static const String groqApiKey = String.fromEnvironment('GROQ_API_KEY');
+  static const String groqModel = String.fromEnvironment(
+    'GROQ_MODEL',
+    defaultValue: 'openai/gpt-oss-120b',
   );
 
   // ─── FastAPI Backend ──────────────────────────────────────────────
@@ -30,6 +30,5 @@ class Env {
 
   // ─── Feature Flags ────────────────────────────────────────────────
   static const bool enableOfflineMode = true;
-  static const bool enableGeminiOnline = true;
   static const bool enableSpeech = true;
 }
