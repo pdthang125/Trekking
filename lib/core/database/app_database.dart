@@ -47,6 +47,7 @@ class FirstAidGuides extends Table {
 class TrackPoints extends Table {
   TextColumn get id => text()(); // UUID
   TextColumn get tripId => text()();
+  IntColumn get segmentIndex => integer().withDefault(const Constant(0))();
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
   RealColumn get altitude => real().nullable()();
@@ -68,10 +69,16 @@ class Waypoints extends Table {
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
   RealColumn get altitude => real().nullable()();
+
   /// Loại điểm mốc: water/camp/danger/viewpoint/shelter/summit/memory/general
   TextColumn get category => text().withDefault(const Constant('general'))();
+
   /// Đường dẫn ảnh kỷ niệm (nullable)
   TextColumn get photoPath => text().nullable()();
+  DateTimeColumn get capturedAt => dateTime().nullable()();
+  RealColumn get distanceKmAtCapture => real().nullable()();
+  IntColumn get elapsedSecondsAtCapture => integer().nullable()();
+  RealColumn get speedMpsAtCapture => real().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -89,6 +96,7 @@ class Trips extends Table {
   DateTimeColumn get startedAt => dateTime().nullable()();
   DateTimeColumn get endedAt => dateTime().nullable()();
   RealColumn get totalDistanceKm => real().withDefault(const Constant(0.0))();
+  IntColumn get elapsedSeconds => integer().withDefault(const Constant(0))();
   RealColumn get maxAltitude => real().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -125,27 +133,36 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
-      await m.createAll();
-    },
-    onUpgrade: (m, from, to) async {
-      if (from < 2) {
-        // v1 -> v2: đổi khóa chính TrackPoints sang UUID, thêm category/photoPath cho Waypoints,
-        // thêm updatedAt/deletedAt, version và bảng SosEvents.
-        for (final table in allTables) {
-          await m.drop(table);
-        }
-        await m.createAll();
-      }
-    },
-    beforeOpen: (details) async {
-      await customStatement('PRAGMA foreign_keys = ON');
-    },
-  );
+        onCreate: (m) async {
+          await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v1 -> v2: đổi khóa chính TrackPoints sang UUID, thêm category/photoPath cho Waypoints,
+            // thêm updatedAt/deletedAt, version và bảng SosEvents.
+            for (final table in allTables) {
+              await m.drop(table);
+            }
+            await m.createAll();
+          } else if (from < 3) {
+            // v2 -> v3: persist track segment boundaries, active elapsed time,
+            // and photo capture metadata so trip details survive app restarts.
+            await m.addColumn(trackPoints, trackPoints.segmentIndex);
+            await m.addColumn(trips, trips.elapsedSeconds);
+            await m.addColumn(waypoints, waypoints.capturedAt);
+            await m.addColumn(waypoints, waypoints.distanceKmAtCapture);
+            await m.addColumn(waypoints, waypoints.elapsedSecondsAtCapture);
+            await m.addColumn(waypoints, waypoints.speedMpsAtCapture);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'trekguard_database');

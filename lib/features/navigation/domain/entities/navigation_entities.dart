@@ -7,6 +7,7 @@ class GpsPoint {
   final double? altitude;
   final double? accuracy;
   final DateTime recordedAt;
+  final int segmentIndex;
 
   const GpsPoint({
     required this.latitude,
@@ -14,6 +15,7 @@ class GpsPoint {
     this.altitude,
     this.accuracy,
     required this.recordedAt,
+    this.segmentIndex = 0,
   });
 
   LatLng toLatLng() => LatLng(latitude, longitude);
@@ -30,10 +32,16 @@ class WaypointEntity {
   final String? note;
   final GpsPoint position;
   final bool synced;
+
   /// Loại điểm mốc: water/camp/danger/viewpoint/shelter/summit/memory/general
   final String category;
+
   /// Đường dẫn ảnh kỷ niệm (nullable)
   final String? photoPath;
+  final DateTime? capturedAt;
+  final double? distanceKmAtCapture;
+  final int? elapsedSecondsAtCapture;
+  final double? speedMpsAtCapture;
 
   const WaypointEntity({
     required this.id,
@@ -44,6 +52,10 @@ class WaypointEntity {
     this.synced = false,
     this.category = 'general',
     this.photoPath,
+    this.capturedAt,
+    this.distanceKmAtCapture,
+    this.elapsedSecondsAtCapture,
+    this.speedMpsAtCapture,
   });
 }
 
@@ -55,6 +67,7 @@ class TripEntity {
   final DateTime? startedAt;
   final DateTime? endedAt;
   final double totalDistanceKm;
+  final int elapsedSeconds;
   final double? maxAltitude;
   final bool synced;
 
@@ -65,6 +78,7 @@ class TripEntity {
     this.startedAt,
     this.endedAt,
     this.totalDistanceKm = 0,
+    this.elapsedSeconds = 0,
     this.maxAltitude,
     this.synced = false,
   });
@@ -74,6 +88,7 @@ class TripEntity {
 
   /// Thời gian chuyến đi
   Duration? get duration {
+    if (elapsedSeconds > 0) return Duration(seconds: elapsedSeconds);
     if (startedAt == null) return null;
     final end = endedAt ?? DateTime.now();
     return end.difference(startedAt!);
@@ -93,6 +108,7 @@ class TripEntity {
     DateTime? startedAt,
     DateTime? endedAt,
     double? totalDistanceKm,
+    int? elapsedSeconds,
     double? maxAltitude,
     bool? synced,
   }) {
@@ -103,6 +119,7 @@ class TripEntity {
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
       totalDistanceKm: totalDistanceKm ?? this.totalDistanceKm,
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       maxAltitude: maxAltitude ?? this.maxAltitude,
       synced: synced ?? this.synced,
     );

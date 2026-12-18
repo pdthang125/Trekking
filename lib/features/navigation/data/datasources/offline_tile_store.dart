@@ -45,7 +45,17 @@ class OfflineMapPack {
 }
 
 class OfflineTileStore {
-  OfflineTileStore({Dio? dio}) : _dio = dio ?? Dio();
+  OfflineTileStore({Dio? dio})
+      : _dio = dio ??
+            Dio(
+              BaseOptions(
+                connectTimeout: const Duration(seconds: 10),
+                receiveTimeout: const Duration(seconds: 15),
+                headers: const {
+                  'User-Agent': 'TrekGuard/1.0 (com.vku.trekguard)',
+                },
+              ),
+            );
 
   static const List<OfflineMapPack> packs = [
     OfflineMapPack(
@@ -73,8 +83,11 @@ class OfflineTileStore {
 
   static const tileServerTemplate = String.fromEnvironment(
     'MAP_TILE_SERVER_URL',
-    defaultValue: 'http://10.0.2.2:8080/tile/{z}/{x}/{y}.png',
+    defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   );
+
+  static const fallbackTileServerTemplate =
+      'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
 
   final Dio _dio;
 
@@ -143,30 +156,37 @@ class OfflineTileStore {
     }
 
     var completed = 0;
-    for (final tile in tiles) {
+    var failed = 0;
+    const batchSize = 6;
+    for (var i = 0; i < tiles.length; i += batchSize) {
       if (cancelToken.isCancelled) break;
-      final file = File('${packDirectory.path}/${tile.z}/${tile.x}/${tile.y}.png');
-      if (!await file.exists()) {
-        await file.parent.create(recursive: true);
-        final url = tileServerTemplate
-            .replaceAll('{z}', '${tile.z}')
-            .replaceAll('{x}', '${tile.x}')
-            .replaceAll('{y}', '${tile.y}');
-        final response = await _dio.get<List<int>>(
-          url,
-          options: Options(responseType: ResponseType.bytes),
-          cancelToken: cancelToken,
-        );
-        final bytes = response.data;
-        if (bytes == null || bytes.isEmpty) {
-          throw const FormatException('Tile server trả về tile rỗng.');
-        }
-        await file.writeAsBytes(bytes, flush: false);
-      }
-      completed++;
-      if (completed % 10 == 0 || completed == tiles.length) {
-        onProgress(completed, tiles.length);
-      }
+      final end = math.min(i + batchSize, tiles.length);
+      final batch = tiles.sublist(i, end);
+      await Future.wait(
+        batch.map((tile) async {
+          if (cancelToken.isCancelled) return;
+          final file =
+              File('${packDirectory.path}/${tile.z}/${tile.x}/${tile.y}.png');
+          if (!await file.exists()) {
+            await file.parent.create(recursive: true);
+            final bytes = await _fetchTileBytes(
+              tile.z,
+              tile.x,
+              tile.y,
+              cancelToken: cancelToken,
+            );
+            if (bytes != null && bytes.isNotEmpty) {
+              await file.writeAsBytes(bytes, flush: false);
+            } else {
+              failed++;
+            }
+          }
+          completed++;
+          if (completed % 10 == 0 || completed == tiles.length) {
+            onProgress(completed, tiles.length);
+          }
+        }),
+      );
     }
     if (cancelToken.isCancelled) {
       throw DioException.requestCancelled(
@@ -174,10 +194,48 @@ class OfflineTileStore {
         reason: 'Người dùng đã hủy tải bản đồ.',
       );
     }
+    if (tiles.isNotEmpty && failed > (tiles.length * 0.15).ceil()) {
+      throw DioException(
+        requestOptions: RequestOptions(path: tileServerTemplate),
+        message: 'Quá nhiều tile tải thất bại ($failed/${tiles.length}). '
+            'Vui lòng kiểm tra kết nối mạng.',
+      );
+    }
     await completionMarker.writeAsString(
       DateTime.now().toUtc().toIso8601String(),
       flush: true,
     );
+  }
+
+  Future<List<int>?> _fetchTileBytes(
+    int z,
+    int x,
+    int y, {
+    required CancelToken cancelToken,
+  }) async {
+    final templates = [tileServerTemplate, fallbackTileServerTemplate];
+    for (final template in templates) {
+      if (cancelToken.isCancelled) return null;
+      final url = template
+          .replaceAll('{z}', '$z')
+          .replaceAll('{x}', '$x')
+          .replaceAll('{y}', '$y');
+      try {
+        final response = await _dio.get<List<int>>(
+          url,
+          options: Options(
+            responseType: ResponseType.bytes,
+            headers: const {'User-Agent': 'TrekGuard/1.0 (com.vku.trekguard)'},
+          ),
+          cancelToken: cancelToken,
+        );
+        final bytes = response.data;
+        if (bytes != null && bytes.isNotEmpty) return bytes;
+      } on DioException catch (e) {
+        if (CancelToken.isCancel(e)) rethrow;
+      } catch (_) {}
+    }
+    return null;
   }
 
   void dispose() => _dio.close();

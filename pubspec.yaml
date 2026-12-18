@@ -116,6 +116,7 @@ flutter:
     - lib/models/build_assets/sp_vocab.json
     - lib/models/build_assets/symptom_embeddings_int8.bin
     - assets/maps/
+    - assets/maps/trails/
     - assets/images/
     - assets/icons/
   # fonts:

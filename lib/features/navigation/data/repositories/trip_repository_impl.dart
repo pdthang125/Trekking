@@ -74,6 +74,7 @@ class TripRepositoryImpl implements TripRepository {
     String? notes,
     double? totalDistanceKm,
     double? maxAltitude,
+    int? elapsedSeconds,
   }) async {
     try {
       await localDatasource.updateTrip(
@@ -82,6 +83,7 @@ class TripRepositoryImpl implements TripRepository {
         notes: notes,
         totalDistanceKm: totalDistanceKm,
         maxAltitude: maxAltitude,
+        elapsedSeconds: elapsedSeconds,
       );
       return const Right(null);
     } catch (e) {
@@ -137,12 +139,7 @@ class TripRepositoryImpl implements TripRepository {
         return const Left(CacheFailure(message: 'Không tìm thấy chuyến đi'));
       }
 
-      // Tính duration
-      Duration? duration;
-      if (trip.startedAt != null) {
-        final end = trip.endedAt ?? DateTime.now();
-        duration = end.difference(trip.startedAt!);
-      }
+      final duration = trip.duration;
 
       return Right(TripSummary(
         trip: trip,
@@ -155,4 +152,3 @@ class TripRepositoryImpl implements TripRepository {
     }
   }
 }
-

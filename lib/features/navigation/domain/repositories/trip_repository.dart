@@ -27,6 +27,7 @@ abstract class TripRepository {
     String? notes,
     double? totalDistanceKm,
     double? maxAltitude,
+    int? elapsedSeconds,
   });
 
   /// Kết thúc chuyến đi
@@ -41,4 +42,3 @@ abstract class TripRepository {
   /// Lấy thông tin tóm tắt chuyến đi
   Future<Either<Failure, TripSummary>> getTripSummary(String tripId);
 }
-

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TrekGuard AI" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Đỉnh Hải Vân Quan – Đường mòn Bắc Sơn</name>
+    <time>2026-12-01T07:00:00Z</time>
+  </metadata>
+  <wpt lat="16.1885" lon="108.1310">
+    <ele>490</ele>
+    <name>Cổng Hải Vân Quan</name>
+    <desc>Điểm vào tuyến dễ tiếp cận từ đường đèo</desc>
+  </wpt>
+  <wpt lat="16.1972" lon="108.1228">
+    <ele>638</ele>
+    <name>Đỉnh gió đèo Hải Vân</name>
+    <desc>Đoạn đá dốc trơn khi có sương mù</desc>
+  </wpt>
+  <trk>
+    <name>Đỉnh Hải Vân Quan – Đường mòn Bắc Sơn</name>
+    <trkseg>
+      <trkpt lat="16.1885" lon="108.1310"><ele>490</ele></trkpt>
+      <trkpt lat="16.1902" lon="108.1296"><ele>518</ele></trkpt>
+      <trkpt lat="16.1920" lon="108.1281"><ele>546</ele></trkpt>
+      <trkpt lat="16.1939" lon="108.1264"><ele>575</ele></trkpt>
+      <trkpt lat="16.1955" lon="108.1246"><ele>609</ele></trkpt>
+      <trkpt lat="16.1972" lon="108.1228"><ele>638</ele></trkpt>
+      <trkpt lat="16.1991" lon="108.1205"><ele>612</ele></trkpt>
+      <trkpt lat="16.2010" lon="108.1182"><ele>584</ele></trkpt>
+      <trkpt lat="16.2028" lon="108.1159"><ele>552</ele></trkpt>
+      <trkpt lat="16.2045" lon="108.1135"><ele>520</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

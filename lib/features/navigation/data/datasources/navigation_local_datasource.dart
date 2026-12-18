@@ -11,9 +11,20 @@ abstract class NavigationLocalDatasource {
   Stream<GpsPoint> startLocationStream({int intervalSeconds = 10});
   Future<void> stopLocationStream();
   Future<GpsPoint> getCurrentPosition();
-  Future<void> saveTrackPoint({required String tripId, required GpsPoint point});
+  Future<void> saveTrackPoint(
+      {required String tripId, required GpsPoint point});
   Future<List<GpsPoint>> getTrackPoints(String tripId);
-  Future<WaypointEntity> addWaypoint({required String tripId, required String name, required GpsPoint position, String? note, String category = 'general', String? photoPath});
+  Future<WaypointEntity> addWaypoint(
+      {required String tripId,
+      required String name,
+      required GpsPoint position,
+      String? note,
+      String category = 'general',
+      String? photoPath,
+      DateTime? capturedAt,
+      double? distanceKmAtCapture,
+      int? elapsedSecondsAtCapture,
+      double? speedMpsAtCapture});
   Future<List<WaypointEntity>> getWaypoints(String tripId);
   Future<List<WaypointEntity>> getAllWaypoints();
   Future<void> deleteWaypoint(String waypointId);
@@ -101,32 +112,37 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
   }
 
   @override
-  Future<void> saveTrackPoint({required String tripId, required GpsPoint point}) async {
+  Future<void> saveTrackPoint(
+      {required String tripId, required GpsPoint point}) async {
     await db.into(db.trackPoints).insert(TrackPointsCompanion(
-      id: Value(_uuid.v4()),
-      tripId: Value(tripId),
-      latitude: Value(point.latitude),
-      longitude: Value(point.longitude),
-      altitude: Value(point.altitude),
-      accuracy: Value(point.accuracy),
-      recordedAt: Value(point.recordedAt),
-    ));
+          id: Value(_uuid.v4()),
+          tripId: Value(tripId),
+          segmentIndex: Value(point.segmentIndex),
+          latitude: Value(point.latitude),
+          longitude: Value(point.longitude),
+          altitude: Value(point.altitude),
+          accuracy: Value(point.accuracy),
+          recordedAt: Value(point.recordedAt),
+        ));
   }
 
   @override
   Future<List<GpsPoint>> getTrackPoints(String tripId) async {
     final rows = await (db.select(db.trackPoints)
-      ..where((t) => t.tripId.equals(tripId))
-      ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
-      .get();
+          ..where((t) => t.tripId.equals(tripId))
+          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+        .get();
 
-    return rows.map((r) => GpsPoint(
-      latitude: r.latitude,
-      longitude: r.longitude,
-      altitude: r.altitude,
-      accuracy: r.accuracy,
-      recordedAt: r.recordedAt,
-    )).toList();
+    return rows
+        .map((r) => GpsPoint(
+              latitude: r.latitude,
+              longitude: r.longitude,
+              altitude: r.altitude,
+              accuracy: r.accuracy,
+              recordedAt: r.recordedAt,
+              segmentIndex: r.segmentIndex,
+            ))
+        .toList();
   }
 
   @override
@@ -137,60 +153,98 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
     String? note,
     String category = 'general',
     String? photoPath,
+    DateTime? capturedAt,
+    double? distanceKmAtCapture,
+    int? elapsedSecondsAtCapture,
+    double? speedMpsAtCapture,
   }) async {
     final id = _uuid.v4();
     await db.into(db.waypoints).insert(WaypointsCompanion(
-      id: Value(id),
-      tripId: Value(tripId),
-      name: Value(name),
-      note: Value(note),
-      latitude: Value(position.latitude),
-      longitude: Value(position.longitude),
-      altitude: Value(position.altitude),
-      category: Value(category),
-      photoPath: Value(photoPath),
-    ));
-    return WaypointEntity(id: id, tripId: tripId, name: name, note: note, position: position, category: category, photoPath: photoPath);
+          id: Value(id),
+          tripId: Value(tripId),
+          name: Value(name),
+          note: Value(note),
+          latitude: Value(position.latitude),
+          longitude: Value(position.longitude),
+          altitude: Value(position.altitude),
+          category: Value(category),
+          photoPath: Value(photoPath),
+          capturedAt: Value(capturedAt),
+          distanceKmAtCapture: Value(distanceKmAtCapture),
+          elapsedSecondsAtCapture: Value(elapsedSecondsAtCapture),
+          speedMpsAtCapture: Value(speedMpsAtCapture),
+        ));
+    return WaypointEntity(
+      id: id,
+      tripId: tripId,
+      name: name,
+      note: note,
+      position: position,
+      category: category,
+      photoPath: photoPath,
+      capturedAt: capturedAt,
+      distanceKmAtCapture: distanceKmAtCapture,
+      elapsedSecondsAtCapture: elapsedSecondsAtCapture,
+      speedMpsAtCapture: speedMpsAtCapture,
+    );
   }
 
   @override
   Future<List<WaypointEntity>> getWaypoints(String tripId) async {
     final rows = await (db.select(db.waypoints)
-      ..where((t) => t.tripId.equals(tripId)))
-      .get();
-    return rows.map((r) => WaypointEntity(
-      id: r.id,
-      tripId: r.tripId,
-      name: r.name,
-      note: r.note,
-      position: GpsPoint(latitude: r.latitude, longitude: r.longitude, altitude: r.altitude, recordedAt: DateTime.now()),
-      synced: r.synced,
-      category: r.category,
-      photoPath: r.photoPath,
-    )).toList();
+          ..where((t) => t.tripId.equals(tripId) & t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+    return rows
+        .map((r) => WaypointEntity(
+              id: r.id,
+              tripId: r.tripId,
+              name: r.name,
+              note: r.note,
+              position: GpsPoint(
+                latitude: r.latitude,
+                longitude: r.longitude,
+                altitude: r.altitude,
+                recordedAt: r.capturedAt ?? r.createdAt,
+              ),
+              synced: r.synced,
+              category: r.category,
+              photoPath: r.photoPath,
+              capturedAt: r.capturedAt,
+              distanceKmAtCapture: r.distanceKmAtCapture,
+              elapsedSecondsAtCapture: r.elapsedSecondsAtCapture,
+              speedMpsAtCapture: r.speedMpsAtCapture,
+            ))
+        .toList();
   }
 
   @override
   Future<List<WaypointEntity>> getAllWaypoints() async {
     final rows = await (db.select(db.waypoints)
-      ..where((w) => w.deletedAt.isNull())
-      ..orderBy([(w) => OrderingTerm.desc(w.createdAt)]))
+          ..where((w) => w.deletedAt.isNull())
+          ..orderBy([(w) => OrderingTerm.desc(w.createdAt)]))
         .get();
-    return rows.map((r) => WaypointEntity(
-      id: r.id,
-      tripId: r.tripId,
-      name: r.name,
-      note: r.note,
-      position: GpsPoint(
-        latitude: r.latitude,
-        longitude: r.longitude,
-        altitude: r.altitude,
-        recordedAt: r.createdAt,
-      ),
-      synced: r.synced,
-      category: r.category,
-      photoPath: r.photoPath,
-    )).toList();
+    return rows
+        .map((r) => WaypointEntity(
+              id: r.id,
+              tripId: r.tripId,
+              name: r.name,
+              note: r.note,
+              position: GpsPoint(
+                latitude: r.latitude,
+                longitude: r.longitude,
+                altitude: r.altitude,
+                recordedAt: r.capturedAt ?? r.createdAt,
+              ),
+              synced: r.synced,
+              category: r.category,
+              photoPath: r.photoPath,
+              capturedAt: r.capturedAt,
+              distanceKmAtCapture: r.distanceKmAtCapture,
+              elapsedSecondsAtCapture: r.elapsedSecondsAtCapture,
+              speedMpsAtCapture: r.speedMpsAtCapture,
+            ))
+        .toList();
   }
 
   @override
@@ -201,15 +255,14 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
   @override
   Future<List<String>> getUnsyncedTrackPointIds() async {
     final rows = await (db.select(db.trackPoints)
-      ..where((t) => t.synced.equals(false)))
-      .get();
+          ..where((t) => t.synced.equals(false)))
+        .get();
     return rows.map((r) => r.id).toList();
   }
 
   @override
   Future<void> markTrackPointsSynced(List<String> ids) async {
-    await (db.update(db.trackPoints)
-      ..where((t) => t.id.isIn(ids)))
-      .write(const TrackPointsCompanion(synced: Value(true)));
+    await (db.update(db.trackPoints)..where((t) => t.id.isIn(ids)))
+        .write(const TrackPointsCompanion(synced: Value(true)));
   }
 }

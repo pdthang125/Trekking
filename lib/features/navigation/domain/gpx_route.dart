@@ -40,6 +40,103 @@ class GpxRoute {
   Iterable<double> get elevations =>
       points.map((point) => point.elevationMeters).whereType<double>();
 
+  /// Total elevation gain across consecutive points with elevation, in meters.
+  double get elevationGainMeters {
+    var gain = 0.0;
+    double? prev;
+    for (final point in points) {
+      final ele = point.elevationMeters;
+      if (ele == null) continue;
+      if (prev != null && ele > prev) gain += ele - prev;
+      prev = ele;
+    }
+    return gain;
+  }
+
+  /// Total elevation loss across consecutive points with elevation, in meters.
+  double get elevationLossMeters {
+    var loss = 0.0;
+    double? prev;
+    for (final point in points) {
+      final ele = point.elevationMeters;
+      if (ele == null) continue;
+      if (prev != null && ele < prev) loss += prev - ele;
+      prev = ele;
+    }
+    return loss;
+  }
+
+  /// Exports recorded track segments and optional waypoints as GPX 1.1 XML.
+  static String toGpxXml({
+    required String name,
+    required List<List<GpxRoutePoint>> segments,
+    List<({String name, LatLng position, double? altitude, String? note})>
+        waypoints = const [],
+  }) {
+    final buffer = StringBuffer()
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln(
+        '<gpx version="1.1" creator="TrekGuard AI" '
+        'xmlns="http://www.topografix.com/GPX/1/1">',
+      )
+      ..writeln('  <metadata>')
+      ..writeln('    <name>${_escapeXml(name)}</name>')
+      ..writeln('    <time>${DateTime.now().toUtc().toIso8601String()}</time>')
+      ..writeln('  </metadata>');
+
+    for (final wp in waypoints) {
+      buffer.writeln(
+        '  <wpt lat="${wp.position.latitude.toStringAsFixed(6)}" '
+        'lon="${wp.position.longitude.toStringAsFixed(6)}">',
+      );
+      if (wp.altitude != null) {
+        buffer.writeln('    <ele>${wp.altitude!.toStringAsFixed(1)}</ele>');
+      }
+      buffer.writeln('    <name>${_escapeXml(wp.name)}</name>');
+      if (wp.note != null && wp.note!.trim().isNotEmpty) {
+        buffer.writeln('    <desc>${_escapeXml(wp.note!.trim())}</desc>');
+      }
+      buffer.writeln('  </wpt>');
+    }
+
+    buffer
+      ..writeln('  <trk>')
+      ..writeln('    <name>${_escapeXml(name)}</name>');
+
+    for (final segment in segments) {
+      if (segment.isEmpty) continue;
+      buffer.writeln('    <trkseg>');
+      for (final point in segment) {
+        buffer.write(
+          '      <trkpt lat="${point.position.latitude.toStringAsFixed(6)}" '
+          'lon="${point.position.longitude.toStringAsFixed(6)}">',
+        );
+        if (point.elevationMeters != null) {
+          buffer.write('<ele>${point.elevationMeters!.toStringAsFixed(1)}</ele>');
+        }
+        if (point.recordedAt != null) {
+          buffer.write(
+            '<time>${point.recordedAt!.toUtc().toIso8601String()}</time>',
+          );
+        }
+        buffer.writeln('</trkpt>');
+      }
+      buffer.writeln('    </trkseg>');
+    }
+
+    buffer
+      ..writeln('  </trk>')
+      ..writeln('</gpx>');
+    return buffer.toString();
+  }
+
+  static String _escapeXml(String input) => input
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
+
   /// Parses a GPX document, preferring tracks, then routes, then waypoints.
   // ignore: sort_constructors_first
   factory GpxRoute.parse(
@@ -208,6 +305,7 @@ class GpxRoutePoint {
   const GpxRoutePoint({
     required this.position,
     this.elevationMeters,
+    this.recordedAt,
   });
 
   /// Geographic coordinate for this GPX point.
@@ -215,4 +313,7 @@ class GpxRoutePoint {
 
   /// Elevation in meters, when the GPX point contains a valid value.
   final double? elevationMeters;
+
+  /// Optional timestamp when exporting recorded GPS tracks.
+  final DateTime? recordedAt;
 }

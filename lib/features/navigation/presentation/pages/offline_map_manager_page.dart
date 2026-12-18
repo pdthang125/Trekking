@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/datasources/offline_tile_store.dart';
+import '../../domain/trail_catalog.dart';
 
 /// Màn hình Quản lý Bản đồ Ngoại tuyến (Offline Map Manager)
 /// Cho phép tải trước gạch bản đồ OpenStreetMap về bộ nhớ điện thoại để đi rừng không cần mạng
@@ -270,7 +271,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Tile được tải từ máy chủ OSM tự host của đồ án. Chỉ lưu 3 vùng demo, zoom 10–15; tải tile không gọi máy chủ OSM công khai.',
+            'Tile được tải từ OpenStreetMap (zoom 10–15) kèm tuyến GPX & điểm mốc để xem bản đồ và dẫn đường khi mất mạng.',
             style: TextStyle(color: Color(0xFFB0BAC9), fontSize: 12),
           ),
         ],
@@ -283,6 +284,9 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
     final isDownloading = _downloadingId == pack['id'];
     final definition = OfflineTileStore.packs
         .firstWhere((item) => item.id == pack['id']);
+    final associatedTrails = TrailCatalog.daNangCentralTrails
+        .where((trail) => trail.offlinePackId == pack['id'])
+        .toList();
     final sizeMb = pack['sizeMb'] as double? ?? 0;
     final packDetails = isDownloaded
         ? '${pack['location']} · ${pack['zoomRange']} · ${sizeMb.toStringAsFixed(1)} MB'
@@ -341,6 +345,57 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
             ],
           ),
           const SizedBox(height: 12),
+          if (associatedTrails.isNotEmpty) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(10),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Bao gồm ${associatedTrails.length} tuyến GPX & điểm mốc:',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final trail in associatedTrails)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.route_rounded,
+                            size: 13,
+                            color: AppTheme.safeColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '${trail.name} (${trail.distanceKm.toStringAsFixed(1)} km · ${trail.lastUpdated})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (isDownloading) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -385,7 +440,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton(
+                  OutlinedButton.icon(
                     onPressed: _activePackId == pack['id']
                         ? null
                         : () => _selectPack(pack['id'] as String),
@@ -393,12 +448,20 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                       _activePackId == pack['id']
                           ? Icons.check_circle_rounded
                           : Icons.map_outlined,
-                      size: 16,
+                      size: 15,
                     ),
-                    tooltip: _activePackId == pack['id']
-                        ? 'Gói bản đồ đang dùng'
-                        : 'Dùng gói bản đồ này',
-                    color: AppTheme.safeColor,
+                    label: Text(
+                      _activePackId == pack['id'] ? 'Đang dùng' : 'Chọn gói này',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.safeColor,
+                      side: BorderSide(
+                        color: AppTheme.safeColor.withAlpha(120),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                   const Spacer(),
                   IconButton(

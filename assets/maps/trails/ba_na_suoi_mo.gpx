@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TrekGuard AI" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Suối Mơ – Rừng nguyên sinh Bà Nà</name>
+    <time>2026-12-01T07:00:00Z</time>
+  </metadata>
+  <wpt lat="16.0120" lon="108.0340">
+    <ele>185</ele>
+    <name>Bãi đá Suối Mơ</name>
+    <desc>Điểm vào tuyến ven suối, có nguồn nước chảy</desc>
+  </wpt>
+  <wpt lat="16.0045" lon="108.0195">
+    <ele>410</ele>
+    <name>Dốc rễ cây rừng già</name>
+    <desc>Độ ẩm cao, nhiều vắt và rêu trơn vào mùa mưa</desc>
+  </wpt>
+  <trk>
+    <name>Suối Mơ – Rừng nguyên sinh Bà Nà</name>
+    <trkseg>
+      <trkpt lat="16.0120" lon="108.0340"><ele>185</ele></trkpt>
+      <trkpt lat="16.0108" lon="108.0312"><ele>224</ele></trkpt>
+      <trkpt lat="16.0094" lon="108.0285"><ele>268</ele></trkpt>
+      <trkpt lat="16.0079" lon="108.0256"><ele>312</ele></trkpt>
+      <trkpt lat="16.0062" lon="108.0227"><ele>360</ele></trkpt>
+      <trkpt lat="16.0045" lon="108.0195"><ele>410</ele></trkpt>
+      <trkpt lat="16.0029" lon="108.0164"><ele>465</ele></trkpt>
+      <trkpt lat="16.0014" lon="108.0130"><ele>518</ele></trkpt>
+      <trkpt lat="15.9998" lon="108.0098"><ele>572</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -19,13 +19,13 @@ class TripLocalDatasource {
     final now = DateTime.now();
 
     await db.into(db.trips).insert(TripsCompanion(
-      id: Value(id),
-      name: Value(name),
-      notes: Value(notes),
-      startedAt: Value(now),
-      createdAt: Value(now),
-      updatedAt: Value(now),
-    ));
+          id: Value(id),
+          name: Value(name),
+          notes: Value(notes),
+          startedAt: Value(now),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ));
 
     return TripEntity(
       id: id,
@@ -47,7 +47,7 @@ class TripLocalDatasource {
   /// Lấy chuyến đi theo ID
   Future<TripEntity?> getTripById(String id) async {
     final row = await (db.select(db.trips)
-          ..where((t) => t.id.equals(id)))
+          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
         .getSingleOrNull();
     return row != null ? _rowToEntity(row) : null;
   }
@@ -69,6 +69,7 @@ class TripLocalDatasource {
     String? notes,
     double? totalDistanceKm,
     double? maxAltitude,
+    int? elapsedSeconds,
   }) async {
     await (db.update(db.trips)..where((t) => t.id.equals(id))).write(
       TripsCompanion(
@@ -77,9 +78,11 @@ class TripLocalDatasource {
         totalDistanceKm: totalDistanceKm != null
             ? Value(totalDistanceKm)
             : const Value.absent(),
-        maxAltitude: maxAltitude != null
-            ? Value(maxAltitude)
+        elapsedSeconds: elapsedSeconds != null
+            ? Value(elapsedSeconds)
             : const Value.absent(),
+        maxAltitude:
+            maxAltitude != null ? Value(maxAltitude) : const Value.absent(),
         updatedAt: Value(DateTime.now()),
         synced: const Value(false),
       ),
@@ -110,9 +113,8 @@ class TripLocalDatasource {
 
   /// Lấy danh sách chuyến đi chưa đồng bộ
   Future<List<TripEntity>> getUnsyncedTrips() async {
-    final rows = await (db.select(db.trips)
-          ..where((t) => t.synced.equals(false)))
-        .get();
+    final rows =
+        await (db.select(db.trips)..where((t) => t.synced.equals(false))).get();
     return rows.map((row) => _rowToEntity(row)).toList();
   }
 
@@ -120,6 +122,22 @@ class TripLocalDatasource {
   Future<void> markTripSynced(String id) async {
     await (db.update(db.trips)..where((t) => t.id.equals(id))).write(
       const TripsCompanion(synced: Value(true)),
+    );
+  }
+
+  /// Update the user-visible trip title without changing the recorded path.
+  Future<void> renameTrip({required String id, required String name}) async {
+    final normalizedName = name.trim();
+    if (normalizedName.isEmpty) {
+      throw ArgumentError.value(
+          name, 'name', 'Tên chuyến đi không được để trống.');
+    }
+    await (db.update(db.trips)..where((t) => t.id.equals(id))).write(
+      TripsCompanion(
+        name: Value(normalizedName),
+        updatedAt: Value(DateTime.now()),
+        synced: const Value(false),
+      ),
     );
   }
 
@@ -149,6 +167,7 @@ class TripLocalDatasource {
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       totalDistanceKm: row.totalDistanceKm,
+      elapsedSeconds: row.elapsedSeconds,
       maxAltitude: row.maxAltitude,
       synced: row.synced,
     );

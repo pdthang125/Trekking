@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS trips (
   started_at TIMESTAMPTZ,
   ended_at TIMESTAMPTZ,
   total_distance_km FLOAT DEFAULT 0,
+  elapsed_seconds INTEGER NOT NULL DEFAULT 0,
   max_altitude FLOAT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -63,6 +64,7 @@ CREATE INDEX IF NOT EXISTS idx_trips_user_id ON trips(user_id);
 CREATE TABLE IF NOT EXISTS track_points (
   id BIGSERIAL PRIMARY KEY,
   trip_id UUID NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+  segment_index INTEGER NOT NULL DEFAULT 0,
   location GEOGRAPHY(POINT, 4326) NOT NULL,
   altitude FLOAT,
   accuracy FLOAT,
@@ -85,6 +87,11 @@ CREATE TABLE IF NOT EXISTS waypoints (
   note TEXT,
   location GEOGRAPHY(POINT, 4326) NOT NULL,
   altitude FLOAT,
+  category TEXT DEFAULT 'general',
+  captured_at TIMESTAMPTZ,
+  distance_km_at_capture FLOAT,
+  elapsed_seconds_at_capture INTEGER,
+  speed_mps_at_capture FLOAT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
@@ -93,6 +100,13 @@ CREATE TABLE IF NOT EXISTS waypoints (
 -- Nếu bảng waypoints đã tồn tại từ trước thì vẫn bổ sung cột thiếu
 ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS category TEXT DEFAULT 'general';
+ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS captured_at TIMESTAMPTZ;
+ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS distance_km_at_capture FLOAT;
+ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS elapsed_seconds_at_capture INTEGER;
+ALTER TABLE waypoints ADD COLUMN IF NOT EXISTS speed_mps_at_capture FLOAT;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS elapsed_seconds INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE track_points ADD COLUMN IF NOT EXISTS segment_index INTEGER NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS idx_waypoints_location
   ON waypoints USING GIST(location);

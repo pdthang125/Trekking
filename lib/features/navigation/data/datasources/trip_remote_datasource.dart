@@ -24,6 +24,7 @@ class TripRemoteDatasource {
         'started_at': trip.startedAt?.toIso8601String(),
         'ended_at': trip.endedAt?.toIso8601String(),
         'total_distance_km': trip.totalDistanceKm,
+        'elapsed_seconds': trip.elapsedSeconds,
         'max_altitude': trip.maxAltitude,
       });
       _logger.i('[$_tag] ✅ Trip uploaded: ${trip.name}');
@@ -53,6 +54,7 @@ class TripRemoteDatasource {
             ? DateTime.parse(map['ended_at'] as String)
             : null,
         totalDistanceKm: (map['total_distance_km'] as num?)?.toDouble() ?? 0,
+        elapsedSeconds: (map['elapsed_seconds'] as num?)?.toInt() ?? 0,
         maxAltitude: (map['max_altitude'] as num?)?.toDouble(),
         synced: true,
       );
@@ -89,8 +91,8 @@ class TripRemoteDatasource {
   /// Lấy bounding box của chuyến đi qua PostGIS RPC function
   Future<Map<String, double>?> getTripBounds(String tripId) async {
     try {
-      final response = await _client
-          .rpc('get_trip_bounds', params: {'p_trip_id': tripId});
+      final response =
+          await _client.rpc('get_trip_bounds', params: {'p_trip_id': tripId});
       if (response is List && response.isNotEmpty) {
         final row = response[0] as Map<String, dynamic>;
         return {
@@ -120,13 +122,10 @@ class TripRemoteDatasource {
         'p_radius_meters': radiusMeters,
         'p_limit': limit,
       });
-      return (response as List)
-          .map((r) => r as Map<String, dynamic>)
-          .toList();
+      return (response as List).map((r) => r as Map<String, dynamic>).toList();
     } catch (e) {
       _logger.w('[$_tag] Không thể tìm waypoint: $e');
       return [];
     }
   }
 }
-
