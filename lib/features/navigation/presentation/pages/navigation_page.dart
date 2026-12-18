@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -14,8 +15,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_compass/flutter_compass.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injection_container.dart';
+import '../../data/datasources/navigation_local_datasource.dart';
+import '../../data/datasources/trip_local_datasource.dart';
+import '../../data/datasources/offline_tile_store.dart';
 import '../../domain/entities/navigation_entities.dart';
 import '../../domain/gpx_route.dart';
 import '../../domain/off_route_monitor.dart';
@@ -66,16 +72,21 @@ class _NavigationPageState extends State<NavigationPage>
   /// Cung đường mẫu Sơn Trà để mô phỏng di chuyển khi demo trên máy ảo
   static const List<LatLng> _mockTrail = [
     LatLng(16.1189, 108.2782),
-    LatLng(16.1194, 108.2789),
-    LatLng(16.1201, 108.2798),
-    LatLng(16.1208, 108.2808),
-    LatLng(16.1215, 108.2819),
-    LatLng(16.1223, 108.2831),
-    LatLng(16.1232, 108.2844),
-    LatLng(16.1241, 108.2858),
-    LatLng(16.1250, 108.2871),
-    LatLng(16.1258, 108.2885),
-    LatLng(16.1265, 108.2898),
+    LatLng(16.1194, 108.2790),
+    LatLng(16.1200, 108.2794),
+    LatLng(16.1204, 108.2802),
+    LatLng(16.1211, 108.2808),
+    LatLng(16.1214, 108.2817),
+    LatLng(16.1221, 108.2822),
+    LatLng(16.1224, 108.2832),
+    LatLng(16.1232, 108.2838),
+    LatLng(16.1235, 108.2848),
+    LatLng(16.1243, 108.2853),
+    LatLng(16.1246, 108.2863),
+    LatLng(16.1254, 108.2870),
+    LatLng(16.1257, 108.2880),
+    LatLng(16.1264, 108.2887),
+    LatLng(16.1268, 108.2898),
     LatLng(16.1272, 108.2912),
   ];
 
@@ -83,6 +94,9 @@ class _NavigationPageState extends State<NavigationPage>
   /// Mặc định bật chế độ Đà Nẵng để tránh bị máy ảo Android kéo sang Mountain View
   bool _useMockDaNang = true;
   bool _isTopographicMap = false;
+  bool _isOfflineMap = false;
+  String? _offlineTileRoot;
+  String? _offlinePackId;
   GpxRoute? _gpxRoute;
   List<LatLng>? _gpxCoordinates;
   bool _showGpxInfo = true;
@@ -105,17 +119,26 @@ class _NavigationPageState extends State<NavigationPage>
 
   // ── Ghi vết (Track Recording) ─────────────────────────────────────────────
   bool _isTracking = false;
+  bool _isTrackPaused = false;
+  bool _isTrackSaved = false;
+  String? _activeTripId;
+  String? _displayedTripId;
   final List<LatLng> _trackPoints = [];
+  LatLng? _lastRecordedTrackPosition;
   double _totalDistanceKm = 0.0;
   DateTime? _trackStartTime;
   Timer? _trackTimer;
   Duration _trackElapsed = Duration.zero;
+  int _routeProgressIndex = 0;
+  double _remainingRouteKm = 0;
 
   // ── Waypoints ─────────────────────────────────────────────────────────────
   final List<WaypointEntity> _waypointEntities = [];
 
   // ── Routing / Tìm đường ───────────────────────────────────────────────────
   List<LatLng> _routePoints = [];
+  bool _isStraightLineFallback = false;
+  bool _isReturningAlongTrack = false;
   LatLng? _destinationPoint;
   String? _destinationName;
   bool _isLoadingRoute = false;
@@ -160,6 +183,173 @@ class _NavigationPageState extends State<NavigationPage>
 
     _startGPS();
     _startCompass();
+    _restoreSavedWaypoints();
+    _restoreSavedTrackAndRoute();
+    _loadOfflineMapSelection();
+  }
+
+  Future<void> _restoreSavedTrackAndRoute() async {
+    try {
+      final trips = await sl<TripLocalDatasource>().getAllTrips();
+      final activeTrip = await sl<TripLocalDatasource>().getActiveTrip();
+      final navigationStore = sl<NavigationLocalDatasource>();
+      TripEntity? trip = activeTrip;
+      var savedPoints = trip == null
+          ? <GpsPoint>[]
+          : await navigationStore.getTrackPoints(trip.id);
+      if (activeTrip == null) {
+        // A waypoint-only/photo-only item may be newer than the last recorded
+        // track. Restore the newest trip that actually has a path.
+        for (final candidate in trips) {
+          final candidatePoints = await navigationStore.getTrackPoints(candidate.id);
+          if (candidatePoints.isNotEmpty) {
+            trip = candidate;
+            savedPoints = candidatePoints;
+            break;
+          }
+        }
+        trip ??= trips.isEmpty ? null : trips.first;
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final routeJson = prefs.getString('offline_gpx_route');
+      GpxRoute? savedRoute;
+      if (routeJson != null) {
+        final json = jsonDecode(routeJson) as Map<String, dynamic>;
+        final points = (json['points'] as List).map((value) {
+          final point = value as Map<String, dynamic>;
+          return GpxRoutePoint(
+            position: LatLng(
+              (point['lat'] as num).toDouble(),
+              (point['lon'] as num).toDouble(),
+            ),
+            elevationMeters: (point['elevation'] as num?)?.toDouble(),
+          );
+        }).toList();
+        if (points.length >= 2) {
+          savedRoute = GpxRoute(
+            name: json['name'] as String? ?? 'GPX offline',
+            points: points,
+          );
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _activeTripId = activeTrip?.id;
+        _displayedTripId = trip?.id;
+        _isTrackPaused = activeTrip != null;
+        _isTrackSaved = activeTrip == null && savedPoints.isNotEmpty;
+        _trackPoints
+          ..clear()
+          ..addAll(savedPoints.map((point) => point.toLatLng()));
+        _lastRecordedTrackPosition = savedPoints.isEmpty
+            ? null
+            : savedPoints.last.toLatLng();
+        _trackStartTime = trip?.startedAt;
+        _trackElapsed = savedPoints.length > 1
+            ? savedPoints.last.recordedAt.difference(savedPoints.first.recordedAt)
+            : Duration.zero;
+        _totalDistanceKm = trip?.totalDistanceKm ?? 0;
+        if (_totalDistanceKm == 0 && savedPoints.length > 1) {
+          for (var i = 1; i < savedPoints.length; i++) {
+            _totalDistanceKm += _haversineKm(
+              savedPoints[i - 1].toLatLng(),
+              savedPoints[i].toLatLng(),
+            );
+          }
+        }
+        if (savedPoints.isNotEmpty) {
+          _currentPosition = savedPoints.last.toLatLng();
+          _currentAltitude = savedPoints.last.altitude;
+          _currentAccuracy = savedPoints.last.accuracy;
+        }
+        if (savedRoute != null) {
+          _gpxRoute = savedRoute;
+          _gpxCoordinates = List.unmodifiable(
+            savedRoute.points.map((point) => point.position),
+          );
+        }
+      });
+      if (_gpxCoordinates != null || _useMockDaNang) {
+        _updateRouteProgress(_currentPosition);
+        if (savedPoints.isNotEmpty) {
+          _mockStepIndex = _nearestDemoRouteIndex(savedPoints.last.toLatLng());
+        }
+      }
+      if (savedPoints.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          try {
+            if (savedPoints.length > 1) {
+              _mapController.fitCamera(
+                CameraFit.bounds(
+                  bounds: LatLngBounds.fromPoints(
+                    savedPoints.map((point) => point.toLatLng()).toList(),
+                  ),
+                  padding: const EdgeInsets.all(80),
+                ),
+              );
+            } else {
+              _mapController.move(savedPoints.last.toLatLng(), 16);
+            }
+          } catch (error) {
+            debugPrint('Could not fit restored track on map: $error');
+            _mapController.move(savedPoints.last.toLatLng(), 16);
+          }
+        });
+      }
+    } catch (error) {
+      debugPrint('Could not restore saved trip or GPX route: $error');
+    }
+  }
+
+  Future<void> _loadOfflineMapSelection() async {
+    try {
+      final store = OfflineTileStore();
+      final root = await store.root;
+      final prefs = await SharedPreferences.getInstance();
+      final savedId = prefs.getString('active_offline_map_pack');
+      final available = await store.availablePacks();
+      final selected = available.any((pack) => pack.id == savedId)
+          ? savedId
+          : (available.isEmpty ? null : available.first.id);
+      store.dispose();
+      if (!mounted) return;
+      setState(() {
+        _offlineTileRoot = root.path;
+        _offlinePackId = selected;
+      });
+    } catch (error) {
+      debugPrint('Could not load offline map state: $error');
+    }
+  }
+
+  Future<void> _toggleOfflineMap() async {
+    if (!_isOfflineMap) {
+      await _loadOfflineMapSelection();
+      if (_offlinePackId == null || _offlineTileRoot == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Tải một gói tile trước để dùng bản đồ offline.')),
+          );
+        }
+        return;
+      }
+    }
+    if (mounted) setState(() => _isOfflineMap = !_isOfflineMap);
+  }
+
+  Future<void> _restoreSavedWaypoints() async {
+    try {
+      final points = await sl<NavigationLocalDatasource>().getAllWaypoints();
+      if (!mounted) return;
+      setState(() {
+        _waypointEntities
+          ..clear()
+          ..addAll(points);
+      });
+    } catch (error) {
+      debugPrint('Could not restore saved waypoints: $error');
+    }
   }
 
   @override
@@ -386,6 +576,19 @@ class _NavigationPageState extends State<NavigationPage>
           pos.latitude,
           pos.longitude,
         );
+        // Ignore noisy fixes before they can distort the track or distance.
+        if (!pos.accuracy.isFinite || pos.accuracy > 50) return;
+        if (_isTracking && _currentAccuracy != null &&
+            _currentAccuracy! <= 30 && pos.accuracy <= 30) {
+          final jumpMeters = Geolocator.distanceBetween(
+            _currentPosition.latitude,
+            _currentPosition.longitude,
+            newLatLng.latitude,
+            newLatLng.longitude,
+          );
+          // A large jump between consecutive fixes is almost always GPS drift.
+          if (jumpMeters > 250) return;
+        }
         if (!_isValidGpsCoordinate(newLatLng)) {
           _offRouteMonitor.update(
             routePoints: _gpxCoordinates,
@@ -402,12 +605,13 @@ class _NavigationPageState extends State<NavigationPage>
           isTracking: _isTracking,
         );
 
-        // Tính khoảng cách tích lũy khi đang ghi vết
-        if (_isTracking) {
-          _totalDistanceKm += _haversineKm(
-            _currentPosition,
-            newLatLng,
-          );
+        final lastRecorded = _lastRecordedTrackPosition;
+        final shouldRecordTrackPoint = _isTracking &&
+            pos.accuracy <= 30 &&
+            (lastRecorded == null ||
+                _haversineKm(lastRecorded, newLatLng) >= 0.005);
+        if (shouldRecordTrackPoint && lastRecorded != null) {
+          _totalDistanceKm += _haversineKm(lastRecorded, newLatLng);
         }
 
         setState(() {
@@ -416,10 +620,33 @@ class _NavigationPageState extends State<NavigationPage>
           _currentSpeed = pos.speed;
           _currentAltitude = pos.altitude;
 
-          if (_isTracking) {
+          if (shouldRecordTrackPoint) {
             _trackPoints.add(newLatLng);
           }
         });
+
+        if (shouldRecordTrackPoint) {
+          _lastRecordedTrackPosition = newLatLng;
+        }
+
+        _updateRouteProgress(newLatLng);
+
+        if (shouldRecordTrackPoint && _activeTripId != null) {
+          sl<NavigationLocalDatasource>()
+              .saveTrackPoint(
+                tripId: _activeTripId!,
+                point: GpsPoint(
+                  latitude: pos.latitude,
+                  longitude: pos.longitude,
+                  altitude: pos.altitude,
+                  accuracy: pos.accuracy,
+                  recordedAt: pos.timestamp,
+                ),
+              )
+              .catchError((Object error) {
+                debugPrint('Could not save GPS point: $error');
+              });
+        }
 
         // Theo dõi vị trí bằng camera nếu đang bật khóa GPS
         if (_isLockedToGPS) {
@@ -501,76 +728,281 @@ class _NavigationPageState extends State<NavigationPage>
   // Track Recording
   // ─────────────────────────────────────────────────────────────────────────
 
-  void _toggleTracking() {
-    _offRouteMonitor.reset();
-    setState(() {
-      _isTracking = !_isTracking;
+  Future<void> _toggleTracking() async {
+    if (_isTracking) {
+      await _pauseTracking();
+      return;
+    }
+    if (_isTrackPaused && _activeTripId != null) {
+      _resumeTracking();
+      return;
+    }
 
-      if (_isTracking) {
-        _trackPoints.clear();
+    try {
+      final route = _gpxCoordinates ?? (_useMockDaNang ? _mockTrail : null);
+      final startPosition = _useMockDaNang &&
+              _gpxCoordinates != null &&
+              route!.isNotEmpty
+          ? route.first
+          : _currentPosition;
+      final trip = await sl<TripLocalDatasource>().createTrip(
+        name: 'Trekking ${DateTime.now().toLocal().toString().substring(0, 16)}',
+        notes: _useMockDaNang ? 'DEMO — tuyến mô phỏng Sơn Trà' : 'Track GPS thực',
+      );
+      final now = DateTime.now();
+      final first = GpsPoint(
+        latitude: startPosition.latitude,
+        longitude: startPosition.longitude,
+        altitude: _currentAltitude,
+        accuracy: _currentAccuracy,
+        recordedAt: now,
+      );
+      await sl<NavigationLocalDatasource>().saveTrackPoint(
+        tripId: trip.id,
+        point: first,
+      );
+      if (!mounted) return;
+      setState(() {
+        _activeTripId = trip.id;
+        _displayedTripId = trip.id;
+        _isTracking = true;
+        _isTrackPaused = false;
+        _isTrackSaved = false;
+        _trackPoints
+          ..clear()
+          ..add(startPosition);
+        _lastRecordedTrackPosition = startPosition;
+        _currentPosition = startPosition;
         _totalDistanceKm = 0;
         _trackElapsed = Duration.zero;
-        _trackStartTime = DateTime.now();
-        _mockStepIndex = 0;
-
-        // Thêm điểm bắt đầu ngay lập tức
-        _trackPoints.add(_currentPosition);
-
-        _trackTimer = Timer.periodic(
-          const Duration(seconds: 2),
-          (_) {
-            if (!mounted) return;
-
-            setState(() {
-              _trackElapsed = DateTime.now().difference(
-                _trackStartTime!,
-              );
-
-              // Nếu đang ở chế độ Demo Đà Nẵng
-              if (_useMockDaNang) {
-                _mockStepIndex++;
-
-                final nextPoint =
-                    _mockTrail[_mockStepIndex % _mockTrail.length];
-
-                _totalDistanceKm += _haversineKm(
-                  _currentPosition,
-                  nextPoint,
-                );
-
-                _currentPosition = nextPoint;
-                _currentAltitude = 621.0 - (_mockStepIndex % 6) * 8.0;
-                _currentSpeed = 1.1;
-                _currentAccuracy = 3.0;
-                _trackPoints.add(nextPoint);
-
-                if (_isLockedToGPS) {
-                  _mapController.move(
-                    nextPoint,
-                    _mapController.camera.zoom,
-                  );
-                }
-              }
-            });
-          },
+        _trackStartTime = now;
+        _routeProgressIndex = 0;
+        _routePoints = [];
+        _destinationPoint = null;
+        _destinationName = null;
+        _isReturningAlongTrack = false;
+        _mockStepIndex = route == null || route.isEmpty
+            ? 0
+            : _nearestDemoRouteIndex(startPosition);
+      });
+      _updateRouteProgress(_currentPosition);
+      if (_isLockedToGPS) {
+        _mapController.move(startPosition, _mapController.camera.zoom);
+      }
+      _offRouteMonitor.reset();
+      _startTrackTimer();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Không thể bắt đầu chuyến đi: $error')),
         );
-      } else {
-        _trackTimer?.cancel();
-        _trackTimer = null;
+      }
+    }
+  }
+
+  int _nearestDemoRouteIndex(LatLng position) {
+    final route = _gpxCoordinates ?? _mockTrail;
+    var closest = 0;
+    var closestDistance = double.infinity;
+    for (var index = 0; index < route.length; index++) {
+      final distance = _haversineKm(position, route[index]);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closest = index;
+      }
+    }
+    return closest;
+  }
+
+  void _updateRouteProgress(LatLng position) {
+    final route = _gpxCoordinates ?? (_useMockDaNang ? _mockTrail : null);
+    if (route == null || route.length < 2) return;
+    var closestIndex = 0;
+    var closestDistance = double.infinity;
+    for (var i = 0; i < route.length; i++) {
+      final distance = _haversineKm(position, route[i]);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = i;
+      }
+    }
+    if (_isTracking && closestIndex < _routeProgressIndex) {
+      closestIndex = _routeProgressIndex;
+    }
+    var remaining = 0.0;
+    for (var i = closestIndex; i < route.length - 1; i++) {
+      remaining += _haversineKm(route[i], route[i + 1]);
+    }
+    if (!mounted) {
+      _routeProgressIndex = closestIndex;
+      _remainingRouteKm = remaining;
+      return;
+    }
+    setState(() {
+      _routeProgressIndex = closestIndex;
+      _remainingRouteKm = remaining;
+    });
+  }
+
+  String _nextRouteDirection() {
+    final route = _gpxCoordinates ?? (_useMockDaNang ? _mockTrail : null);
+    if (route == null || route.length < 2) return '--';
+    final nextIndex = (_routeProgressIndex + 1).clamp(0, route.length - 1).toInt();
+    return _bearingToCardinal(
+      _bearing(_currentPosition, route[nextIndex]),
+    );
+  }
+
+  void _startTrackTimer() {
+    _trackTimer?.cancel();
+    var demoTick = 0;
+    _trackTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
+      if (!mounted || !_isTracking) return;
+      final now = DateTime.now();
+      setState(() {
+        _trackElapsed += const Duration(seconds: 1);
+      });
+      if (!_useMockDaNang) return;
+
+      demoTick++;
+      if (demoTick % 2 != 0) return;
+      final route = _gpxCoordinates ?? _mockTrail;
+      if (_mockStepIndex >= route.length - 1) {
+        await _pauseTracking(routeComplete: true);
+        return;
+      }
+
+      final nextPoint = route[++_mockStepIndex];
+      final nowPoint = GpsPoint(
+        latitude: nextPoint.latitude,
+        longitude: nextPoint.longitude,
+        altitude: 621 - (_mockStepIndex % 6) * 8.0,
+        accuracy: 3,
+        recordedAt: now,
+      );
+      final tripId = _activeTripId;
+      if (tripId != null) {
+        try {
+          await sl<NavigationLocalDatasource>().saveTrackPoint(
+            tripId: tripId,
+            point: nowPoint,
+          );
+        } catch (error) {
+          debugPrint('Could not save demo GPS point: $error');
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _totalDistanceKm += _haversineKm(_currentPosition, nextPoint);
+        _currentPosition = nextPoint;
+        _currentAltitude = nowPoint.altitude;
+        _currentSpeed = 1.1;
+        _currentAccuracy = 3;
+        _trackPoints.add(nextPoint);
+      });
+      _lastRecordedTrackPosition = nextPoint;
+      _updateRouteProgress(nextPoint);
+      if (_isLockedToGPS) {
+        _mapController.move(nextPoint, _mapController.camera.zoom);
       }
     });
+  }
 
+  Future<void> _pauseTracking({bool routeComplete = false}) async {
+    if (!_isTracking) return;
+    _trackTimer?.cancel();
+    _trackTimer = null;
+    if (mounted) {
+      setState(() {
+        _isTracking = false;
+        _isTrackPaused = true;
+      });
+    }
+    await _persistTripProgress();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(routeComplete
+              ? 'Đã đi hết tuyến mô phỏng. Bạn có thể lưu chuyến hoặc tiếp tục.'
+              : 'Đã tạm dừng. Track và ảnh vẫn được lưu trong chuyến đi.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _persistTripProgress() async {
+    final tripId = _activeTripId;
+    if (tripId == null) return;
+    await sl<TripLocalDatasource>().updateTrip(
+      id: tripId,
+      totalDistanceKm: _totalDistanceKm,
+      maxAltitude: _currentAltitude,
+    );
+  }
+
+  void _resumeTracking() {
+    setState(() {
+      _isTracking = true;
+      _isTrackPaused = false;
+      _isReturningAlongTrack = false;
+    });
+    _startTrackTimer();
+  }
+
+  void _navigateBackAlongTrack() {
+    if (_trackPoints.length < 2) return;
+    final reverseTrack = _trackPoints.reversed.toList(growable: false);
+    setState(() {
+      _routePoints = reverseTrack;
+      _destinationPoint = reverseTrack.last;
+      _destinationName = 'Điểm bắt đầu · quay lại theo vết';
+      _isStraightLineFallback = false;
+      _isReturningAlongTrack = true;
+    });
+    _isLockedToGPS = false;
+    try {
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: LatLngBounds.fromPoints(reverseTrack),
+          padding: const EdgeInsets.all(80),
+        ),
+      );
+    } catch (error) {
+      debugPrint('Could not fit return track on map: $error');
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Đường quay về được tạo từ track đã lưu, dùng được offline.'),
+      ),
+    );
+  }
+
+  Future<void> _finishTracking() async {
+    if (_isTracking) {
+      _trackTimer?.cancel();
+      _trackTimer = null;
+    }
+    final tripId = _activeTripId;
+    if (tripId == null) return;
+    await _persistTripProgress();
+    await sl<TripLocalDatasource>().endTrip(tripId);
+    if (!mounted) return;
+    setState(() {
+      _activeTripId = null;
+      _isTracking = false;
+      _isTrackPaused = false;
+      _isTrackSaved = true;
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _isTracking
-              ? (_useMockDaNang
-                  ? '🛰️ Đang ghi vết – Mô phỏng di chuyển trekking quanh Sơn Trà!'
-                  : '🛰️ Bắt đầu ghi vết – đang theo dõi đường đi GPS thực tế')
-              : '⏹️ Dừng ghi vết – ${_trackPoints.length} điểm, '
-                  '${_totalDistanceKm.toStringAsFixed(2)} km',
+          'Đã lưu chuyến đi · ${_trackPoints.length} điểm · '
+          '${_totalDistanceKm.toStringAsFixed(2)} km',
         ),
-        duration: const Duration(seconds: 3),
+        action: SnackBarAction(
+          label: 'XEM',
+          onPressed: () => context.go('/trail'),
+        ),
       ),
     );
   }
@@ -579,7 +1011,7 @@ class _NavigationPageState extends State<NavigationPage>
   // Waypoints
   // ─────────────────────────────────────────────────────────────────────────
 
-  void _addWaypointAt(LatLng position) {
+  Future<void> _addWaypointAt(LatLng position) async {
     final gpsPoint = GpsPoint(
       latitude: position.latitude,
       longitude: position.longitude,
@@ -592,8 +1024,36 @@ class _NavigationPageState extends State<NavigationPage>
       context: context,
       builder: (ctx) => WaypointDialog(
         currentPosition: gpsPoint,
-        onSave: (waypoint) {
-          setState(() => _waypointEntities.add(waypoint));
+        onSave: (waypoint) async {
+          try {
+            var tripId = _activeTripId ?? _displayedTripId;
+            if (tripId == null) {
+              final waypointTrip = await sl<TripLocalDatasource>().createTrip(
+                name: 'Điểm đã lưu ${DateTime.now().toLocal().toString().substring(0, 10)}',
+                notes: 'Chuyến chứa waypoint được tạo tự động',
+              );
+              tripId = waypointTrip.id;
+              await sl<TripLocalDatasource>().endTrip(tripId);
+              _displayedTripId = tripId;
+            }
+            final saved = await sl<NavigationLocalDatasource>().addWaypoint(
+              tripId: tripId,
+              name: waypoint.name,
+              position: waypoint.position,
+              note: waypoint.note,
+              category: waypoint.category,
+              photoPath: waypoint.photoPath,
+            );
+            if (!mounted) return;
+            setState(() => _waypointEntities.add(saved));
+          } catch (error) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Không thể lưu waypoint: $error')),
+              );
+            }
+            return;
+          }
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -702,6 +1162,11 @@ class _NavigationPageState extends State<NavigationPage>
                       onPressed: () {
                         Navigator.pop(context);
                         setState(() => _waypointEntities.remove(wp));
+                        sl<NavigationLocalDatasource>()
+                            .deleteWaypoint(wp.id)
+                            .catchError((Object error) {
+                          debugPrint('Could not delete waypoint: $error');
+                        });
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.dangerColor,
@@ -780,17 +1245,25 @@ class _NavigationPageState extends State<NavigationPage>
         recordedAt: DateTime.now(),
       );
 
-      final wp = WaypointEntity(
-        id: 'mem_${DateTime.now().millisecondsSinceEpoch}',
-        tripId: 'active_trip',
-        name: 'Ảnh kỷ niệm ${DateTime.now().hour}:'
-            '${DateTime.now().minute.toString().padLeft(2, '0')}',
+      var tripId = _activeTripId ?? _displayedTripId;
+      if (tripId == null) {
+        final photoTrip = await sl<TripLocalDatasource>().createTrip(
+          name: 'Kỷ niệm ${DateTime.now().toLocal().toString().substring(0, 10)}',
+          notes: 'Chuyến chứa ảnh kỷ niệm được tạo tự động',
+        );
+        tripId = photoTrip.id;
+        await sl<TripLocalDatasource>().endTrip(tripId);
+        _displayedTripId = tripId;
+      }
+      final wp = await sl<NavigationLocalDatasource>().addWaypoint(
+        tripId: tripId,
+        name: 'Ảnh kỷ niệm ${DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')}',
         position: gpsPoint,
         category: 'memory',
         photoPath: savedPath,
-        synced: false,
       );
 
+      if (!mounted) return;
       setState(() => _waypointEntities.add(wp));
 
       if (mounted) {
@@ -898,6 +1371,8 @@ class _NavigationPageState extends State<NavigationPage>
       _destinationPoint = destination;
       _destinationName = name;
       _routePoints = [];
+      _isStraightLineFallback = false;
+      _isReturningAlongTrack = false;
       _isLoadingRoute = true;
     });
 
@@ -931,6 +1406,7 @@ class _NavigationPageState extends State<NavigationPage>
 
         setState(() {
           _routePoints = coords;
+          _isStraightLineFallback = false;
           _isLoadingRoute = false;
         });
         return;
@@ -944,6 +1420,7 @@ class _NavigationPageState extends State<NavigationPage>
 
     setState(() {
       _routePoints = [from, destination];
+      _isStraightLineFallback = true;
       _isLoadingRoute = false;
     });
 
@@ -959,6 +1436,7 @@ class _NavigationPageState extends State<NavigationPage>
   void _clearRoute() {
     setState(() {
       _routePoints = [];
+      _isStraightLineFallback = false;
       _destinationPoint = null;
       _destinationName = null;
     });
@@ -1062,11 +1540,26 @@ class _NavigationPageState extends State<NavigationPage>
     if (!mounted) return;
     final points = route.points.map((point) => point.position).toList();
     _offRouteMonitor.reset();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'offline_gpx_route',
+      jsonEncode({
+        'name': route.name,
+        'points': route.points
+            .map((point) => {
+                  'lat': point.position.latitude,
+                  'lon': point.position.longitude,
+                  'elevation': point.elevationMeters,
+                })
+            .toList(),
+      }),
+    );
     setState(() {
       _gpxRoute = route;
       _gpxCoordinates = List.unmodifiable(points);
       _showGpxInfo = true;
     });
+    _updateRouteProgress(_currentPosition);
 
     try {
       if (points.length == 1) {
@@ -1108,6 +1601,21 @@ class _NavigationPageState extends State<NavigationPage>
     throw const FileSystemException(
       'FilePicker returned no bytes, stream, or cached file path.',
     );
+  }
+
+  Future<void> _clearImportedRoute() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('offline_gpx_route');
+    if (!mounted) return;
+    setState(() {
+      _gpxRoute = null;
+      _gpxCoordinates = null;
+      _routeProgressIndex = 0;
+      _remainingRouteKm = 0;
+      _offRouteMonitor.reset();
+      _showGpxInfo = true;
+    });
+    if (_useMockDaNang) _updateRouteProgress(_currentPosition);
   }
 
   void _showGpxImportError(String message) {
@@ -1241,6 +1749,7 @@ class _NavigationPageState extends State<NavigationPage>
     final hasTrack = _trackPoints.length >= 2;
     final gpxRoute = _gpxRoute;
     final gpxPoints = gpxRoute?.points ?? const <GpxRoutePoint>[];
+    final isDemoPlan = gpxRoute == null && _useMockDaNang;
     final gpxElevations = gpxRoute?.elevations.toList() ?? const <double>[];
     final minimumGpxElevation =
         gpxElevations.isEmpty ? null : gpxElevations.reduce(math.min).round();
@@ -1277,11 +1786,21 @@ class _NavigationPageState extends State<NavigationPage>
             children: [
               // OSM Tile Layer
               TileLayer(
-                urlTemplate: _isTopographicMap
-                    ? 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png'
-                    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: _isOfflineMap
+                    ? '$_offlineTileRoot/$_offlinePackId/{z}/{x}/{y}.png'
+                    : _isTopographicMap
+                        ? 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png'
+                        : OfflineTileStore.tileServerTemplate,
+                tileProvider: _isOfflineMap
+                    ? FileTileProvider()
+                    : NetworkTileProvider(),
                 userAgentPackageName: 'com.vku.trekguard',
-                maxNativeZoom: _isTopographicMap ? 17 : 19,
+                minNativeZoom: _isOfflineMap ? 10 : 0,
+                maxNativeZoom: _isOfflineMap
+                    ? 15
+                    : _isTopographicMap
+                        ? 17
+                        : 19,
               ),
 
               // Route (đường đến điểm đến)
@@ -1291,7 +1810,7 @@ class _NavigationPageState extends State<NavigationPage>
                     Polyline(
                       points: _routePoints,
                       strokeWidth: 5,
-                      color: _routePoints.length == 2
+                      color: _isStraightLineFallback
                           ? Colors.deepPurpleAccent.withAlpha(120)
                           : Colors.deepPurpleAccent.withAlpha(200),
                     ),
@@ -1299,13 +1818,27 @@ class _NavigationPageState extends State<NavigationPage>
                 ),
 
               // Track (đường đã đi)
+              if (isDemoPlan)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: _mockTrail,
+                      strokeWidth: 5,
+                      color: Colors.amberAccent.withAlpha(170),
+                      pattern: const StrokePattern.dotted(),
+                    ),
+                  ],
+                ),
+
               if (hasTrack)
                 PolylineLayer(
                   polylines: [
                     Polyline(
                       points: _trackPoints,
                       strokeWidth: 4,
-                      color: AppTheme.safeColor.withAlpha(220),
+              color: AppTheme.safeColor.withAlpha(
+                _isReturningAlongTrack ? 70 : 220,
+              ),
                     ),
                   ],
                 ),
@@ -1445,8 +1978,10 @@ class _NavigationPageState extends State<NavigationPage>
           // Persistent attribution for the active tile provider.
           Positioned(
             left: 10,
-            bottom: _showGpsInfo || _isTracking
-                ? 150
+            bottom: _displayedTripId != null && _trackPoints.isNotEmpty
+                ? 285
+                : _showGpsInfo || _isTracking
+                    ? 150
                 : _destinationPoint != null
                     ? 96
                     : 8,
@@ -1578,12 +2113,7 @@ class _NavigationPageState extends State<NavigationPage>
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 6),
                                 ),
-                                onPressed: () => setState(() {
-                                  _gpxRoute = null;
-                                  _gpxCoordinates = null;
-                                  _offRouteMonitor.reset();
-                                  _showGpxInfo = true;
-                                }),
+                                onPressed: _clearImportedRoute,
                                 icon: const Icon(
                                   Icons.delete_outline_rounded,
                                   size: 16,
@@ -1723,6 +2253,18 @@ class _NavigationPageState extends State<NavigationPage>
                         ),
                         const SizedBox(width: 8),
 
+                        _MapIconButton(
+                          icon: _isOfflineMap
+                              ? Icons.offline_pin_rounded
+                              : Icons.cloud_download_rounded,
+                          color: _isOfflineMap ? AppTheme.safeColor : Colors.white70,
+                          tooltip: _isOfflineMap
+                              ? 'Đang dùng tile đã tải · chạm để chuyển online'
+                              : 'Chuyển sang bản đồ offline đã tải',
+                          onPressed: _toggleOfflineMap,
+                        ),
+                        const SizedBox(width: 8),
+
                         // Offline map button
                         if (widget.showOfflineMapsButton)
                           _MapIconButton(
@@ -1731,6 +2273,68 @@ class _NavigationPageState extends State<NavigationPage>
                             onPressed: () => context.push('/offline-maps'),
                           ),
                       ],
+                    ),
+
+                    const SizedBox(height: 7),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 6,
+                        children: [
+                          _MapStatusPill(
+                            icon: _useMockDaNang
+                                ? Icons.science_rounded
+                                : Icons.gps_fixed_rounded,
+                            label: _useMockDaNang ? 'MÔ PHỎNG' : 'GPS THẬT',
+                            color: _useMockDaNang
+                                ? Colors.amberAccent
+                                : AppTheme.safeColor,
+                          ),
+                          _MapStatusPill(
+                            icon: Icons.route_rounded,
+                            label: _isTracking ? 'ĐANG GHI TRACK' : 'CHƯA GHI',
+                            color: _isTracking ? AppTheme.safeColor : Colors.white70,
+                          ),
+                          _MapStatusPill(
+                            icon: _isOfflineMap
+                                ? Icons.offline_pin_rounded
+                                : _isTopographicMap
+                                    ? Icons.terrain_rounded
+                                    : Icons.cloud_done_rounded,
+                            label: _isOfflineMap
+                                ? 'BẢN ĐỒ OFFLINE'
+                                : _isTopographicMap
+                                    ? 'ĐỊA HÌNH ONLINE'
+                                    : 'TILE SERVER',
+                            color: _isOfflineMap
+                                ? AppTheme.safeColor
+                                : Colors.lightBlueAccent,
+                          ),
+                          if (_gpxRoute != null)
+                            _MapStatusPill(
+                              icon: Icons.navigation_rounded,
+                              label:
+                                  'GPX OFFLINE · ${_remainingRouteKm.toStringAsFixed(1)} KM · ${_nextRouteDirection()}',
+                              color: Colors.amberAccent,
+                            )
+                          else if (_useMockDaNang)
+                            const _MapStatusPill(
+                              icon: Icons.alt_route_rounded,
+                              label: 'TUYẾN DEMO SƠN TRÀ',
+                              color: Colors.amberAccent,
+                            ),
+                          if (_destinationPoint != null)
+                            _MapStatusPill(
+                              icon: _isStraightLineFallback
+                                  ? Icons.straighten_rounded
+                                  : Icons.alt_route_rounded,
+                              label: _isStraightLineFallback
+                                  ? 'HƯỚNG THẲNG'
+                                  : 'TUYẾN ĐƯỜNG',
+                              color: Colors.deepPurpleAccent.shade100,
+                            ),
+                        ],
+                      ),
                     ),
 
                     // Search results dropdown
@@ -1966,10 +2570,20 @@ class _NavigationPageState extends State<NavigationPage>
                 _MapFab(
                   heroTag: 'track_toggle',
                   icon: _isTracking
-                      ? Icons.stop_rounded
-                      : Icons.play_arrow_rounded,
-                  color: _isTracking ? AppTheme.dangerColor : Colors.white70,
-                  tooltip: _isTracking ? 'Dừng ghi vết' : 'Ghi vết GPS',
+                      ? Icons.pause_rounded
+                      : _isTrackPaused
+                          ? Icons.play_arrow_rounded
+                          : Icons.fiber_manual_record_rounded,
+                  color: _isTracking
+                      ? AppTheme.dangerColor
+                      : _isTrackPaused
+                          ? Colors.amberAccent
+                          : Colors.white70,
+                  tooltip: _isTracking
+                      ? 'Tạm dừng ghi vết'
+                      : _isTrackPaused
+                          ? 'Tiếp tục ghi vết'
+                          : 'Bắt đầu ghi vết',
                   onPressed: _toggleTracking,
                 ),
                 const SizedBox(height: 10),
@@ -2009,10 +2623,11 @@ class _NavigationPageState extends State<NavigationPage>
           // ═══════════════════════════════════════════
           // 5. TRACK STATS
           // ═══════════════════════════════════════════
-          if (_isTracking)
+          if (_displayedTripId != null && _trackPoints.isNotEmpty)
             Positioned(
               bottom: 24,
               left: 12,
+              right: 72,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -2031,25 +2646,88 @@ class _NavigationPageState extends State<NavigationPage>
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.dangerColor,
-                            shape: BoxShape.circle,
-                          ),
+                        Icon(
+                          _isTracking
+                              ? Icons.fiber_manual_record_rounded
+                              : _isTrackPaused
+                                  ? Icons.pause_circle_filled_rounded
+                                  : Icons.check_circle_rounded,
+                          color: _isTracking
+                              ? AppTheme.dangerColor
+                              : _isTrackPaused
+                                  ? Colors.amberAccent
+                                  : AppTheme.safeColor,
+                          size: 17,
                         ),
                         const SizedBox(width: 6),
-                        const Text(
-                          'GHI VẾT',
+                        Text(
+                          _isTracking
+                              ? 'ĐANG GHI'
+                              : _isTrackPaused
+                                  ? 'ĐÃ TẠM DỪNG'
+                                  : 'CHUYẾN ĐÃ LƯU',
                           style: TextStyle(
-                            color: AppTheme.safeColor,
+                            color: _isTracking
+                                ? AppTheme.dangerColor
+                                : _isTrackPaused
+                                    ? Colors.amberAccent
+                                    : AppTheme.safeColor,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1,
                           ),
                         ),
+                        const Spacer(),
+                        if (_useMockDaNang)
+                          const Text(
+                            'MÔ PHỎNG',
+                            style: TextStyle(
+                              color: Colors.amberAccent,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          )
+                        else
+                          const Text(
+                            'GPS THẬT',
+                            style: TextStyle(
+                              color: AppTheme.safeColor,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                       ],
+                    ),
+                    const SizedBox(height: 7),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        _TrackLegendItem(
+                          color: AppTheme.safeColor,
+                          label: 'ĐƯỜNG ĐÃ ĐI',
+                        ),
+                        if (_gpxRoute != null)
+                          const _TrackLegendItem(
+                            color: Colors.amberAccent,
+                            label: 'TUYẾN GPX',
+                          ),
+                        if (_isReturningAlongTrack)
+                          const _TrackLegendItem(
+                            color: Colors.deepPurpleAccent,
+                            label: 'QUAY VỀ',
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      _isOfflineMap
+                          ? 'Đang lưu trên thiết bị · GPS vẫn ghi khi mất mạng'
+                          : 'Track được lưu trên thiết bị',
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 10,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     _StatRow(
@@ -2067,6 +2745,72 @@ class _NavigationPageState extends State<NavigationPage>
                       value: '${_trackPoints.length} điểm',
                       color: Colors.white70,
                     ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (_isTracking)
+                          OutlinedButton.icon(
+                            onPressed: _toggleTracking,
+                            icon: const Icon(Icons.pause_rounded, size: 17),
+                            label: const Text('Tạm dừng'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.amberAccent,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        if (_isTrackPaused)
+                          OutlinedButton.icon(
+                            onPressed: _toggleTracking,
+                            icon: const Icon(Icons.play_arrow_rounded, size: 17),
+                            label: const Text('Tiếp tục'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppTheme.safeColor,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        if (_isTracking || _isTrackPaused)
+                          FilledButton.icon(
+                            onPressed: _finishTracking,
+                            icon: const Icon(Icons.save_rounded, size: 16),
+                            label: const Text('Lưu chuyến'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppTheme.safeColor,
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        if (!_isTracking && _trackPoints.length > 1)
+                          OutlinedButton.icon(
+                            onPressed: _navigateBackAlongTrack,
+                            icon: const Icon(Icons.undo_rounded, size: 17),
+                            label: const Text('Quay về điểm đầu'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.deepPurpleAccent.shade100,
+                              side: BorderSide(
+                                color: Colors.deepPurpleAccent.withAlpha(150),
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        if (_isTrackSaved)
+                          TextButton.icon(
+                            onPressed: _toggleTracking,
+                            icon: const Icon(Icons.add_road_rounded, size: 17),
+                            label: const Text('Ghi chuyến mới'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppTheme.safeColor,
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -2075,7 +2819,9 @@ class _NavigationPageState extends State<NavigationPage>
           // ═══════════════════════════════════════════
           // 6. ROUTE BANNER
           // ═══════════════════════════════════════════
-          if (_destinationPoint != null && !_isTracking)
+          if (_destinationPoint != null &&
+              !_isTracking &&
+              !(_displayedTripId != null && _trackPoints.isNotEmpty))
             Positioned(
               bottom: 24,
               left: 12,
@@ -2131,6 +2877,17 @@ class _NavigationPageState extends State<NavigationPage>
                               fontSize: 11,
                             ),
                           ),
+                          if (_isStraightLineFallback)
+                            const Text(
+                              'Chỉ phương hướng đường thẳng · không phải tuyến đi bộ',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.amberAccent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -2543,6 +3300,37 @@ class _MapIconButton extends StatelessWidget {
   }
 }
 
+class _TrackLegendItem extends StatelessWidget {
+  const _TrackLegendItem({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 16,
+            height: 4,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+}
+
 class _StatRow extends StatelessWidget {
   final IconData icon;
   final String value;
@@ -2647,6 +3435,38 @@ class _PhotoThumbnailMarker extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MapStatusPill extends StatelessWidget {
+  const _MapStatusPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xE6161C2A),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withAlpha(150)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(label, style: TextStyle(
+            color: color,
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+          )),
+        ]),
+      );
 }
 
 class _DestinationMarker extends StatelessWidget {

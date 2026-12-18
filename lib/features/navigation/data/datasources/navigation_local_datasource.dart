@@ -15,6 +15,7 @@ abstract class NavigationLocalDatasource {
   Future<List<GpsPoint>> getTrackPoints(String tripId);
   Future<WaypointEntity> addWaypoint({required String tripId, required String name, required GpsPoint position, String? note, String category = 'general', String? photoPath});
   Future<List<WaypointEntity>> getWaypoints(String tripId);
+  Future<List<WaypointEntity>> getAllWaypoints();
   Future<void> deleteWaypoint(String waypointId);
   Future<List<String>> getUnsyncedTrackPointIds();
   Future<void> markTrackPointsSynced(List<String> ids);
@@ -102,6 +103,7 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
   @override
   Future<void> saveTrackPoint({required String tripId, required GpsPoint point}) async {
     await db.into(db.trackPoints).insert(TrackPointsCompanion(
+      id: Value(_uuid.v4()),
       tripId: Value(tripId),
       latitude: Value(point.latitude),
       longitude: Value(point.longitude),
@@ -162,6 +164,29 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
       name: r.name,
       note: r.note,
       position: GpsPoint(latitude: r.latitude, longitude: r.longitude, altitude: r.altitude, recordedAt: DateTime.now()),
+      synced: r.synced,
+      category: r.category,
+      photoPath: r.photoPath,
+    )).toList();
+  }
+
+  @override
+  Future<List<WaypointEntity>> getAllWaypoints() async {
+    final rows = await (db.select(db.waypoints)
+      ..where((w) => w.deletedAt.isNull())
+      ..orderBy([(w) => OrderingTerm.desc(w.createdAt)]))
+        .get();
+    return rows.map((r) => WaypointEntity(
+      id: r.id,
+      tripId: r.tripId,
+      name: r.name,
+      note: r.note,
+      position: GpsPoint(
+        latitude: r.latitude,
+        longitude: r.longitude,
+        altitude: r.altitude,
+        recordedAt: r.createdAt,
+      ),
       synced: r.synced,
       category: r.category,
       photoPath: r.photoPath,

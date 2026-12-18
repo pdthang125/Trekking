@@ -1,725 +1,517 @@
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
-/// Trail overview with a mock elevation profile and waypoint timeline.
-class TrailPage extends StatelessWidget {
-  /// Creates the trail overview page.
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../../../core/di/injection_container.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../navigation/data/datasources/navigation_local_datasource.dart';
+import '../../../navigation/data/datasources/trip_local_datasource.dart';
+import '../../../navigation/domain/entities/navigation_entities.dart';
+
+class TrailPage extends StatefulWidget {
   const TrailPage({super.key});
 
-  static const double _distanceKm = 8.4;
-
-  // Mock track from 0 to 8.4 km. The final point is the summit.
-  static const List<FlSpot> _altitudeData = [
-    FlSpot(0, 1200),
-    FlSpot(0.84, 1380),
-    FlSpot(1.68, 1520),
-    FlSpot(2.52, 1650),
-    FlSpot(3.36, 1800),
-    FlSpot(4.2, 1920),
-    FlSpot(5.04, 2100),
-    FlSpot(5.88, 2350),
-    FlSpot(6.72, 2500),
-    FlSpot(7.56, 2750),
-    FlSpot(_distanceKm, 3143),
-  ];
-
-  static const List<_TrailWaypoint> _waypoints = [
-    _TrailWaypoint(
-      name: 'Điểm xuất phát',
-      type: _WaypointType.start,
-      altitudeMeters: 1200,
-      time: '07:00',
-    ),
-    _TrailWaypoint(
-      name: 'Trạm nghỉ 1',
-      type: _WaypointType.rest,
-      altitudeMeters: 1800,
-      time: '09:30',
-    ),
-    _TrailWaypoint(
-      name: 'Đỉnh Fansipan',
-      type: _WaypointType.finish,
-      altitudeMeters: 3143,
-      time: '13:20',
-    ),
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final lowestPoint = _altitudeData.reduce(
-      (a, b) => a.y <= b.y ? a : b,
-    );
-    final highestPoint = _altitudeData.reduce(
-      (a, b) => a.y >= b.y ? a : b,
-    );
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lộ trình & độ cao'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _SectionHeading(
-                title: 'Tổng quan chuyến đi',
-                subtitle: 'Tóm tắt hành trình trekking của bạn',
-              ),
-              const SizedBox(height: 12),
-              const _StatsSection(),
-              const SizedBox(height: 28),
-              _SectionHeading(
-                title: 'Địa hình hành trình',
-                subtitle: 'Chạm vào biểu đồ để xem khoảng cách và độ cao',
-                trailing: Icon(
-                  Icons.show_chart_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _ElevationCard(
-                lowestPoint: lowestPoint,
-                highestPoint: highestPoint,
-              ),
-              const SizedBox(height: 28),
-              _SectionHeading(
-                title: 'Các điểm mốc',
-                subtitle: '${_waypoints.length} điểm trên hành trình',
-                trailing: Icon(
-                  Icons.route_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const _WaypointTimeline(waypoints: _waypoints),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<TrailPage> createState() => _TrailPageState();
 }
 
-class _StatsSection extends StatelessWidget {
-  const _StatsSection();
+class _TrailPageState extends State<TrailPage> {
+  late Future<List<_TripRecord>> _tripsFuture;
 
   @override
-  Widget build(BuildContext context) {
-    final metrics = [
-      const _TrailMetric(
-        label: 'Khoảng cách',
-        value: '8.4 km',
-        icon: Icons.straighten_rounded,
-        colorRole: _MetricColor.primary,
-      ),
-      const _TrailMetric(
-        label: 'Độ cao tối đa',
-        value: '3,143 m',
-        icon: Icons.terrain_rounded,
-        colorRole: _MetricColor.tertiary,
-      ),
-      const _TrailMetric(
-        label: 'Thời gian',
-        value: '6h 20p',
-        icon: Icons.timer_rounded,
-        colorRole: _MetricColor.secondary,
-      ),
-    ];
+  void initState() {
+    super.initState();
+    _tripsFuture = _loadTrips();
+  }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 360) {
-          return Column(
-            children: [
-              for (final metric in metrics) ...[
-                _MetricCard(metric: metric, compact: true),
-                if (metric != metrics.last) const SizedBox(height: 8),
-              ],
-            ],
-          );
-        }
+  Future<List<_TripRecord>> _loadTrips() async {
+    final trips = await sl<TripLocalDatasource>().getAllTrips();
+    final records = <_TripRecord>[];
+    for (final trip in trips) {
+      final points = await sl<NavigationLocalDatasource>().getTrackPoints(trip.id);
+      final waypoints = await sl<NavigationLocalDatasource>().getWaypoints(trip.id);
+      records.add(_TripRecord(trip: trip, points: points, waypoints: waypoints));
+    }
+    return records;
+  }
 
-        return Row(
+  Future<void> _refresh() async {
+    final next = _loadTrips();
+    setState(() => _tripsFuture = next);
+    await next;
+  }
+
+  void _showTrip(_TripRecord trip) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF151B28),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.78,
+        maxChildSize: 0.94,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            for (var i = 0; i < metrics.length; i++) ...[
-              Expanded(child: _MetricCard(metric: metrics[i])),
-              if (i < metrics.length - 1) const SizedBox(width: 8),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-enum _MetricColor { primary, secondary, tertiary }
-
-class _TrailMetric {
-  const _TrailMetric({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.colorRole,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final _MetricColor colorRole;
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.metric, this.compact = false});
-
-  final _TrailMetric metric;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = switch (metric.colorRole) {
-      _MetricColor.primary => theme.colorScheme.primary,
-      _MetricColor.secondary => theme.colorScheme.secondary,
-      _MetricColor.tertiary => theme.colorScheme.tertiary,
-    };
-
-    return Card(
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: Padding(
-        padding: EdgeInsets.all(compact ? 12 : 10),
-        child: compact
-            ? Row(
-                children: [
-                  _MetricIcon(icon: metric.icon, color: color, size: 40),
-                  const SizedBox(width: 12),
-                  Expanded(child: _MetricText(metric: metric, color: color)),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _MetricIcon(icon: metric.icon, color: color, size: 34),
-                  const SizedBox(height: 10),
-                  _MetricText(metric: metric, color: color),
-                ],
+            Center(
+              child: Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
-      ),
-    );
-  }
-}
-
-class _MetricIcon extends StatelessWidget {
-  const _MetricIcon({
-    required this.icon,
-    required this.color,
-    required this.size,
-  });
-
-  final IconData icon;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color.withAlpha(28),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-}
-
-class _MetricText extends StatelessWidget {
-  const _MetricText({required this.metric, required this.color});
-
-  final _TrailMetric metric;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          metric.label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            height: 1.15,
-          ),
-        ),
-        const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            metric.value,
-            maxLines: 1,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: theme.colorScheme.onSurface,
-              letterSpacing: -0.3,
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({
-    required this.title,
-    required this.subtitle,
-    this.trailing,
-  });
-
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            const SizedBox(height: 18),
+            Text(
+              trip.trip.name,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
               ),
-            ],
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: 12),
-          trailing!,
-        ],
-      ],
-    );
-  }
-}
-
-class _ElevationCard extends StatelessWidget {
-  const _ElevationCard({
-    required this.lowestPoint,
-    required this.highestPoint,
-  });
-
-  final FlSpot lowestPoint;
-  final FlSpot highestPoint;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      color: colors.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 16, 16, 12),
-        child: Column(
-          children: [
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _dateLabel(trip.trip.startedAt),
+              style: const TextStyle(color: Colors.white60),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
-                _ElevationLegend(
-                  color: colors.tertiary,
-                  label: 'Thấp nhất ${lowestPoint.y.round()} m',
-                ),
-                const SizedBox(width: 16),
-                _ElevationLegend(
-                  color: colors.primary,
-                  label: 'Cao nhất ${highestPoint.y.round()} m',
-                ),
+                _Metric(label: 'Quãng đường', value: '${trip.distanceKm.toStringAsFixed(2)} km'),
+                _Metric(label: 'Thời gian', value: _durationLabel(trip.duration)),
+                _Metric(label: 'Điểm GPS', value: '${trip.points.length}'),
               ],
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 220,
-              child: LineChart(
-                LineChartData(
-                  minX: 0,
-                  maxX: TrailPage._distanceKm,
-                  minY: 1000,
-                  maxY: 3500,
-                  gridData: FlGridData(
-                    show: true,
-                    drawHorizontalLine: true,
-                    drawVerticalLine: true,
-                    horizontalInterval: 500,
-                    verticalInterval: 2.1,
-                    getDrawingHorizontalLine: (_) => FlLine(
-                      color: colors.outlineVariant.withAlpha(90),
-                      strokeWidth: 1,
-                      dashArray: [4, 4],
-                    ),
-                    getDrawingVerticalLine: (_) => FlLine(
-                      color: colors.outlineVariant.withAlpha(45),
-                      strokeWidth: 1,
-                      dashArray: [3, 5],
-                    ),
+            if (trip.points.length >= 2) ...[
+              const SizedBox(height: 18),
+              const _SectionTitle(icon: Icons.route_rounded, text: 'Đường đã ghi'),
+              const SizedBox(height: 8),
+              Container(
+                height: 170,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0D1320),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: CustomPaint(
+                    painter: _TrackPreviewPainter(trip.points),
+                    child: const SizedBox.expand(),
                   ),
-                  borderData: FlBorderData(show: false),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: AxisTitles(
-                      axisNameWidget: Text(
-                        'm',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        interval: 500,
-                        reservedSize: 38,
-                        getTitlesWidget: (value, meta) => SideTitleWidget(
-                          axisSide: meta.axisSide,
-                          space: 6,
-                          child: Text(
-                            value.toInt().toString(),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      axisNameWidget: Text(
-                        'Khoảng cách (km)',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      axisNameSize: 18,
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        interval: 2.1,
-                        reservedSize: 26,
-                        getTitlesWidget: (value, meta) => SideTitleWidget(
-                          axisSide: meta.axisSide,
-                          space: 6,
-                          child: Text(
-                            value == 0 ? '0' : value.toStringAsFixed(1),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  lineTouchData: LineTouchData(
-                    touchSpotThreshold: 18,
-                    touchTooltipData: LineTouchTooltipData(
-                      tooltipRoundedRadius: 12,
-                      tooltipPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      maxContentWidth: 120,
-                      fitInsideHorizontally: true,
-                      fitInsideVertically: true,
-                      getTooltipColor: (_) => colors.inverseSurface,
-                      getTooltipItems: (spots) => spots
-                          .map(
-                            (spot) => LineTooltipItem(
-                              '${spot.x.toStringAsFixed(1)} km\n'
-                              '${spot.y.round()} m',
-                              theme.textTheme.labelMedium!.copyWith(
-                                color: colors.onInverseSurface,
-                                fontWeight: FontWeight.w700,
-                                height: 1.35,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: TrailPage._altitudeData,
-                      isCurved: true,
-                      curveSmoothness: 0.18,
-                      preventCurveOverShooting: true,
-                      gradient: LinearGradient(
-                        colors: [colors.primary, colors.tertiary],
-                      ),
-                      barWidth: 3,
-                      isStrokeCapRound: true,
-                      belowBarData: BarAreaData(
-                        show: true,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            colors.primary.withAlpha(95),
-                            colors.primary.withAlpha(8),
-                          ],
-                        ),
-                      ),
-                      dotData: FlDotData(
-                        show: true,
-                        checkToShowDot: (spot, _) =>
-                            spot.x == lowestPoint.x || spot.x == highestPoint.x,
-                        getDotPainter: (spot, _, __, ___) => FlDotCirclePainter(
-                          radius: 5,
-                          color: spot.x == highestPoint.x
-                              ? colors.primary
-                              : colors.tertiary,
-                          strokeColor: colors.surface,
-                          strokeWidth: 2.5,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
+            ],
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const _SectionTitle(icon: Icons.place_rounded, text: 'Điểm mốc'),
+                const Spacer(),
+                Text('${trip.waypoints.length}', style: const TextStyle(color: Colors.white60)),
+              ],
             ),
+            if (trip.waypoints.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Text('Chưa có điểm mốc trong chuyến này.',
+                    style: TextStyle(color: Colors.white54)),
+              )
+            else
+              ...trip.waypoints.map(_WaypointRow.new),
+            if (trip.photos.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  const _SectionTitle(icon: Icons.photo_library_rounded, text: 'Ảnh kỷ niệm'),
+                  const Spacer(),
+                  Text('${trip.photos.length} ảnh', style: const TextStyle(color: Colors.white60)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 96,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: trip.photos.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) => ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(
+                      File(trip.photos[index].photoPath!),
+                      width: 96,
+                      height: 96,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 96,
+                        color: Colors.white10,
+                        child: const Icon(Icons.broken_image_rounded, color: Colors.white54),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hành trình đã lưu'),
+        actions: [
+          IconButton(
+            tooltip: 'Làm mới',
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<_TripRecord>>(
+        future: _tripsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Không tải được lịch sử chuyến đi: ${snapshot.error}'),
+            );
+          }
+          final trips = snapshot.data ?? const <_TripRecord>[];
+          if (trips.isEmpty) return const _EmptyTrips();
+          final totalKm = trips.fold<double>(0, (sum, trip) => sum + trip.distanceKm);
+          final photoCount = trips.fold<int>(0, (sum, trip) => sum + trip.photos.length);
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              children: [
+                Row(
+                  children: [
+                    _SummaryCard(icon: Icons.route_rounded, label: 'CHUYẾN ĐI', value: '${trips.length}'),
+                    const SizedBox(width: 8),
+                    _SummaryCard(icon: Icons.straighten_rounded, label: 'TỔNG KM', value: totalKm.toStringAsFixed(1)),
+                    const SizedBox(width: 8),
+                    _SummaryCard(icon: Icons.photo_camera_rounded, label: 'KỶ NIỆM', value: '$photoCount'),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'CHUYẾN ĐI CỦA BẠN',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final trip in trips)
+                  _TripCard(record: trip, onTap: () => _showTrip(trip)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TripRecord {
+  _TripRecord({required this.trip, required this.points, required this.waypoints});
+
+  final TripEntity trip;
+  final List<GpsPoint> points;
+  final List<WaypointEntity> waypoints;
+
+  List<WaypointEntity> get photos =>
+      waypoints.where((waypoint) => waypoint.photoPath?.isNotEmpty == true).toList();
+
+  double get distanceKm {
+    if (trip.totalDistanceKm > 0) return trip.totalDistanceKm;
+    var meters = 0.0;
+    const distance = Distance();
+    for (var i = 1; i < points.length; i++) {
+      meters += distance.as(LengthUnit.Meter, points[i - 1].toLatLng(), points[i].toLatLng());
+    }
+    return meters / 1000;
+  }
+
+  Duration get duration {
+    if (points.length > 1) {
+      return points.last.recordedAt.difference(points.first.recordedAt);
+    }
+    return trip.duration ?? Duration.zero;
+  }
+}
+
+class _TripCard extends StatelessWidget {
+  const _TripCard({required this.record, required this.onTap});
+  final _TripRecord record;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = record.trip.endedAt == null;
+    return Card(
+      color: const Color(0xFF171E2B),
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: isActive ? Colors.amberAccent.withAlpha(100) : Colors.white10),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppTheme.safeColor.withAlpha(24),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.hiking_rounded, color: AppTheme.safeColor),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(record.trip.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 3),
+                        Text(_dateLabel(record.trip.startedAt),
+                            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  Icon(isActive ? Icons.pause_circle_outline_rounded : Icons.chevron_right_rounded,
+                      color: isActive ? Colors.amberAccent : Colors.white54),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                children: [
+                  _InlineMetric(icon: Icons.straighten_rounded, value: '${record.distanceKm.toStringAsFixed(2)} km'),
+                  _InlineMetric(icon: Icons.timer_outlined, value: _durationLabel(record.duration)),
+                  _InlineMetric(icon: Icons.place_outlined, value: '${record.waypoints.length} mốc'),
+                  if (record.photos.isNotEmpty)
+                    _InlineMetric(icon: Icons.photo_camera_outlined, value: '${record.photos.length} ảnh'),
+                ],
+              ),
+              if (isActive) ...[
+                const SizedBox(height: 10),
+                const Text('Chuyến đang tạm dừng · mở Bản đồ để tiếp tục hoặc lưu',
+                    style: TextStyle(color: Colors.amberAccent, fontSize: 11)),
+              ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _ElevationLegend extends StatelessWidget {
-  const _ElevationLegend({required this.color, required this.label});
+class _TrackPreviewPainter extends CustomPainter {
+  _TrackPreviewPainter(this.points);
+  final List<GpsPoint> points;
 
-  final Color color;
+  @override
+  void paint(ui.Canvas canvas, ui.Size size) {
+    if (points.length < 2) return;
+    final minLat = points.map((point) => point.latitude).reduce(math.min);
+    final maxLat = points.map((point) => point.latitude).reduce(math.max);
+    final minLon = points.map((point) => point.longitude).reduce(math.min);
+    final maxLon = points.map((point) => point.longitude).reduce(math.max);
+    final latRange = math.max(maxLat - minLat, 0.00001);
+    final lonRange = math.max(maxLon - minLon, 0.00001);
+    const inset = 22.0;
+    final path = ui.Path();
+    for (var i = 0; i < points.length; i++) {
+      final point = points[i];
+      final x = inset + (point.longitude - minLon) / lonRange * (size.width - inset * 2);
+      final y = size.height - inset - (point.latitude - minLat) / latRange * (size.height - inset * 2);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppTheme.safeColor
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+    final start = points.first;
+    final end = points.last;
+    ui.Offset toOffset(GpsPoint point) => ui.Offset(
+          inset + (point.longitude - minLon) / lonRange * (size.width - inset * 2),
+          size.height - inset - (point.latitude - minLat) / latRange * (size.height - inset * 2),
+        );
+    canvas.drawCircle(toOffset(start), 5, Paint()..color = Colors.lightBlueAccent);
+    canvas.drawCircle(toOffset(end), 5, Paint()..color = Colors.redAccent);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TrackPreviewPainter oldDelegate) =>
+      !identical(points, oldDelegate.points);
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.icon, required this.label, required this.value});
+  final IconData icon;
   final String label;
+  final String value;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Row(
-        children: [
-          Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+          decoration: BoxDecoration(
+            color: const Color(0xFF171E2B),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white10),
           ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, color: AppTheme.safeColor, size: 18),
+            const SizedBox(height: 7),
+            Text(value, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+            Text(label, maxLines: 1, style: const TextStyle(color: Colors.white54, fontSize: 9, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      );
 }
 
-enum _WaypointType { start, rest, finish }
-
-class _TrailWaypoint {
-  const _TrailWaypoint({
-    required this.name,
-    required this.type,
-    required this.altitudeMeters,
-    required this.time,
-  });
-
-  final String name;
-  final _WaypointType type;
-  final int altitudeMeters;
-  final String time;
-
-  String get typeLabel => switch (type) {
-        _WaypointType.start => 'Xuất phát',
-        _WaypointType.rest => 'Nghỉ chân',
-        _WaypointType.finish => 'Đích đến',
-      };
-
-  IconData get icon => switch (type) {
-        _WaypointType.start => Icons.flag_rounded,
-        _WaypointType.rest => Icons.local_cafe_rounded,
-        _WaypointType.finish => Icons.emoji_events_rounded,
-      };
-}
-
-class _WaypointTimeline extends StatelessWidget {
-  const _WaypointTimeline({required this.waypoints});
-
-  final List<_TrailWaypoint> waypoints;
-
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
+  final String label;
+  final String value;
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (var index = 0; index < waypoints.length; index++)
-          _WaypointTile(
-            waypoint: waypoints[index],
-            order: index + 1,
-            isLast: index == waypoints.length - 1,
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+        ]),
+      );
 }
 
-class _WaypointTile extends StatelessWidget {
-  const _WaypointTile({
-    required this.waypoint,
-    required this.order,
-    required this.isLast,
-  });
-
-  final _TrailWaypoint waypoint;
-  final int order;
-  final bool isLast;
-
+class _InlineMetric extends StatelessWidget {
+  const _InlineMetric({required this.icon, required this.value});
+  final IconData icon;
+  final String value;
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final accent = switch (waypoint.type) {
-      _WaypointType.start => colors.primary,
-      _WaypointType.rest => colors.tertiary,
-      _WaypointType.finish => colors.secondary,
-    };
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: Colors.white54, size: 15),
+        const SizedBox(width: 5),
+        Text(value, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      ]);
+}
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 40,
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: accent.withAlpha(32),
-                  child: Text(
-                    '$order',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: colors.outlineVariant.withAlpha(120),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              color: colors.surfaceContainerHighest,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: AppTheme.safeColor, size: 18),
+        const SizedBox(width: 7),
+        Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+      ]);
+}
+
+class _WaypointRow extends StatelessWidget {
+  const _WaypointRow(this.waypoint);
+  final WaypointEntity waypoint;
+  @override
+  Widget build(BuildContext context) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(
+          waypoint.category == 'memory' ? Icons.photo_camera_rounded : Icons.place_rounded,
+          color: waypoint.category == 'memory' ? Colors.pinkAccent : Colors.amberAccent,
+        ),
+        title: Text(waypoint.name, style: const TextStyle(color: Colors.white)),
+        subtitle: Text(
+          '${waypoint.position.latitude.toStringAsFixed(5)}, ${waypoint.position.longitude.toStringAsFixed(5)}'
+          '${waypoint.note?.isNotEmpty == true ? ' · ${waypoint.note}' : ''}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        ),
+        trailing: waypoint.photoPath == null
+            ? null
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(File(waypoint.photoPath!), width: 44, height: 44, fit: BoxFit.cover),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: accent.withAlpha(28),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(waypoint.icon, color: accent, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            waypoint.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            waypoint.typeLabel,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: accent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${waypoint.altitudeMeters} m',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          waypoint.time,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+      );
+}
+
+class _EmptyTrips extends StatelessWidget {
+  const _EmptyTrips();
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.route_outlined, color: AppTheme.safeColor, size: 58),
+            const SizedBox(height: 14),
+            const Text('Chưa có hành trình nào',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 7),
+            const Text('Vào Bản đồ, bắt đầu ghi vết rồi lưu chuyến đi để xem lại track và ảnh tại đây.',
+                textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, height: 1.4)),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => context.go('/navigation'),
+              icon: const Icon(Icons.map_rounded),
+              label: const Text('Mở bản đồ'),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ]),
+        ),
+      );
+}
+
+String _dateLabel(DateTime? date) {
+  if (date == null) return 'Chưa có thời gian';
+  final local = date.toLocal();
+  return '${local.day.toString().padLeft(2, '0')}/'
+      '${local.month.toString().padLeft(2, '0')}/${local.year} · '
+      '${local.hour.toString().padLeft(2, '0')}:'
+      '${local.minute.toString().padLeft(2, '0')}';
+}
+
+String _durationLabel(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60);
+  return hours > 0 ? '${hours}h ${minutes}p' : '${minutes} phút';
 }

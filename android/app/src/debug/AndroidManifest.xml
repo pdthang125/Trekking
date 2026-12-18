@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds may use the self-hosted OSM tile server over the local LAN. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

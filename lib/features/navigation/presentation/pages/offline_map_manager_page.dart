@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../data/datasources/offline_tile_store.dart';
 
 /// Màn hình Quản lý Bản đồ Ngoại tuyến (Offline Map Manager)
 /// Cho phép tải trước gạch bản đồ OpenStreetMap về bộ nhớ điện thoại để đi rừng không cần mạng
@@ -12,103 +15,148 @@ class OfflineMapManagerPage extends StatefulWidget {
 }
 
 class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
-  // Dung lượng mẫu
-  final double _usedStorageMb = 113.0;
+  double _usedStorageMb = 0.0;
   final double _maxStorageMb = 500.0;
+  final _tileStore = OfflineTileStore();
 
   // Danh sách các gói bản đồ dã ngoại trọng điểm
   final List<Map<String, dynamic>> _mapPacks = [
     {
-      'id': 'son_tra',
+      'id': 'da_nang',
       'title': 'Bán đảo Sơn Trà & Đỉnh Bàn Cờ',
       'location': 'Đà Nẵng',
-      'sizeMb': 48,
-      'isDownloaded': true,
-      'zoomRange': 'Zoom 10–16',
-      'trailsCount': 6,
+      'isDownloaded': false,
+      'zoomRange': 'Zoom 10–15',
     },
     {
       'id': 'ba_na',
       'title': 'Rừng nguyên sinh Bà Nà - Núi Chúa',
       'location': 'Đà Nẵng',
-      'sizeMb': 65,
-      'isDownloaded': true,
-      'zoomRange': 'Zoom 10–16',
-      'trailsCount': 4,
+      'isDownloaded': false,
+      'zoomRange': 'Zoom 10–15',
     },
     {
       'id': 'hai_van',
       'title': 'Đèo Hải Vân & Vườn QG Bạch Mã',
       'location': 'Đà Nẵng - Huế',
-      'sizeMb': 82,
       'isDownloaded': false,
-      'zoomRange': 'Zoom 10–16',
-      'trailsCount': 8,
-    },
-    {
-      'id': 'ta_nang',
-      'title': 'Cung đường Tà Năng - Phan Dũng',
-      'location': 'Lâm Đồng - Bình Thuận',
-      'sizeMb': 95,
-      'isDownloaded': false,
-      'zoomRange': 'Zoom 10–16',
-      'trailsCount': 3,
-    },
-    {
-      'id': 'bidoup',
-      'title': 'Vườn quốc gia Bidoup - Núi Bà',
-      'location': 'Lạc Dương, Lâm Đồng',
-      'sizeMb': 120,
-      'isDownloaded': false,
-      'zoomRange': 'Zoom 10–16',
-      'trailsCount': 5,
+      'zoomRange': 'Zoom 10–15',
     },
   ];
 
   String? _downloadingId;
+  String? _activePackId;
+  CancelToken? _downloadCancelToken;
   double _downloadProgress = 0.0;
 
-  void _startDownload(String id) {
-    setState(() {
-      _downloadingId = id;
-      _downloadProgress = 0.05;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _refreshStorage();
+  }
 
-    // Giả lập tiến trình tải gạch bản đồ thực tế
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(milliseconds: 300));
-      if (!mounted || _downloadingId != id) return false;
-
-      setState(() {
-        _downloadProgress += 0.15;
-      });
-
-      if (_downloadProgress >= 1.0) {
-        final pack = _mapPacks.firstWhere((p) => p['id'] == id);
-        setState(() {
-          pack['isDownloaded'] = true;
-          _downloadingId = null;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('✅ Đã tải xong bản đồ "${pack['title']}" về máy!'),
-            backgroundColor: AppTheme.safeColor,
-          ),
-        );
-        return false;
+  Future<void> _refreshStorage() async {
+    final bytes = await _tileStore.totalSizeBytes();
+    for (final pack in _mapPacks) {
+      final packId = pack['id'] as String;
+      pack['isDownloaded'] = await _tileStore.isPackAvailable(packId);
+      pack['sizeMb'] = (await _tileStore.packSizeBytes(packId)) / (1024 * 1024);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    var activeId = prefs.getString('active_offline_map_pack');
+    final installed = OfflineTileStore.packs
+        .where((pack) => _mapPacks.any((entry) =>
+            entry['id'] == pack.id && entry['isDownloaded'] == true))
+        .toList();
+    if (!installed.any((pack) => pack.id == activeId)) {
+      activeId = installed.isEmpty ? null : installed.first.id;
+      if (activeId == null) {
+        await prefs.remove('active_offline_map_pack');
+      } else {
+        await prefs.setString('active_offline_map_pack', activeId);
       }
-      return true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _usedStorageMb = bytes / (1024 * 1024);
+      _activePackId = activeId;
     });
   }
 
-  void _deletePack(String id) {
-    final pack = _mapPacks.firstWhere((p) => p['id'] == id);
+  @override
+  void dispose() {
+    _downloadCancelToken?.cancel('Page closed');
+    _tileStore.dispose();
+    super.dispose();
+  }
+
+  Future<void> _startDownload(String id) async {
+    final pack = OfflineTileStore.packs.firstWhere((item) => item.id == id);
+    final count = pack.tileCount;
+    if (count > 2500) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gói vượt giới hạn 2.500 tile cho bản demo.')),
+      );
+      return;
+    }
+    final token = CancelToken();
     setState(() {
-      pack['isDownloaded'] = false;
+      _downloadingId = id;
+      _downloadProgress = 0;
+      _downloadCancelToken = token;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Đã xoá bộ nhớ đệm "${pack['title']}"')),
-    );
+    try {
+      await _tileStore.downloadPack(
+        pack,
+        cancelToken: token,
+        onProgress: (completed, total) {
+          if (!mounted) return;
+          setState(() => _downloadProgress = total == 0 ? 0 : completed / total);
+        },
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('active_offline_map_pack', id);
+      _activePackId = id;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Đã lưu ${pack.name} để dùng offline.')),
+      );
+    } on DioException catch (error) {
+      if (!CancelToken.isCancel(error) && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Không tải được tile từ tile server: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi tải bản đồ: $error')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _downloadingId = null;
+          _downloadCancelToken = null;
+        });
+        await _refreshStorage();
+      }
+    }
+  }
+
+  Future<void> _deletePack(String id) async {
+    await _tileStore.deletePack(id);
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString('active_offline_map_pack') == id) {
+      await prefs.remove('active_offline_map_pack');
+    }
+    await _refreshStorage();
+  }
+
+  Future<void> _selectPack(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('active_offline_map_pack', id);
+    if (mounted) setState(() => _activePackId = id);
   }
 
   @override
@@ -222,7 +270,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Giới hạn tối đa 500 MB để bảo vệ bộ nhớ máy. Bản đồ cũ sẽ tự động xoá nếu đầy.',
+            'Tile được tải từ máy chủ OSM tự host của đồ án. Chỉ lưu 3 vùng demo, zoom 10–15; tải tile không gọi máy chủ OSM công khai.',
             style: TextStyle(color: Color(0xFFB0BAC9), fontSize: 12),
           ),
         ],
@@ -233,6 +281,12 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
   Widget _buildMapPackCard(Map<String, dynamic> pack) {
     final isDownloaded = pack['isDownloaded'] as bool;
     final isDownloading = _downloadingId == pack['id'];
+    final definition = OfflineTileStore.packs
+        .firstWhere((item) => item.id == pack['id']);
+    final sizeMb = pack['sizeMb'] as double? ?? 0;
+    final packDetails = isDownloaded
+        ? '${pack['location']} · ${pack['zoomRange']} · ${sizeMb.toStringAsFixed(1)} MB'
+        : '${pack['location']} · ${pack['zoomRange']} · ${definition.tileCount} tile';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -278,7 +332,7 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${pack['location']} · ${pack['trailsCount']} cung đường · ${pack['sizeMb']} MB · ${pack['zoomRange']}',
+                      packDetails,
                       style: const TextStyle(fontSize: 12, color: Color(0xFFB0BAC9)),
                     ),
                   ],
@@ -299,8 +353,18 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Đang tải gạch bản đồ: ${(_downloadProgress * 100).toInt()}%...',
+              'Đang tải tile từ server: ${(_downloadProgress * 100).toInt()}% '
+              '(${(_downloadProgress * definition.tileCount).floor()}/${definition.tileCount})',
               style: const TextStyle(color: AppTheme.safeColor, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _downloadCancelToken?.cancel('Cancelled by user'),
+                icon: const Icon(Icons.close_rounded, size: 16),
+                label: const Text('Hủy tải'),
+                style: TextButton.styleFrom(foregroundColor: Colors.white70),
+              ),
             ),
           ] else ...[
             Row(
@@ -320,6 +384,22 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: _activePackId == pack['id']
+                        ? null
+                        : () => _selectPack(pack['id'] as String),
+                    icon: Icon(
+                      _activePackId == pack['id']
+                          ? Icons.check_circle_rounded
+                          : Icons.map_outlined,
+                      size: 16,
+                    ),
+                    tooltip: _activePackId == pack['id']
+                        ? 'Gói bản đồ đang dùng'
+                        : 'Dùng gói bản đồ này',
+                    color: AppTheme.safeColor,
+                  ),
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.delete_outline_rounded, color: Colors.white54, size: 20),
@@ -329,7 +409,9 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                 ] else ...[
                   const Spacer(),
                     ElevatedButton.icon(
-                      onPressed: () => _startDownload(pack['id'] as String),
+                      onPressed: _downloadingId == null
+                          ? () => _startDownload(pack['id'] as String)
+                          : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2B354B),
                         foregroundColor: Colors.white,
@@ -337,7 +419,10 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                     icon: const Icon(Icons.download_rounded, size: 16),
-                    label: Text('Tải về (${pack['sizeMb']} MB)', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    label: Text(
+                      'Tải tile (${definition.tileCount})',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ],

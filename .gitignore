@@ -69,6 +69,7 @@ assets/models/*.onnx
 
 # ─── Offline Map Tiles (very large) ─────────────────────────
 assets/maps/*.mbtiles
+deploy/maps/data/
 
 # ─── OS ──────────────────────────────────────────────────────
 .DS_Store

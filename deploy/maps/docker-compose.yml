@@ -1,0 +1,38 @@
+services:
+  osmium:
+    build:
+      context: ./osmium
+    profiles: ["prepare"]
+    volumes:
+      - ./data:/data
+    command:
+      - extract
+      - --bbox=107.8,15.7,109.0,17.8
+      - --strategy=smart
+      - --output=/data/central-vietnam.osm.pbf
+      - /data/vietnam-latest.osm.pbf
+
+  import:
+    image: overv/openstreetmap-tile-server:latest
+    profiles: ["prepare"]
+    shm_size: 2gb
+    volumes:
+      - ./data/central-vietnam.osm.pbf:/data/region.osm.pbf:ro
+      - osm-database:/data/database
+      - osm-tiles:/data/tiles
+    command: import
+
+  tiles:
+    image: overv/openstreetmap-tile-server:latest
+    restart: unless-stopped
+    shm_size: 2gb
+    ports:
+      - "8080:80"
+    volumes:
+      - osm-database:/data/database
+      - osm-tiles:/data/tiles
+    command: run
+
+volumes:
+  osm-database:
+  osm-tiles:
