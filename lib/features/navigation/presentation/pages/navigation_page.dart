@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +17,8 @@ import 'package:flutter_compass/flutter_compass.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/navigation_entities.dart';
+import '../../domain/gpx_route.dart';
+import '../../domain/off_route_monitor.dart';
 import '../widgets/waypoint_dialog.dart';
 
 // ─── Kết quả tìm kiếm địa điểm (Nominatim) ─────────────────────────────────
@@ -78,6 +83,10 @@ class _NavigationPageState extends State<NavigationPage>
   /// Mặc định bật chế độ Đà Nẵng để tránh bị máy ảo Android kéo sang Mountain View
   bool _useMockDaNang = true;
   bool _isTopographicMap = false;
+  GpxRoute? _gpxRoute;
+  List<LatLng>? _gpxCoordinates;
+  bool _showGpxInfo = true;
+  final _offRouteMonitor = OffRouteMonitor();
   int _mockStepIndex = 0;
 
   // ── GPS / Vị trí ──────────────────────────────────────────────────────────
@@ -92,6 +101,7 @@ class _NavigationPageState extends State<NavigationPage>
   // ── La bàn số ─────────────────────────────────────────────────────────────
   StreamSubscription<CompassEvent>? _compassSub;
   double? _heading;
+  bool? _compassCompactOverride;
 
   // ── Ghi vết (Track Recording) ─────────────────────────────────────────────
   bool _isTracking = false;
@@ -173,6 +183,7 @@ class _NavigationPageState extends State<NavigationPage>
   Future<void> _toggleLocationMode() async {
     // Đang ở Demo → chuyển sang GPS thực
     if (_useMockDaNang) {
+      _offRouteMonitor.reset();
       setState(() {
         _useMockDaNang = false;
       });
@@ -191,6 +202,7 @@ class _NavigationPageState extends State<NavigationPage>
     // Đang ở GPS thực → chuyển về Demo
     setState(() {
       _useMockDaNang = true;
+      _offRouteMonitor.reset();
       _currentPosition = _defaultCenter;
       _currentAltitude = 621.0;
       _currentSpeed = 0.0;
@@ -255,6 +267,15 @@ class _NavigationPageState extends State<NavigationPage>
         position.latitude,
         position.longitude,
       );
+      if (!_isValidGpsCoordinate(newPosition)) {
+        throw const FormatException('GPS returned invalid coordinates.');
+      }
+      final offRouteTransition = _offRouteMonitor.update(
+        routePoints: _gpxCoordinates,
+        position: newPosition,
+        accuracyMeters: position.accuracy,
+        isTracking: _isTracking && !_useMockDaNang,
+      );
 
       setState(() {
         _currentPosition = newPosition;
@@ -271,6 +292,7 @@ class _NavigationPageState extends State<NavigationPage>
 
       // Di chuyển bản đồ đến vị trí thực
       _mapController.move(newPosition, 16.5);
+      _showOffRouteTransition(offRouteTransition);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -285,6 +307,7 @@ class _NavigationPageState extends State<NavigationPage>
       );
     } catch (e) {
       if (!mounted) return;
+      _offRouteMonitor.reset();
 
       // Không giả vờ đang dùng GPS nếu không lấy được tọa độ
       setState(() {
@@ -363,6 +386,21 @@ class _NavigationPageState extends State<NavigationPage>
           pos.latitude,
           pos.longitude,
         );
+        if (!_isValidGpsCoordinate(newLatLng)) {
+          _offRouteMonitor.update(
+            routePoints: _gpxCoordinates,
+            position: newLatLng,
+            accuracyMeters: pos.accuracy,
+            isTracking: _isTracking,
+          );
+          return;
+        }
+        final offRouteTransition = _offRouteMonitor.update(
+          routePoints: _gpxCoordinates,
+          position: newLatLng,
+          accuracyMeters: pos.accuracy,
+          isTracking: _isTracking,
+        );
 
         // Tính khoảng cách tích lũy khi đang ghi vết
         if (_isTracking) {
@@ -390,11 +428,14 @@ class _NavigationPageState extends State<NavigationPage>
             _mapController.camera.zoom,
           );
         }
+        _showOffRouteTransition(offRouteTransition);
       },
       onError: (error) {
         debugPrint('GPS stream error: $error');
+        _offRouteMonitor.invalidateGpsFix();
 
         if (mounted) {
+          setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('❌ Lỗi luồng GPS: $error'),
@@ -407,6 +448,27 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   /// Lắng nghe cảm biến la bàn của thiết bị
+  bool _isValidGpsCoordinate(LatLng position) =>
+      position.latitude.isFinite &&
+      position.longitude.isFinite &&
+      position.latitude >= -90 &&
+      position.latitude <= 90 &&
+      position.longitude >= -180 &&
+      position.longitude <= 180;
+
+  void _showOffRouteTransition(OffRouteTransition transition) {
+    if (!mounted || transition != OffRouteTransition.returnedToRoute) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Bạn đã quay lại tuyến trekking.'),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 3),
+        ),
+      );
+  }
+
   void _startCompass() {
     _compassSub = FlutterCompass.events?.listen(
       (CompassEvent event) {
@@ -440,6 +502,7 @@ class _NavigationPageState extends State<NavigationPage>
   // ─────────────────────────────────────────────────────────────────────────
 
   void _toggleTracking() {
+    _offRouteMonitor.reset();
     setState(() {
       _isTracking = !_isTracking;
 
@@ -923,6 +986,137 @@ class _NavigationPageState extends State<NavigationPage>
     return 2 * r * math.asin(math.sqrt(x));
   }
 
+  Future<void> _importGpxRoute() async {
+    FilePickerResult? result;
+    try {
+      result = await FilePicker.platform.pickFiles(
+        // Android's MimeTypeMap may not know the GPX extension and FilePicker
+        // then rejects the resulting empty custom MIME filter. Validate the
+        // selected filename below instead of relying on that native filter.
+        type: FileType.any,
+        withData: false,
+        withReadStream: true,
+      );
+    } on PlatformException catch (error, stackTrace) {
+      debugPrint('GPX picker failed: $error\n$stackTrace');
+      _showGpxImportError(
+        'Could not open the Android file picker (${error.code}): '
+        '${error.message ?? 'unknown platform error'}',
+      );
+      return;
+    } catch (error, stackTrace) {
+      debugPrint('GPX picker failed: $error\n$stackTrace');
+      _showGpxImportError('Could not open the file picker: $error');
+      return;
+    }
+
+    // A cancelled picker is not an import failure and must not alter the
+    // currently displayed GPX route.
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.single;
+    if (!file.name.toLowerCase().endsWith('.gpx')) {
+      _showGpxImportError('The selected file is not a .gpx file.');
+      return;
+    }
+
+    late final List<int> bytes;
+    try {
+      bytes = await _readPickedGpx(file);
+    } on FileSystemException catch (error, stackTrace) {
+      debugPrint('GPX file read failed: $error\n$stackTrace');
+      _showGpxImportError('Could not read the selected file: ${error.message}');
+      return;
+    } catch (error, stackTrace) {
+      debugPrint('GPX file read failed: $error\n$stackTrace');
+      _showGpxImportError('Could not read the selected file: $error');
+      return;
+    }
+    if (bytes.isEmpty) {
+      _showGpxImportError('The selected GPX file is empty.');
+      return;
+    }
+
+    late final String source;
+    try {
+      source = GpxRoute.decodeBytes(bytes);
+    } on FormatException catch (error, stackTrace) {
+      debugPrint('GPX text decoding failed: $error\n$stackTrace');
+      _showGpxImportError('Could not decode GPX text: ${error.message}');
+      return;
+    }
+
+    late final GpxRoute route;
+    try {
+      route = GpxRoute.parse(source, fallbackName: file.name);
+    } on FormatException catch (error, stackTrace) {
+      debugPrint('GPX parse failed: $error\n$stackTrace');
+      _showGpxImportError('Invalid GPX file: ${error.message}');
+      return;
+    } catch (error, stackTrace) {
+      debugPrint('Unexpected GPX parser failure: $error\n$stackTrace');
+      _showGpxImportError('GPX parser failed: $error');
+      return;
+    }
+
+    if (!mounted) return;
+    final points = route.points.map((point) => point.position).toList();
+    _offRouteMonitor.reset();
+    setState(() {
+      _gpxRoute = route;
+      _gpxCoordinates = List.unmodifiable(points);
+      _showGpxInfo = true;
+    });
+
+    try {
+      if (points.length == 1) {
+        _mapController.move(points.single, 16);
+      } else {
+        _mapController.fitCamera(
+          CameraFit.bounds(
+            bounds: LatLngBounds.fromPoints(points),
+            padding: const EdgeInsets.all(72),
+          ),
+        );
+      }
+    } catch (error, stackTrace) {
+      debugPrint('GPX imported but camera fit failed: $error\n$stackTrace');
+      _showGpxImportError('GPX loaded, but the map could not zoom to it.');
+    }
+  }
+
+  Future<List<int>> _readPickedGpx(PlatformFile file) async {
+    if (file.bytes != null) return file.bytes!;
+
+    final stream = file.readStream;
+    if (stream != null) {
+      final builder = BytesBuilder(copy: false);
+      await for (final chunk in stream) {
+        builder.add(chunk);
+      }
+      return builder.takeBytes();
+    }
+
+    // FilePicker's Android implementation caches SAF content URIs into its
+    // app cache and exposes that cached path here. Never treat the URI itself
+    // as an ordinary filesystem path.
+    final path = file.path;
+    if (path != null && path.isNotEmpty) {
+      return File(path).readAsBytes();
+    }
+
+    throw const FileSystemException(
+      'FilePicker returned no bytes, stream, or cached file path.',
+    );
+  }
+
+  void _showGpxImportError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   double _deg2rad(double deg) => deg * math.pi / 180;
 
   double _bearing(LatLng from, LatLng to) {
@@ -1045,6 +1239,19 @@ class _NavigationPageState extends State<NavigationPage>
   Widget build(BuildContext context) {
     final hasRoute = _routePoints.length >= 2;
     final hasTrack = _trackPoints.length >= 2;
+    final gpxRoute = _gpxRoute;
+    final gpxPoints = gpxRoute?.points ?? const <GpxRoutePoint>[];
+    final gpxElevations = gpxRoute?.elevations.toList() ?? const <double>[];
+    final minimumGpxElevation =
+        gpxElevations.isEmpty ? null : gpxElevations.reduce(math.min).round();
+    final maximumGpxElevation =
+        gpxElevations.isEmpty ? null : gpxElevations.reduce(math.max).round();
+    final isCompassCompact =
+        _compassCompactOverride ?? (gpxRoute != null && _showGpxInfo);
+    final compassWidth = isCompassCompact ? 94.0 : 82.0;
+    final gpxInfoMaxWidth =
+        (MediaQuery.sizeOf(context).width - 100 - compassWidth)
+            .clamp(110.0, 250.0);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -1103,6 +1310,18 @@ class _NavigationPageState extends State<NavigationPage>
                   ],
                 ),
 
+              // Imported GPX route stays separate from route and live track.
+              if (gpxPoints.length >= 2)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: gpxPoints.map((point) => point.position).toList(),
+                      strokeWidth: 5,
+                      color: Colors.amberAccent,
+                    ),
+                  ],
+                ),
+
               // Accuracy circle
               if (_currentAccuracy != null)
                 CircleLayer(
@@ -1157,6 +1376,33 @@ class _NavigationPageState extends State<NavigationPage>
                       height: 48,
                       child: const _DestinationMarker(),
                     ),
+                  ],
+                ),
+
+              if (gpxPoints.isNotEmpty)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: gpxPoints.first.position,
+                      width: 64,
+                      height: 44,
+                      child: _GpxEndpointMarker(
+                        label: 'START',
+                        color: Colors.greenAccent.shade700,
+                        icon: Icons.flag_rounded,
+                      ),
+                    ),
+                    if (gpxPoints.length > 1)
+                      Marker(
+                        point: gpxPoints.last.position,
+                        width: 64,
+                        height: 44,
+                        child: const _GpxEndpointMarker(
+                          label: 'END',
+                          color: Colors.redAccent,
+                          icon: Icons.sports_score_rounded,
+                        ),
+                      ),
                   ],
                 ),
 
@@ -1231,6 +1477,135 @@ class _NavigationPageState extends State<NavigationPage>
               ),
             ),
           ),
+
+          if (gpxRoute != null && (_showGpxInfo || _offRouteMonitor.isOffRoute))
+            Positioned(
+              top: 100,
+              left: 64,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: gpxInfoMaxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_showGpxInfo)
+                      Container(
+                        width: 250,
+                        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xF2161C2A),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.amberAccent.withAlpha(150),
+                          ),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black38, blurRadius: 8),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.route_rounded,
+                                  color: Colors.amberAccent,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    gpxRoute.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Close route information',
+                                  visualDensity: VisualDensity.compact,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 30,
+                                    height: 30,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white70,
+                                    size: 18,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _showGpxInfo = false),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 5,
+                              children: [
+                                _GpxInfoValue(
+                                  icon: Icons.straighten_rounded,
+                                  text:
+                                      '${gpxRoute.distanceKm.toStringAsFixed(2)} km',
+                                ),
+                                _GpxInfoValue(
+                                  icon: Icons.place_outlined,
+                                  text: '${gpxRoute.points.length} points',
+                                ),
+                                _GpxInfoValue(
+                                  icon: Icons.terrain_rounded,
+                                  text: minimumGpxElevation == null
+                                      ? 'Elevation unavailable'
+                                      : '$minimumGpxElevation–'
+                                          '$maximumGpxElevation m',
+                                ),
+                              ],
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.redAccent.shade100,
+                                  visualDensity: VisualDensity.compact,
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                ),
+                                onPressed: () => setState(() {
+                                  _gpxRoute = null;
+                                  _gpxCoordinates = null;
+                                  _offRouteMonitor.reset();
+                                  _showGpxInfo = true;
+                                }),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 16,
+                                ),
+                                label: const Text('Clear GPX'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (_isTracking && _offRouteMonitor.isOffRoute)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _OffRouteAlertBanner(
+                          distanceMeters:
+                              _offRouteMonitor.distanceToRouteMeters,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
 
           // 2. TOP BAR (search + info)
           // ═══════════════════════════════════════════
@@ -1503,6 +1878,34 @@ class _NavigationPageState extends State<NavigationPage>
                       ),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Material(
+                    color: const Color(0xFF161C2A).withAlpha(242),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Tooltip(
+                      message: 'Import GPX route',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: _importGpxRoute,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white24),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black38, blurRadius: 8),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.file_open_rounded,
+                            color: Colors.amberAccent,
+                            size: 21,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1512,10 +1915,29 @@ class _NavigationPageState extends State<NavigationPage>
           Positioned(
             top: 100,
             right: 12,
-            child: _CompassIndicator(
-              heading: _heading,
-              direction:
-                  _heading == null ? '--' : _bearingToCardinal(_heading!),
+            child: Tooltip(
+              message: isCompassCompact
+                  ? 'Tap to expand compass'
+                  : 'Tap to compact compass',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() {
+                  _compassCompactOverride = !isCompassCompact;
+                }),
+                child: isCompassCompact
+                    ? _CompactCompassIndicator(
+                        heading: _heading,
+                        direction: _heading == null
+                            ? '--'
+                            : _bearingToCardinal(_heading!),
+                      )
+                    : _CompassIndicator(
+                        heading: _heading,
+                        direction: _heading == null
+                            ? '--'
+                            : _bearingToCardinal(_heading!),
+                      ),
+              ),
             ),
           ),
 
@@ -1796,6 +2218,177 @@ class _NavigationPageState extends State<NavigationPage>
 }
 
 // ─── Digital Compass ────────────────────────────────────────────────────────
+
+class _OffRouteAlertBanner extends StatelessWidget {
+  const _OffRouteAlertBanner({required this.distanceMeters});
+
+  final double? distanceMeters;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 250,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xF2A52222),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.redAccent.shade100),
+          boxShadow: const [
+            BoxShadow(color: Colors.black38, blurRadius: 8),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 19,
+                ),
+                SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'Bạn đang đi lệch khỏi tuyến đường!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              distanceMeters == null
+                  ? 'GPS chưa đủ chính xác để cập nhật khoảng cách.'
+                  : 'Cách tuyến GPX gần nhất: '
+                      '${distanceMeters!.toStringAsFixed(0)} m',
+              style: const TextStyle(color: Colors.white, fontSize: 11),
+            ),
+          ],
+        ),
+      );
+}
+
+class _GpxInfoValue extends StatelessWidget {
+  const _GpxInfoValue({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white60, size: 13),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: const TextStyle(color: Colors.white70, fontSize: 10),
+          ),
+        ],
+      );
+}
+
+class _GpxEndpointMarker extends StatelessWidget {
+  const _GpxEndpointMarker({
+    required this.label,
+    required this.color,
+    required this.icon,
+  });
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xE0161C2A),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: color),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Icon(icon, color: color, size: 20),
+        ],
+      );
+}
+
+class _CompactCompassIndicator extends StatelessWidget {
+  const _CompactCompassIndicator({
+    required this.heading,
+    required this.direction,
+  });
+
+  final double? heading;
+  final String direction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 94,
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161C2A).withAlpha(242),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white24),
+          boxShadow: const [
+            BoxShadow(color: Colors.black38, blurRadius: 8),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Transform.rotate(
+              angle: -(heading ?? 0) * math.pi / 180,
+              child: const Icon(
+                Icons.navigation_rounded,
+                color: Colors.redAccent,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  heading == null ? '--°' : '${heading!.round()}°',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+                Text(
+                  direction,
+                  style: const TextStyle(
+                    color: AppTheme.safeColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}
 
 class _CompassIndicator extends StatelessWidget {
   final double? heading;
