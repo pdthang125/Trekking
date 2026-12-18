@@ -1,242 +1,274 @@
-import 'dart:math' as math;
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../domain/gpx_route.dart';
+import 'terrain.dart';
 
 typedef TileDownloadProgress = void Function(int completed, int total);
+typedef TileAddress = ({int z, int x, int y});
 
 class OfflineMapPack {
-  const OfflineMapPack({
-    required this.id,
-    required this.name,
-    required this.bounds,
-    required this.minZoom,
-    required this.maxZoom,
-  });
+  const OfflineMapPack(
+      {required this.id,
+      required this.name,
+      required this.bounds,
+      this.minZoom = 10,
+      this.maxZoom = 14,
+      Set<TileAddress>? corridor})
+      : _corridor = corridor;
 
+  factory OfflineMapPack.region(List<double> bounds) => OfflineMapPack(
+        id: _id('region', jsonEncode(bounds)),
+        name:
+            'Vùng ${bounds[1].toStringAsFixed(3)}°, ${bounds[0].toStringAsFixed(3)}°',
+        bounds: bounds,
+      );
+
+  factory OfflineMapPack.corridor(GpxRoute route) {
+    final tiles = <TileAddress>{};
+    var west = 180.0, east = -180.0, south = 90.0, north = -90.0;
+    for (final segment in route.segments) {
+      for (var i = 0; i < segment.length; i++) {
+        final a = segment[math.max(0, i - 1)], b = segment[i];
+        west = math.min(west, b.longitude);
+        east = math.max(east, b.longitude);
+        south = math.min(south, b.latitude);
+        north = math.max(north, b.latitude);
+        if (east - west > 180 || south < -85 || north > 85) {
+          throw const FormatException('Tuyến vượt phạm vi bản đồ.');
+        }
+        // Cover each short subsegment plus at least 500 m on each side,
+        // including the interior of long GPX legs with sparse vertices.
+        final steps = math.max(1, (const Distance()(a, b) / 400).ceil());
+        for (var k = 0; k <= steps; k++) {
+          final lat = a.latitude + (b.latitude - a.latitude) * k / steps;
+          final lon = a.longitude + (b.longitude - a.longitude) * k / steps;
+          const dy = 710 / 110000;
+          final dx = dy / math.cos(lat * math.pi / 180);
+          _addBounds(tiles, [lon - dx, lat - dy, lon + dx, lat + dy], 10, 14);
+        }
+      }
+    }
+    return OfflineMapPack(
+        id: _id('route', jsonEncode(_encode(tiles))),
+        name: 'Hành lang · ${route.name}',
+        bounds: [west, south, east, north],
+        corridor: tiles);
+  }
+
+  static String _id(String type, String value) =>
+      '${type}_${const Uuid().v5(Namespace.url.value, value)}';
+  static const limit = 2500;
   final String id;
   final String name;
-  // west, south, east, north
   final List<double> bounds;
   final int minZoom;
   final int maxZoom;
-
-  int get tileCount {
-    var count = 0;
-    for (var zoom = minZoom; zoom <= maxZoom; zoom++) {
-      final west = _x(bounds[0], zoom);
-      final east = _x(bounds[2], zoom);
-      final north = _y(bounds[3], zoom);
-      final south = _y(bounds[1], zoom);
-      count += (east - west + 1) * (south - north + 1);
-    }
-    return count;
+  final Set<TileAddress>? _corridor;
+  Set<TileAddress> get tiles {
+    if (_corridor != null) return _corridor;
+    final result = <TileAddress>{};
+    _addBounds(result, bounds, minZoom, maxZoom);
+    return result;
   }
 
-  static int _x(double longitude, int zoom) =>
-      (((longitude + 180) / 360) * (1 << zoom)).floor();
+  int get tileCount => tiles.length;
+  static void _addBounds(
+      Set<TileAddress> result, List<double> bounds, int min, int max) {
+    if (bounds[0] > bounds[2] ||
+        bounds[1] > bounds[3] ||
+        bounds[0] < -180 ||
+        bounds[2] > 180 ||
+        bounds[1] < -85.0511 ||
+        bounds[3] > 85.0511) {
+      throw const FormatException('Vùng nằm ngoài phạm vi hỗ trợ.');
+    }
+    for (var z = max; z >= min; z--) {
+      final size = 1 << z;
+      int x(double lon) =>
+          ((lon + 180) / 360 * size).floor().clamp(0, size - 1);
+      int y(double lat) {
+        final rad = lat * math.pi / 180;
+        return ((1 - math.log(math.tan(rad) + 1 / math.cos(rad)) / math.pi) /
+                2 *
+                size)
+            .floor()
+            .clamp(0, size - 1);
+      }
 
-  static int _y(double latitude, int zoom) {
-    final lat = latitude.clamp(-85.0511, 85.0511) * math.pi / 180;
-    final mercator = math.log(math.tan(lat) + 1 / math.cos(lat));
-    return ((1 - mercator / math.pi) / 2 * (1 << zoom)).floor();
+      final x1 = x(bounds[0]),
+          x2 = x(bounds[2]),
+          y1 = y(bounds[3]),
+          y2 = y(bounds[1]);
+      for (var tx = x1; tx <= x2; tx++) {
+        for (var ty = y1; ty <= y2; ty++) {
+          result.add((z: z, x: tx, y: ty));
+          if (result.length > limit)
+            throw const FormatException(
+                'Quá 2.500 tile. Hãy thu nhỏ vùng tải.');
+        }
+      }
+    }
+  }
+
+  static List<List<int>> _encode(Set<TileAddress> tiles) => [
+        for (final t in tiles) [t.z, t.x, t.y]
+      ];
+  String serialize() => jsonEncode({
+        'name': name,
+        'bounds': bounds,
+        if (_corridor != null) 'tiles': _encode(_corridor)
+      });
+  factory OfflineMapPack.read(String id, String source) {
+    final json = jsonDecode(source) as Map<String, dynamic>;
+    final tiles = json['tiles'] as List?;
+    return OfflineMapPack(
+        id: id,
+        name: json['name'] as String,
+        bounds: (json['bounds'] as List).cast<double>(),
+        corridor: tiles == null
+            ? null
+            : {
+                for (final t in tiles.cast<List<dynamic>>())
+                  (z: t[0] as int, x: t[1] as int, y: t[2] as int),
+              });
   }
 }
 
 class OfflineTileStore {
-  OfflineTileStore({Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 10),
-                receiveTimeout: const Duration(seconds: 15),
-                headers: const {
-                  'User-Agent': 'TrekGuard/1.0 (com.vku.trekguard)',
-                },
-              ),
-            );
-
-  static const List<OfflineMapPack> packs = [
+  OfflineTileStore({Dio? dio, Directory? directory})
+      : _directory = directory,
+        _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 12),
+              receiveTimeout: const Duration(seconds: 20),
+              headers: const {
+                'User-Agent': 'TrekGuard/1.0 (com.example.trekguard_ai)'
+              },
+            ));
+  static const packs = [
     OfflineMapPack(
-      id: 'da_nang',
-      name: 'Đà Nẵng & Sơn Trà',
-      bounds: [108.00, 15.95, 108.32, 16.25],
-      minZoom: 10,
-      maxZoom: 15,
-    ),
+        id: 'da_nang',
+        name: 'Đà Nẵng & Sơn Trà',
+        bounds: [108.00, 15.95, 108.32, 16.25]),
     OfflineMapPack(
-      id: 'ba_na',
-      name: 'Bà Nà – Núi Chúa',
-      bounds: [107.92, 15.95, 108.12, 16.12],
-      minZoom: 10,
-      maxZoom: 15,
-    ),
+        id: 'ba_na',
+        name: 'Bà Nà – Núi Chúa',
+        bounds: [107.92, 15.95, 108.12, 16.12]),
     OfflineMapPack(
-      id: 'hai_van',
-      name: 'Đèo Hải Vân',
-      bounds: [107.98, 16.15, 108.20, 16.32],
-      minZoom: 10,
-      maxZoom: 15,
-    ),
+        id: 'hai_van',
+        name: 'Đèo Hải Vân',
+        bounds: [107.98, 16.15, 108.20, 16.32]),
   ];
-
-  static const tileServerTemplate = String.fromEnvironment(
-    'MAP_TILE_SERVER_URL',
-    defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  );
-
-  static const fallbackTileServerTemplate =
-      'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
-
+  // Public OSM is for interactive viewing only. Never use it for prefetch.
+  static const tileServerTemplate =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const terrainTemplate =
+      'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   final Dio _dio;
-
+  final Directory? _directory;
   Future<Directory> get root async {
-    final app = await getApplicationSupportDirectory();
-    final directory = Directory('${app.path}/offline_map_tiles/osm');
-    await directory.create(recursive: true);
-    return directory;
+    final dir = _directory ??
+        Directory(
+            '${(await getApplicationSupportDirectory()).path}/offline_map_tiles/terrain');
+    return dir.create(recursive: true);
   }
 
-  Future<int> packSizeBytes(String packId) async {
-    final dir = Directory('${(await root).path}/$packId');
-    if (!await dir.exists()) return 0;
-    var total = 0;
-    await for (final entity in dir.list(recursive: true, followLinks: false)) {
-      if (entity is File) total += await entity.length();
-    }
-    return total;
+  static bool _valid(String id) => RegExp(r'^[a-z0-9_-]+$').hasMatch(id);
+  Future<Directory> _dir(String id) async {
+    if (!_valid(id)) throw ArgumentError.value(id);
+    return Directory('${(await root).path}/$id');
   }
 
-  Future<bool> isPackAvailable(String packId) async =>
-      await File('${(await root).path}/$packId/.complete').exists();
-
-  Future<List<OfflineMapPack>> availablePacks() async {
-    final available = <OfflineMapPack>[];
-    for (final pack in packs) {
-      if (await isPackAvailable(pack.id)) available.add(pack);
-    }
-    return available;
-  }
-
-  Future<int> totalSizeBytes() async {
-    var total = 0;
-    for (final pack in packs) {
-      total += await packSizeBytes(pack.id);
-    }
-    return total;
-  }
-
-  Future<void> deletePack(String packId) async {
-    final directory = Directory('${(await root).path}/$packId');
-    if (await directory.exists()) await directory.delete(recursive: true);
-  }
-
-  Future<void> downloadPack(
-    OfflineMapPack pack, {
-    required CancelToken cancelToken,
-    required TileDownloadProgress onProgress,
-  }) async {
-    final rootDirectory = await root;
-    final packDirectory = Directory('${rootDirectory.path}/${pack.id}');
-    await packDirectory.create(recursive: true);
-    final completionMarker = File('${packDirectory.path}/.complete');
-    if (await completionMarker.exists()) await completionMarker.delete();
-    final tiles = <({int z, int x, int y})>[];
-    for (var z = pack.minZoom; z <= pack.maxZoom; z++) {
-      final minX = OfflineMapPack._x(pack.bounds[0], z);
-      final maxX = OfflineMapPack._x(pack.bounds[2], z);
-      final minY = OfflineMapPack._y(pack.bounds[3], z);
-      final maxY = OfflineMapPack._y(pack.bounds[1], z);
-      for (var x = minX; x <= maxX; x++) {
-        for (var y = minY; y <= maxY; y++) {
-          tiles.add((z: z, x: x, y: y));
-        }
+  Future<List<OfflineMapPack>> allPacks() async {
+    final result = packs.toList();
+    await for (final dir in (await root).list(followLinks: false)) {
+      if (dir is! Directory) continue;
+      final id = dir.uri.pathSegments.where((p) => p.isNotEmpty).last;
+      if (!_valid(id) || result.any((p) => p.id == id)) continue;
+      final file = File('${dir.path}/pack.json');
+      if (!await file.exists()) continue;
+      try {
+        result.add(OfflineMapPack.read(id, await file.readAsString()));
+      } on Object catch (_) {
+        // A crash while writing a manifest must not break other regions.
+        continue;
       }
     }
-
-    var completed = 0;
-    var failed = 0;
-    const batchSize = 6;
-    for (var i = 0; i < tiles.length; i += batchSize) {
-      if (cancelToken.isCancelled) break;
-      final end = math.min(i + batchSize, tiles.length);
-      final batch = tiles.sublist(i, end);
-      await Future.wait(
-        batch.map((tile) async {
-          if (cancelToken.isCancelled) return;
-          final file =
-              File('${packDirectory.path}/${tile.z}/${tile.x}/${tile.y}.png');
-          if (!await file.exists()) {
-            await file.parent.create(recursive: true);
-            final bytes = await _fetchTileBytes(
-              tile.z,
-              tile.x,
-              tile.y,
-              cancelToken: cancelToken,
-            );
-            if (bytes != null && bytes.isNotEmpty) {
-              await file.writeAsBytes(bytes, flush: false);
-            } else {
-              failed++;
-            }
-          }
-          completed++;
-          if (completed % 10 == 0 || completed == tiles.length) {
-            onProgress(completed, tiles.length);
-          }
-        }),
-      );
-    }
-    if (cancelToken.isCancelled) {
-      throw DioException.requestCancelled(
-        requestOptions: RequestOptions(path: 'offline-map-download'),
-        reason: 'Người dùng đã hủy tải bản đồ.',
-      );
-    }
-    if (tiles.isNotEmpty && failed > (tiles.length * 0.15).ceil()) {
-      throw DioException(
-        requestOptions: RequestOptions(path: tileServerTemplate),
-        message: 'Quá nhiều tile tải thất bại ($failed/${tiles.length}). '
-            'Vui lòng kiểm tra kết nối mạng.',
-      );
-    }
-    await completionMarker.writeAsString(
-      DateTime.now().toUtc().toIso8601String(),
-      flush: true,
-    );
+    return result;
   }
 
-  Future<List<int>?> _fetchTileBytes(
-    int z,
-    int x,
-    int y, {
-    required CancelToken cancelToken,
-  }) async {
-    final templates = [tileServerTemplate, fallbackTileServerTemplate];
-    for (final template in templates) {
-      if (cancelToken.isCancelled) return null;
-      final url = template
-          .replaceAll('{z}', '$z')
-          .replaceAll('{x}', '$x')
-          .replaceAll('{y}', '$y');
-      try {
-        final response = await _dio.get<List<int>>(
-          url,
-          options: Options(
-            responseType: ResponseType.bytes,
-            headers: const {'User-Agent': 'TrekGuard/1.0 (com.vku.trekguard)'},
-          ),
-          cancelToken: cancelToken,
-        );
-        final bytes = response.data;
-        if (bytes != null && bytes.isNotEmpty) return bytes;
-      } on DioException catch (e) {
-        if (CancelToken.isCancel(e)) rethrow;
-      } catch (_) {}
+  Future<int> packSizeBytes(String id) async {
+    final dir = await _dir(id);
+    if (!await dir.exists()) return 0;
+    var size = 0;
+    await for (final f in dir.list(recursive: true, followLinks: false)) {
+      if (f is File) size += await f.length();
     }
-    return null;
+    return size;
   }
 
-  void dispose() => _dio.close();
+  Future<bool> isPackAvailable(String id) async =>
+      File('${(await _dir(id)).path}/.complete').exists();
+  Future<List<OfflineMapPack>> availablePacks() async => [
+        for (final pack in await allPacks())
+          if (await isPackAvailable(pack.id)) pack,
+      ];
+  Future<void> deletePack(String id) async {
+    final dir = await _dir(id);
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  Future<void> downloadPack(OfflineMapPack pack,
+      {required CancelToken cancelToken,
+      required TileDownloadProgress onProgress}) async {
+    final tiles = pack.tiles.toList();
+    if (tiles.isEmpty) throw const FormatException('Vùng trống');
+    final dir = await _dir(pack.id);
+    await dir.create(recursive: true);
+    final marker = File('${dir.path}/.complete');
+    if (await marker.exists()) await marker.delete();
+    await File('${dir.path}/pack.json')
+        .writeAsString(pack.serialize(), flush: true);
+    var done = 0;
+    void check() {
+      if (cancelToken.isCancelled) throw cancelToken.cancelError!;
+    }
+
+    for (var i = 0; i < tiles.length; i += 3) {
+      check();
+      await Future.wait(tiles.skip(i).take(3).map((t) async {
+        final file = File('${dir.path}/${t.z}/${t.x}/${t.y}.png');
+        if (!await file.exists() || await file.length() == 0) {
+          final url = terrainTemplate
+              .replaceAll('{z}', '${t.z}')
+              .replaceAll('{x}', '${t.x}')
+              .replaceAll('{y}', '${t.y}');
+          final response = await _dio.get<List<int>>(url,
+              options: Options(responseType: ResponseType.bytes),
+              cancelToken: cancelToken);
+          check();
+          final png =
+              await terrainPng(Uint8List.fromList(response.data!), t.z, t.y);
+          await file.parent.create(recursive: true);
+          final tmp =
+              await File('${file.path}.part').writeAsBytes(png, flush: true);
+          await tmp.rename(file.path);
+        }
+        check();
+        onProgress(++done, tiles.length);
+      }));
+    }
+    check();
+    await marker.writeAsString('${tiles.length}', flush: true);
+  }
+
+  void dispose() => _dio.close(force: true);
 }

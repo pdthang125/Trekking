@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../navigation/data/datasources/navigation_local_datasource.dart';
 import '../../../navigation/data/datasources/trip_local_datasource.dart';
 import '../../../navigation/domain/entities/navigation_entities.dart';
+import '../../../navigation/presentation/widgets/trip_actions.dart';
 
 class TrailPage extends StatefulWidget {
   const TrailPage({super.key});
@@ -28,6 +29,7 @@ class _TrailPageState extends State<TrailPage> {
     final trips = await sl<TripLocalDatasource>().getAllTrips();
     final records = <_TripRecord>[];
     for (final trip in trips) {
+      if (trip.notes?.startsWith('MÔ PHỎNG GPX') ?? false) continue;
       final points =
           await sl<NavigationLocalDatasource>().getTrackPoints(trip.id);
       final waypoints =
@@ -117,7 +119,14 @@ class _TrailPageState extends State<TrailPage> {
                 ),
                 const SizedBox(height: 10),
                 for (final trip in trips)
-                  _TripCard(record: trip, onTap: () => _showTrip(trip)),
+                  _TripCard(
+                    record: trip,
+                    onTap: () => _showTrip(trip),
+                    onDelete: () async {
+                      final deleted = await confirmDeleteTrip(context, trip.trip);
+                      if (deleted && mounted) await _refresh();
+                    },
+                  ),
               ],
             ),
           );
@@ -161,7 +170,8 @@ class _TripRecord {
 }
 
 class _TripCard extends StatelessWidget {
-  const _TripCard({required this.record, required this.onTap});
+  const _TripCard({required this.record, required this.onTap, required this.onDelete});
+  final VoidCallback onDelete;
   final _TripRecord record;
   final VoidCallback onTap;
 
@@ -223,11 +233,14 @@ class _TripCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                      isActive
-                          ? Icons.pause_circle_outline_rounded
-                          : Icons.chevron_right_rounded,
-                      color: isActive ? Colors.amberAccent : Colors.white54),
+                  if (isActive)
+                    const Icon(Icons.pause_circle_outline_rounded, color: Colors.amberAccent)
+                  else
+                    IconButton(
+                      tooltip: 'Xóa chuyến đi',
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                    ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -252,8 +265,7 @@ class _TripCard extends StatelessWidget {
               ),
               if (isActive) ...[
                 const SizedBox(height: 10),
-                const Text(
-                    'Chuyến đang tạm dừng · mở Bản đồ để tiếp tục hoặc lưu',
+                const Text('Chuyến chưa kết thúc · mở Bản đồ để quản lý',
                     style: TextStyle(color: Colors.amberAccent, fontSize: 11)),
               ],
             ],

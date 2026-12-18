@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:latlong2/latlong.dart';
-// xml is in the lockfile; this task does not change the manifest.
-// ignore: depend_on_referenced_packages
 import 'package:xml/xml.dart';
+
+import 'entities/navigation_entities.dart';
 
 /// A route parsed from a GPX document.
 ///
@@ -22,11 +22,28 @@ class GpxRoute {
   /// Ordered valid coordinates from the selected GPX geometry.
   final List<GpxRoutePoint> points;
 
+  Set<int> get breaks => {
+        for (var i = 1; i < points.length; i++)
+          if (points[i].segmentIndex != points[i - 1].segmentIndex) i,
+      };
+
+  List<List<LatLng>> get segments {
+    final result = <List<LatLng>>[];
+    for (var i = 0; i < points.length; i++) {
+      if (i == 0 || points[i].segmentIndex != points[i - 1].segmentIndex) {
+        result.add([]);
+      }
+      result.last.add(points[i].position);
+    }
+    return result;
+  }
+
   /// Total distance between consecutive coordinates, in kilometers.
   double get distanceKm {
-    const distance = Distance();
+    const distance = Distance(roundResult: false);
     var meters = 0.0;
     for (var i = 1; i < points.length; i++) {
+      if (points[i].segmentIndex != points[i - 1].segmentIndex) continue;
       meters += distance.as(
         LengthUnit.Meter,
         points[i - 1].position,
@@ -44,7 +61,10 @@ class GpxRoute {
   double get elevationGainMeters {
     var gain = 0.0;
     double? prev;
+    int? segment;
     for (final point in points) {
+      if (segment != point.segmentIndex) prev = null;
+      segment = point.segmentIndex;
       final ele = point.elevationMeters;
       if (ele == null) continue;
       if (prev != null && ele > prev) gain += ele - prev;
@@ -57,7 +77,10 @@ class GpxRoute {
   double get elevationLossMeters {
     var loss = 0.0;
     double? prev;
+    int? segment;
     for (final point in points) {
+      if (segment != point.segmentIndex) prev = null;
+      segment = point.segmentIndex;
       final ele = point.elevationMeters;
       if (ele == null) continue;
       if (prev != null && ele < prev) loss += prev - ele;
@@ -66,12 +89,39 @@ class GpxRoute {
     return loss;
   }
 
+  static String fromRecording(
+      TripEntity trip, List<GpsPoint> points, List<WaypointEntity> waypoints) {
+    final segments = <List<GpxRoutePoint>>[];
+    int? last;
+    for (final p in points) {
+      if (last != p.segmentIndex) segments.add([]);
+      last = p.segmentIndex;
+      segments.last.add(GpxRoutePoint(
+          position: p.toLatLng(),
+          recordedAt: p.recordedAt,
+          elevationMeters: p.altitude));
+    }
+    final selected = waypoints.where((w) => w.tripId == trip.id).toList();
+    return toGpxXml(name: trip.name, segments: segments, waypoints: [
+      for (final wp in selected)
+        (
+          name: wp.name,
+          position: wp.position.toLatLng(),
+          altitude: wp.position.altitude,
+          note: wp.note
+        )
+    ], waypointTimes: [
+      for (final wp in selected) wp.capturedAt ?? wp.position.recordedAt
+    ]);
+  }
+
   /// Exports recorded track segments and optional waypoints as GPX 1.1 XML.
   static String toGpxXml({
     required String name,
     required List<List<GpxRoutePoint>> segments,
     List<({String name, LatLng position, double? altitude, String? note})>
         waypoints = const [],
+    List<DateTime> waypointTimes = const [],
   }) {
     final buffer = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
@@ -84,7 +134,8 @@ class GpxRoute {
       ..writeln('    <time>${DateTime.now().toUtc().toIso8601String()}</time>')
       ..writeln('  </metadata>');
 
-    for (final wp in waypoints) {
+    for (var i = 0; i < waypoints.length; i++) {
+      final wp = waypoints[i];
       buffer.writeln(
         '  <wpt lat="${wp.position.latitude.toStringAsFixed(6)}" '
         'lon="${wp.position.longitude.toStringAsFixed(6)}">',
@@ -92,6 +143,9 @@ class GpxRoute {
       if (wp.altitude != null) {
         buffer.writeln('    <ele>${wp.altitude!.toStringAsFixed(1)}</ele>');
       }
+      if (i < waypointTimes.length)
+        buffer.writeln(
+            '    <time>${waypointTimes[i].toUtc().toIso8601String()}</time>');
       buffer.writeln('    <name>${_escapeXml(wp.name)}</name>');
       if (wp.note != null && wp.note!.trim().isNotEmpty) {
         buffer.writeln('    <desc>${_escapeXml(wp.note!.trim())}</desc>');
@@ -112,7 +166,8 @@ class GpxRoute {
           'lon="${point.position.longitude.toStringAsFixed(6)}">',
         );
         if (point.elevationMeters != null) {
-          buffer.write('<ele>${point.elevationMeters!.toStringAsFixed(1)}</ele>');
+          buffer
+              .write('<ele>${point.elevationMeters!.toStringAsFixed(1)}</ele>');
         }
         if (point.recordedAt != null) {
           buffer.write(
@@ -154,23 +209,28 @@ class GpxRoute {
       throw FormatException('Malformed GPX XML: $error');
     }
     final elements = document.descendants.whereType<XmlElement>().toList();
-    if (!elements.any((element) => element.name.local == 'gpx')) {
+    if (document.rootElement.name.local != 'gpx') {
       throw const FormatException('The selected file is not a GPX document.');
     }
 
-    List<GpxRoutePoint> readPoints(String elementName) => elements
-        .where((element) => element.name.local == elementName)
-        .map(_readPoint)
-        .whereType<GpxRoutePoint>()
-        .toList();
+    List<GpxRoutePoint> readPoints(String elementName) {
+      final result = <GpxRoutePoint>[];
+      XmlElement? parent;
+      var segment = 0;
+      for (final element in elements) {
+        if (element.name.local != elementName) continue;
+        if (parent != null && !identical(parent, element.parentElement))
+          segment++;
+        parent = element.parentElement;
+        final point = _readPoint(element, segment);
+        if (point != null) result.add(point);
+      }
+      return result;
+    }
 
-    // Prefer recorded track geometry, then planned route geometry, then
-    // standalone waypoints when the GPX contains no track or route points.
-    final points = readPoints('trkpt').length >= 2
-        ? readPoints('trkpt')
-        : readPoints('rtept').length >= 2
-            ? readPoints('rtept')
-            : readPoints('wpt');
+    var points = readPoints('trkpt');
+    if (points.length < 2) points = readPoints('rtept');
+    if (points.length < 2) points = readPoints('wpt');
     if (points.isEmpty) {
       throw const FormatException('No valid GPS points were found in the GPX.');
     }
@@ -269,7 +329,7 @@ class GpxRoute {
     return String.fromCharCodes(codeUnits);
   }
 
-  static GpxRoutePoint? _readPoint(XmlElement element) {
+  static GpxRoutePoint? _readPoint(XmlElement element, int segmentIndex) {
     final latitude = double.tryParse(element.getAttribute('lat') ?? '');
     final longitude = double.tryParse(element.getAttribute('lon') ?? '');
     if (latitude == null ||
@@ -294,6 +354,13 @@ class GpxRoute {
 
     return GpxRoutePoint(
       position: LatLng(latitude, longitude),
+      segmentIndex: segmentIndex,
+      recordedAt: DateTime.tryParse(element.childElements
+              .where((e) => e.name.local == 'time')
+              .firstOrNull
+              ?.innerText
+              .trim() ??
+          ''),
       elevationMeters: elevation?.isFinite ?? false ? elevation : null,
     );
   }
@@ -306,6 +373,7 @@ class GpxRoutePoint {
     required this.position,
     this.elevationMeters,
     this.recordedAt,
+    this.segmentIndex = 0,
   });
 
   /// Geographic coordinate for this GPX point.
@@ -316,4 +384,5 @@ class GpxRoutePoint {
 
   /// Optional timestamp when exporting recorded GPS tracks.
   final DateTime? recordedAt;
+  final int segmentIndex;
 }

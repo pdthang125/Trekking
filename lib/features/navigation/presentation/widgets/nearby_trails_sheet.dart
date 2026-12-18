@@ -13,7 +13,7 @@ class NearbyTrailsSheet extends StatefulWidget {
     required this.onSelectTrail,
   });
 
-  final LatLng userPosition;
+  final LatLng? userPosition;
   final Set<String> downloadedPackIds;
   final ValueChanged<TrekkingTrail> onSelectTrail;
 
@@ -27,13 +27,19 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
 
   List<({TrekkingTrail trail, double distKm})> get _filteredTrails {
     final items = TrailCatalog.daNangCentralTrails.map((trail) {
-      return (trail: trail, distKm: trail.distanceFromUserKm(widget.userPosition));
+      return (
+        trail: trail,
+        distKm: widget.userPosition == null
+            ? double.infinity
+            : trail.distanceFromUserKm(widget.userPosition!)
+      );
     }).where((item) {
       if (_selectedDifficulty != null &&
           item.trail.difficulty != _selectedDifficulty) {
         return false;
       }
-      if (_maxDistanceToTrailheadKm != null &&
+      if (widget.userPosition != null &&
+          _maxDistanceToTrailheadKm != null &&
           item.distKm > _maxDistanceToTrailheadKm!) {
         return false;
       }
@@ -149,8 +155,8 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
                       itemBuilder: (_, index) {
                         final item = items[index];
                         final trail = item.trail;
-                        final isOfflineReady =
-                            widget.downloadedPackIds.contains(trail.offlinePackId);
+                        final isOfflineReady = widget.downloadedPackIds
+                            .contains(trail.offlinePackId);
                         return _TrailCard(
                           trail: trail,
                           distanceToStartKm: item.distKm,
@@ -259,13 +265,16 @@ class _TrailCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppTheme.infoColor.withAlpha(35),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'Cách ${distanceToStartKm.toStringAsFixed(1)} km',
+                      distanceToStartKm.isInfinite
+                          ? 'Chưa có GPS'
+                          : 'Cách ${distanceToStartKm.toStringAsFixed(1)} km',
                       style: const TextStyle(
                         color: Colors.lightBlueAccent,
                         fontSize: 11,
@@ -290,7 +299,8 @@ class _TrailCard extends StatelessWidget {
                   ),
                   _MetaPill(
                     icon: Icons.terrain_rounded,
-                    text: '+${trail.elevationGainM}m / -${trail.elevationLossM}m',
+                    text:
+                        '+${trail.elevationGainM}m / -${trail.elevationLossM}m',
                   ),
                   _MetaPill(
                     icon: Icons.flag_rounded,
@@ -317,7 +327,8 @@ class _TrailCard extends StatelessWidget {
                     icon: isOfflineReady
                         ? Icons.offline_pin_rounded
                         : Icons.cloud_download_outlined,
-                    label: isOfflineReady ? 'Offline sẵn sàng' : 'Chưa tải tile',
+                    label:
+                        isOfflineReady ? 'Offline sẵn sàng' : 'Chưa tải tile',
                     color: isOfflineReady
                         ? AppTheme.safeColor
                         : AppTheme.warningColor,
@@ -367,7 +378,8 @@ class _MetaPill extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             text,
-            style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600),
+            style:
+                TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],
       ),

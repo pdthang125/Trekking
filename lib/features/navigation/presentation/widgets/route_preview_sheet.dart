@@ -133,7 +133,7 @@ class RoutePreviewCard extends StatelessWidget {
               const SizedBox(width: 8),
               _PreviewStat(
                 label: 'Cao độ',
-                value: '+${elevationGainM}m / -${elevationLossM}m',
+                value: elevations.isEmpty?'Chưa có':' +${elevationGainM}m / -${elevationLossM}m',
               ),
             ],
           ),

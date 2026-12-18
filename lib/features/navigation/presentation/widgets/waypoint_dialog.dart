@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -12,7 +11,7 @@ import '../../domain/entities/navigation_entities.dart';
 /// Hỗ trợ: chọn loại (category), ghi chú, và thêm ảnh kỷ niệm (tuỳ chọn)
 class WaypointDialog extends StatefulWidget {
   final GpsPoint currentPosition;
-  final Function(WaypointEntity waypoint)? onSave;
+  final Future<void> Function(WaypointEntity waypoint)? onSave;
 
   const WaypointDialog({
     super.key,
@@ -30,18 +29,59 @@ class _WaypointDialogState extends State<WaypointDialog> {
 
   String _selectedCategory = 'general';
   XFile? _pickedPhoto;
-  String? _savedPhotoPath;
+
   bool _isSavingPhoto = false;
 
-  final List<({String id, String label, IconData icon, Color color})> _categories = [
-    (id: 'water',     label: 'Nguồn nước',  icon: Icons.water_drop_rounded,   color: Colors.blueAccent),
-    (id: 'camp',      label: 'Cắm trại',    icon: Icons.cabin_rounded,         color: AppTheme.safeColor),
-    (id: 'danger',    label: 'Nguy hiểm',   icon: Icons.warning_rounded,       color: AppTheme.dangerColor),
-    (id: 'viewpoint', label: 'Ngắm cảnh',   icon: Icons.photo_camera_rounded,  color: Colors.purpleAccent),
-    (id: 'shelter',   label: 'Trú ẩn',      icon: Icons.roofing_rounded,       color: Colors.orangeAccent),
-    (id: 'summit',    label: 'Đỉnh núi',    icon: Icons.landscape_rounded,     color: Colors.tealAccent),
-    (id: 'memory',    label: 'Kỷ niệm',     icon: Icons.photo_rounded,         color: Colors.pinkAccent),
-    (id: 'general',   label: 'Khác',        icon: Icons.location_on_rounded,   color: Colors.amberAccent),
+  final List<({String id, String label, IconData icon, Color color})>
+      _categories = [
+    (
+      id: 'water',
+      label: 'Nguồn nước',
+      icon: Icons.water_drop_rounded,
+      color: Colors.blueAccent
+    ),
+    (
+      id: 'camp',
+      label: 'Cắm trại',
+      icon: Icons.cabin_rounded,
+      color: AppTheme.safeColor
+    ),
+    (
+      id: 'danger',
+      label: 'Nguy hiểm',
+      icon: Icons.warning_rounded,
+      color: AppTheme.dangerColor
+    ),
+    (
+      id: 'viewpoint',
+      label: 'Ngắm cảnh',
+      icon: Icons.photo_camera_rounded,
+      color: Colors.purpleAccent
+    ),
+    (
+      id: 'shelter',
+      label: 'Trú ẩn',
+      icon: Icons.roofing_rounded,
+      color: Colors.orangeAccent
+    ),
+    (
+      id: 'summit',
+      label: 'Đỉnh núi',
+      icon: Icons.landscape_rounded,
+      color: Colors.tealAccent
+    ),
+    (
+      id: 'memory',
+      label: 'Kỷ niệm',
+      icon: Icons.photo_rounded,
+      color: Colors.pinkAccent
+    ),
+    (
+      id: 'general',
+      label: 'Khác',
+      icon: Icons.location_on_rounded,
+      color: Colors.amberAccent
+    ),
   ];
 
   @override
@@ -52,39 +92,23 @@ class _WaypointDialogState extends State<WaypointDialog> {
   }
 
   Future<void> _pickPhoto() async {
-    final picker = ImagePicker();
-    final XFile? file = await picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-      maxWidth: 1920,
-    );
-    if (file == null) return;
-
-    setState(() { _isSavingPhoto = true; _pickedPhoto = file; });
-
+    setState(() => _isSavingPhoto = true);
     try {
-      final appDir = await getApplicationDocumentsDirectory();
-      final photosDir = Directory('${appDir.path}/trek_photos');
-      if (!photosDir.existsSync()) photosDir.createSync(recursive: true);
-      final fileName = 'wp_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final saved = await File(file.path).copy('${photosDir.path}/$fileName');
-      setState(() {
-        _savedPhotoPath = saved.path;
-        _selectedCategory = 'memory'; // tự chuyển category
-      });
+      final file = await ImagePicker().pickImage(
+          source: ImageSource.camera, imageQuality: 85, maxWidth: 1920);
+      if (mounted && file != null) setState(() => _pickedPhoto = file);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Không mở được máy ảnh. Kiểm tra quyền camera.')));
     } finally {
-      setState(() => _isSavingPhoto = false);
+      if (mounted) setState(() => _isSavingPhoto = false);
     }
   }
 
-  void _removePhoto() {
-    setState(() {
-      _pickedPhoto = null;
-      _savedPhotoPath = null;
-    });
-  }
+  void _removePhoto() => setState(() => _pickedPhoto = null);
 
-  void _submit() {
+  Future<void> _submit() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -97,15 +121,22 @@ class _WaypointDialogState extends State<WaypointDialog> {
       id: const Uuid().v4(),
       tripId: 'active_trip',
       name: name,
-      note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+      note: _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim(),
       position: widget.currentPosition,
       synced: false,
       category: _selectedCategory,
-      photoPath: _savedPhotoPath,
+      photoPath: _pickedPhoto?.path,
     );
 
-    widget.onSave?.call(newWaypoint);
-    Navigator.of(context).pop(newWaypoint);
+    setState(() => _isSavingPhoto = true);
+    try {
+      await widget.onSave?.call(newWaypoint);
+      if (mounted) Navigator.of(context).pop(newWaypoint);
+    } catch (_) {
+      if (mounted) setState(() => _isSavingPhoto = false);
+    }
   }
 
   @override
@@ -122,7 +153,8 @@ class _WaypointDialogState extends State<WaypointDialog> {
             // ── Tiêu đề ──────────────────────────────────────
             Row(
               children: [
-                const Icon(Icons.add_location_alt_rounded, color: AppTheme.safeColor, size: 26),
+                const Icon(Icons.add_location_alt_rounded,
+                    color: AppTheme.safeColor, size: 26),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Text(
@@ -154,13 +186,17 @@ class _WaypointDialogState extends State<WaypointDialog> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.gps_fixed_rounded, color: AppTheme.safeColor, size: 16),
+                  const Icon(Icons.gps_fixed_rounded,
+                      color: AppTheme.safeColor, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${widget.currentPosition.latitude.toStringAsFixed(5)}, ${widget.currentPosition.longitude.toStringAsFixed(5)}'
                       '${widget.currentPosition.altitude != null ? ' (${widget.currentPosition.altitude!.toStringAsFixed(0)}m)' : ''}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontFamily: 'monospace'),
                     ),
                   ),
                 ],
@@ -179,17 +215,23 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 hintStyle: const TextStyle(color: Colors.white30),
                 filled: true,
                 fillColor: Colors.white.withAlpha(10),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppTheme.safeColor, width: 2),
+                  borderSide:
+                      const BorderSide(color: AppTheme.safeColor, width: 2),
                 ),
               ),
             ),
             const SizedBox(height: 14),
 
             // ── Danh mục ────────────────────────────────────
-            const Text('Loại điểm mốc', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+            const Text('Loại điểm mốc',
+                style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
@@ -197,14 +239,16 @@ class _WaypointDialogState extends State<WaypointDialog> {
               children: _categories.map((cat) {
                 final isSelected = _selectedCategory == cat.id;
                 return ChoiceChip(
-                  avatar: Icon(cat.icon, size: 15, color: isSelected ? Colors.black : cat.color),
+                  avatar: Icon(cat.icon,
+                      size: 15, color: isSelected ? Colors.black : cat.color),
                   label: Text(cat.label),
                   selected: isSelected,
                   selectedColor: cat.color,
                   backgroundColor: Colors.white10,
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.black : Colors.white,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.normal,
+                    fontWeight:
+                        isSelected ? FontWeight.w800 : FontWeight.normal,
                     fontSize: 12,
                   ),
                   onSelected: (_) => setState(() => _selectedCategory = cat.id),
@@ -214,14 +258,19 @@ class _WaypointDialogState extends State<WaypointDialog> {
             const SizedBox(height: 14),
 
             // ── Ảnh kỷ niệm ──────────────────────────────────
-            const Text('Ảnh kỷ niệm (tuỳ chọn)', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+            const Text('Ảnh kỷ niệm (tuỳ chọn)',
+                style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            if (_pickedPhoto != null && _savedPhotoPath != null) ...[
+            if (_pickedPhoto != null) ...[
               Stack(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(File(_savedPhotoPath!), height: 150, width: double.infinity, fit: BoxFit.cover),
+                    child: Image.file(File(_pickedPhoto!.path),
+                        height: 150, width: double.infinity, fit: BoxFit.cover),
                   ),
                   Positioned(
                     top: 6,
@@ -229,9 +278,11 @@ class _WaypointDialogState extends State<WaypointDialog> {
                     child: GestureDetector(
                       onTap: _removePhoto,
                       child: Container(
-                        decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(
+                            color: Colors.black54, shape: BoxShape.circle),
                         padding: const EdgeInsets.all(4),
-                        child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                        child: const Icon(Icons.close_rounded,
+                            color: Colors.white, size: 18),
                       ),
                     ),
                   ),
@@ -244,12 +295,18 @@ class _WaypointDialogState extends State<WaypointDialog> {
                   foregroundColor: Colors.pinkAccent,
                   side: const BorderSide(color: Colors.pinkAccent),
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: _isSavingPhoto
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.pinkAccent, strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                            color: Colors.pinkAccent, strokeWidth: 2))
                     : const Icon(Icons.camera_alt_rounded, size: 20),
-                label: Text(_isSavingPhoto ? 'Đang lưu ảnh...' : '📷 Chụp ảnh kỷ niệm'),
+                label: Text(
+                    _isSavingPhoto ? 'Đang lưu ảnh...' : '📷 Chụp ảnh kỷ niệm'),
               ),
             const SizedBox(height: 14),
 
@@ -265,19 +322,21 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 hintStyle: const TextStyle(color: Colors.white30),
                 filled: true,
                 fillColor: Colors.white.withAlpha(10),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
             const SizedBox(height: 20),
 
             // ── Nút Lưu ──────────────────────────────────────
             ElevatedButton.icon(
-              onPressed: _submit,
+              onPressed: _isSavingPhoto ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.safeColor,
                 foregroundColor: Colors.black,
                 minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.check_circle_rounded),
               label: const Text('LƯU ĐIỂM MỐC NGOẠI TUYẾN',

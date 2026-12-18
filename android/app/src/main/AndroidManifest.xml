@@ -7,8 +7,7 @@
     <!-- ── GPS / Location ────────────────────────────────────────── -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <!-- Background GPS tracking (required for foreground service) -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+    <!-- Recording starts while the map is visible and uses a location foreground service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
 
@@ -56,12 +55,7 @@
             </intent-filter>
         </activity>
 
-        <!-- GPS Foreground Service for background tracking -->
-        <service
-            android:name="com.baseflow.geolocator.GeolocatorService"
-            android:exported="false"
-            android:foregroundServiceType="location"/>
-
+        <!-- GeolocatorLocationService is provided by the geolocator plugin. -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>

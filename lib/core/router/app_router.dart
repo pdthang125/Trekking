@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/first_aid/presentation/bloc/first_aid_bloc.dart';
 import '../../features/first_aid/presentation/pages/first_aid_page.dart';
+import '../../features/navigation/data/datasources/offline_tile_store.dart';
 import '../../features/navigation/presentation/pages/navigation_page.dart';
 import '../../features/navigation/presentation/pages/offline_map_manager_page.dart';
 import '../../features/sos/presentation/pages/sos_page.dart';
@@ -35,7 +36,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.offlineMaps,
         name: 'offline_maps',
-        builder: (context, state) => const OfflineMapManagerPage(),
+        builder: (context, state) => OfflineMapManagerPage(
+            suggestions: state.extra as List<OfflineMapPack>? ?? const []),
       ),
       ShellRoute(
         builder: (context, state, child) => HomeScaffold(child: child),

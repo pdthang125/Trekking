@@ -313,11 +313,11 @@ class HomeDashboardPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Chế độ Offline sẵn sàng',
+                              'Chuẩn bị dùng ngoại tuyến',
                               style: theme.textTheme.titleSmall,
                             ),
                             Text(
-                              'AI sơ cứu + Bản đồ đã được tải về thiết bị',
+                              'Sơ cứu có sẵn · Tải bản đồ trước chuyến đi',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

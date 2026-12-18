@@ -3,6 +3,9 @@ import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/navigation/data/track_recorder.dart';
+import '../../features/navigation/data/datasources/trip_local_datasource.dart';
+import '../../features/navigation/data/datasources/navigation_local_datasource.dart';
 import 'injection_container.config.dart';
 
 final GetIt sl = GetIt.instance;
@@ -26,4 +29,6 @@ Future<void> init() async {
 
   // ─── Run injectable generated code ───────────────────────────
   await sl.init();
+  sl.registerLazySingleton<TrackRecorder>(() => TrackRecorder(
+      sl<TripLocalDatasource>(), sl<NavigationLocalDatasource>()));
 }

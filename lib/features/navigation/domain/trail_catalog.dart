@@ -12,7 +12,7 @@ enum TrailDifficulty {
   final String label;
 }
 
-/// Thông tin một tuyến trekking đã kiểm tra trước trong danh mục Đà Nẵng – Miền Trung.
+/// Thông tin một tuyến trekking trong danh mục Đà Nẵng – Miền Trung.
 class TrekkingTrail {
   const TrekkingTrail({
     required this.id,
@@ -61,7 +61,7 @@ class TrekkingTrail {
   }
 }
 
-/// Danh mục tuyến trekking đã kiểm tra trước tại Đà Nẵng – Miền Trung.
+/// Danh mục tuyến trekking tham khảo tại Đà Nẵng – Miền Trung.
 class TrailCatalog {
   TrailCatalog._();
 
@@ -81,7 +81,7 @@ class TrailCatalog {
       difficulty: TrailDifficulty.easy,
       surfaceType: 'Đường bộ Sơn Trà (hình học tuyến OSM)',
       terrainNotes:
-          'Tuyến demo đi theo đường bộ từ trạm gác đến điểm gần Đỉnh Bàn Cờ. Kiểm tra quy định và tình trạng tuyến tại trạm gác trước khi đi thực tế.',
+          'Tuyến tham khảo theo đường bộ từ trạm gác đến điểm gần Đỉnh Bàn Cờ. Kiểm tra quy định và tình trạng tuyến tại trạm gác trước khi đi thực tế.',
       lastUpdated: '2026-12-19',
     ),
     TrekkingTrail(

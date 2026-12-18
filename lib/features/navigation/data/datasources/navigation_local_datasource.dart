@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
@@ -28,6 +31,7 @@ abstract class NavigationLocalDatasource {
   Future<List<WaypointEntity>> getWaypoints(String tripId);
   Future<List<WaypointEntity>> getAllWaypoints();
   Future<void> deleteWaypoint(String waypointId);
+  Future<void> removePhoto(String waypointId);
   Future<List<String>> getUnsyncedTrackPointIds();
   Future<void> markTrackPointsSynced(List<String> ids);
 }
@@ -85,7 +89,7 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
         onError: (Object e) => _streamController?.addError(e),
       );
     } catch (e) {
-      _streamController?.addError(e as Object);
+      _streamController?.addError(e);
     }
   }
 
@@ -130,7 +134,11 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
   Future<List<GpsPoint>> getTrackPoints(String tripId) async {
     final rows = await (db.select(db.trackPoints)
           ..where((t) => t.tripId.equals(tripId))
-          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.segmentIndex),
+            (t) => OrderingTerm.asc(t.recordedAt),
+            (t) => OrderingTerm.asc(t.rowId)
+          ]))
         .get();
 
     return rows
@@ -159,21 +167,33 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
     double? speedMpsAtCapture,
   }) async {
     final id = _uuid.v4();
-    await db.into(db.waypoints).insert(WaypointsCompanion(
-          id: Value(id),
-          tripId: Value(tripId),
-          name: Value(name),
-          note: Value(note),
-          latitude: Value(position.latitude),
-          longitude: Value(position.longitude),
-          altitude: Value(position.altitude),
-          category: Value(category),
-          photoPath: Value(photoPath),
-          capturedAt: Value(capturedAt),
-          distanceKmAtCapture: Value(distanceKmAtCapture),
-          elapsedSecondsAtCapture: Value(elapsedSecondsAtCapture),
-          speedMpsAtCapture: Value(speedMpsAtCapture),
-        ));
+    final captured = capturedAt ?? position.recordedAt;
+    File? saved;
+    if (photoPath != null) {
+      final dir = await _photoDirectory();
+      await dir.create(recursive: true);
+      saved = await File(photoPath).copy('${dir.path}/$id.jpg');
+    }
+    try {
+      await db.into(db.waypoints).insert(WaypointsCompanion(
+            id: Value(id),
+            tripId: Value(tripId),
+            name: Value(name),
+            note: Value(note),
+            latitude: Value(position.latitude),
+            longitude: Value(position.longitude),
+            altitude: Value(position.altitude),
+            category: Value(category),
+            photoPath: Value(saved?.uri.pathSegments.last),
+            capturedAt: Value(captured),
+            distanceKmAtCapture: Value(distanceKmAtCapture),
+            elapsedSecondsAtCapture: Value(elapsedSecondsAtCapture),
+            speedMpsAtCapture: Value(speedMpsAtCapture),
+          ));
+    } catch (_) {
+      if (saved != null && await saved.exists()) await saved.delete();
+      rethrow;
+    }
     return WaypointEntity(
       id: id,
       tripId: tripId,
@@ -181,8 +201,8 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
       note: note,
       position: position,
       category: category,
-      photoPath: photoPath,
-      capturedAt: capturedAt,
+      photoPath: saved?.path,
+      capturedAt: captured,
       distanceKmAtCapture: distanceKmAtCapture,
       elapsedSecondsAtCapture: elapsedSecondsAtCapture,
       speedMpsAtCapture: speedMpsAtCapture,
@@ -195,6 +215,8 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
           ..where((t) => t.tripId.equals(tripId) & t.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
         .get();
+    final dir =
+        rows.any((r) => r.photoPath != null) ? await _photoDirectory() : null;
     return rows
         .map((r) => WaypointEntity(
               id: r.id,
@@ -209,7 +231,9 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
               ),
               synced: r.synced,
               category: r.category,
-              photoPath: r.photoPath,
+              photoPath: r.photoPath == null
+                  ? null
+                  : _photoFile(dir!, r.photoPath!).path,
               capturedAt: r.capturedAt,
               distanceKmAtCapture: r.distanceKmAtCapture,
               elapsedSecondsAtCapture: r.elapsedSecondsAtCapture,
@@ -224,6 +248,8 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
           ..where((w) => w.deletedAt.isNull())
           ..orderBy([(w) => OrderingTerm.desc(w.createdAt)]))
         .get();
+    final dir =
+        rows.any((r) => r.photoPath != null) ? await _photoDirectory() : null;
     return rows
         .map((r) => WaypointEntity(
               id: r.id,
@@ -238,7 +264,9 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
               ),
               synced: r.synced,
               category: r.category,
-              photoPath: r.photoPath,
+              photoPath: r.photoPath == null
+                  ? null
+                  : _photoFile(dir!, r.photoPath!).path,
               capturedAt: r.capturedAt,
               distanceKmAtCapture: r.distanceKmAtCapture,
               elapsedSecondsAtCapture: r.elapsedSecondsAtCapture,
@@ -247,8 +275,37 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
         .toList();
   }
 
+  Future<Directory> _photoDirectory() async => Directory(
+      '${(await getApplicationDocumentsDirectory()).path}/trek_photos');
+
+  // Legacy rows contain absolute paths. iOS may change the sandbox prefix.
+  File _photoFile(Directory dir, String path) {
+    final name = File(path).uri.pathSegments.last;
+    if (name.isEmpty || name == '.' || name == '..')
+      throw const FormatException('Tên ảnh không hợp lệ');
+    return File('${dir.path}/$name');
+  }
+
+  @override
+  Future<void> removePhoto(String waypointId) async {
+    final row = await (db.select(db.waypoints)
+          ..where((w) => w.id.equals(waypointId)))
+        .getSingleOrNull();
+    if (row?.photoPath == null) return;
+    final file = _photoFile(await _photoDirectory(), row!.photoPath!);
+    await db.transaction(() async {
+      await (db.update(db.waypoints)..where((w) => w.id.equals(waypointId)))
+          .write(WaypointsCompanion(
+              photoPath: const Value(null),
+              updatedAt: Value(DateTime.now()),
+              synced: const Value(false)));
+      if (await file.exists()) await file.delete();
+    });
+  }
+
   @override
   Future<void> deleteWaypoint(String waypointId) async {
+    await removePhoto(waypointId);
     await (db.delete(db.waypoints)..where((t) => t.id.equals(waypointId))).go();
   }
 

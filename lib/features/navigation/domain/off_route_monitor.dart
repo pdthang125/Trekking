@@ -32,7 +32,8 @@ class OffRouteMonitor {
   bool isOffRoute = false;
 
   /// Distance to the nearest route segment from the last accepted fix.
-  double? distanceToRouteMeters;
+  RouteMatch? match;
+  double? get distanceToRouteMeters => match?.meters;
   int _farFixCount = 0;
   int _nearFixCount = 0;
 
@@ -45,6 +46,7 @@ class OffRouteMonitor {
     required LatLng? position,
     required double? accuracyMeters,
     required bool isTracking,
+    Set<int> breaks = const {},
   }) {
     if (!isTracking || routePoints == null || routePoints.length < 2) {
       reset();
@@ -54,20 +56,20 @@ class OffRouteMonitor {
     if (!_isValidCoordinate(position) ||
         accuracyMeters == null ||
         !accuracyMeters.isFinite ||
-        accuracyMeters < 0 ||
+        accuracyMeters <= 0 ||
         accuracyMeters > maximumAccuracyMeters) {
       invalidateGpsFix();
       return OffRouteTransition.none;
     }
 
-    final distance = distanceToPolylineMeters(position!, routePoints);
+    match = nearest(position!, routePoints, breaks: breaks);
+    final distance = distanceToRouteMeters;
     if (distance == null || !distance.isFinite) {
       _farFixCount = 0;
       _nearFixCount = 0;
-      distanceToRouteMeters = null;
+      match = null;
       return OffRouteTransition.none;
     }
-    distanceToRouteMeters = distance;
 
     if (isOffRoute) {
       _farFixCount = 0;
@@ -81,7 +83,9 @@ class OffRouteMonitor {
     }
 
     _nearFixCount = 0;
-    _farFixCount = distance > offRouteThresholdMeters ? _farFixCount + 1 : 0;
+    _farFixCount = distance > offRouteThresholdMeters + accuracyMeters
+        ? _farFixCount + 1
+        : 0;
     if (_farFixCount >= requiredConsecutiveFixes) {
       isOffRoute = true;
       _farFixCount = 0;
@@ -100,7 +104,7 @@ class OffRouteMonitor {
   ///
   /// The active alert state is preserved until a reliable fix changes it.
   void invalidateGpsFix() {
-    distanceToRouteMeters = null;
+    match = null;
     _farFixCount = 0;
     _nearFixCount = 0;
   }
@@ -113,7 +117,11 @@ class OffRouteMonitor {
   static double? distanceToPolylineMeters(
     LatLng position,
     List<LatLng> routePoints,
-  ) {
+  ) =>
+      nearest(position, routePoints)?.meters;
+
+  static RouteMatch? nearest(LatLng position, List<LatLng> routePoints,
+      {Set<int> breaks = const {}}) {
     if (!_isValidCoordinate(position) || routePoints.length < 2) return null;
 
     final originLatitude = position.latitude * math.pi / 180;
@@ -123,13 +131,18 @@ class OffRouteMonitor {
         _project(point, originLatitude, originLongitude),
     ];
 
+    RouteMatch? result;
     var closestDistanceSquared = double.infinity;
     for (var i = 0; i < projected.length - 1; i++) {
+      if (breaks.contains(i + 1)) continue;
       final start = projected[i];
       final end = projected[i + 1];
       if (start == null || end == null) continue;
 
       final segmentX = end.x - start.x;
+      if ((routePoints[i].longitude - originLongitude).abs() > 90 &&
+          (routePoints[i + 1].longitude - originLongitude).abs() > 90 &&
+          start.x * end.x < 0) continue;
       final segmentY = end.y - start.y;
       final segmentLengthSquared = segmentX * segmentX + segmentY * segmentY;
       final projection = segmentLengthSquared == 0
@@ -141,11 +154,17 @@ class OffRouteMonitor {
       final distanceSquared = nearestX * nearestX + nearestY * nearestY;
       if (distanceSquared < closestDistanceSquared) {
         closestDistanceSquared = distanceSquared;
+        final a = routePoints[i];
+        final b = routePoints[i + 1];
+        final delta = (b.longitude - a.longitude + 540) % 360 - 180;
+        final point = LatLng(
+            a.latitude + projection * (b.latitude - a.latitude),
+            (a.longitude + projection * delta + 540) % 360 - 180);
+        result = RouteMatch(point, math.sqrt(distanceSquared), i, projection);
       }
     }
 
-    if (!closestDistanceSquared.isFinite) return null;
-    return math.sqrt(closestDistanceSquared);
+    return result;
   }
 
   static _LocalPoint? _project(
@@ -185,4 +204,12 @@ class _LocalPoint {
 
   final double x;
   final double y;
+}
+
+class RouteMatch {
+  const RouteMatch(this.point, this.meters, this.index, this.fraction);
+  final LatLng point;
+  final double meters;
+  final int index;
+  final double fraction;
 }

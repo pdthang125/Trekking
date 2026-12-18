@@ -2,7 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleDevelopmentRegion</key>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>TrekGuard dùng vị trí để hiển thị bản đồ và ghi hành trình của bạn.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Tiếp tục ghi hành trình và theo dõi lệch tuyến khi khóa màn hình.</string>
+    <key>UIBackgroundModes</key>
+    <array><string>location</string></array>
+    <key>NSCameraUsageDescription</key>
+    <string>Chụp ảnh để gắn với điểm mốc.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Lưu ảnh điểm mốc vào thư viện khi bạn chọn tải xuống.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Cho phép lưu ảnh điểm mốc vào thư viện ảnh.</string>
+    <key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Trekguard Ai</string>

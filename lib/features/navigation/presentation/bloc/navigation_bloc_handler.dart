@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dartz/dartz.dart';
+import '../../../../core/error/failures.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/usecases/usecase.dart';
@@ -19,7 +21,7 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
   final GetActiveTripUseCase getActiveTripUseCase;
   final EndTripUseCase endTripUseCase;
 
-  StreamSubscription? _trackingSubscription;
+  StreamSubscription<Either<Failure, GpsPoint>>? _trackingSubscription;
   String? _activeTripId;
 
   NavigationBlocHandler({
@@ -45,10 +47,21 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
   ) async {
     emit(const NavigationLoading());
 
-    // 1. Kiểm tra hoặc tạo active trip
+    final result = await getCurrentPositionUseCase(NoParams());
+    final point = result.fold<GpsPoint?>((failure) => null, (point) => point);
+    if (point == null ||
+        point.accuracy == null ||
+        !point.accuracy!.isFinite ||
+        point.accuracy! <= 0 ||
+        point.accuracy! > 25) {
+      emit(const NavigationError(message: 'Không có vị trí GPS đủ chính xác.'));
+      return;
+    }
+    _activeTripId = null;
+    // Kiểm tra hoặc tạo active trip
     final tripResult = await getActiveTripUseCase(NoParams());
-    tripResult.fold(
-      (failure) => null,
+    await tripResult.fold<Future<void>>(
+      (failure) async {},
       (trip) async {
         if (trip != null) {
           _activeTripId = trip.id;
@@ -66,25 +79,13 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
       },
     );
 
-    // 2. Lấy vị trí ban đầu
-    final initialPos = await getCurrentPositionUseCase(NoParams());
-    GpsPoint? currentPoint;
-    initialPos.fold(
-      (f) => null,
-      (pos) => currentPoint = pos,
-    );
-
-    final defaultPoint = currentPoint ??
-        GpsPoint(
-          latitude: 16.1189,
-          longitude: 108.2782,
-          altitude: 621,
-          recordedAt: DateTime.now(),
-        );
-
+    if (_activeTripId == null) {
+      emit(const NavigationError(message: 'Không thể tạo chuyến đi.'));
+      return;
+    }
     emit(NavigationTracking(
-      currentPosition: defaultPoint,
-      trackPoints: [defaultPoint],
+      currentPosition: point,
+      trackPoints: [point],
       waypoints: const [],
       isTracking: true,
     ));
@@ -94,7 +95,7 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
     _trackingSubscription = startTrackingUseCase().listen(
       (result) {
         result.fold(
-          (failure) => add(LocationUpdatedEvent(position: defaultPoint)),
+          (failure) {},
           (point) => add(LocationUpdatedEvent(position: point)),
         );
       },
@@ -163,7 +164,8 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
     emit(NavigationTracking(
       currentPosition: current.currentPosition,
       trackPoints: current.trackPoints,
-      waypoints: current.waypoints.where((w) => w.id != event.waypointId).toList(),
+      waypoints:
+          current.waypoints.where((w) => w.id != event.waypointId).toList(),
       isTracking: current.isTracking,
     ));
   }
@@ -189,4 +191,3 @@ class NavigationBlocHandler extends Bloc<NavigationEvent, NavigationState> {
     return super.close();
   }
 }
-

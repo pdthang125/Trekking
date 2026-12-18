@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../navigation/data/datasources/navigation_local_datasource.dart';
 import '../../../navigation/data/datasources/trip_local_datasource.dart';
 import '../../../navigation/domain/entities/navigation_entities.dart';
+import '../../../navigation/presentation/widgets/trip_actions.dart';
 
 class TripDetailPage extends StatefulWidget {
   const TripDetailPage({super.key, required this.tripId});
@@ -117,6 +118,13 @@ class _TripDetailPageState extends State<TripDetailPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                PhotoActions(
+                    waypoint: photo,
+                    onRemoved: () {
+                      Navigator.pop(dialogContext);
+                      if (mounted) setState(() => _dataFuture = _load());
+                    }),
+                if (photo.note != null) Text(photo.note!),
                 Text(photo.name,
                     style: const TextStyle(
                         fontSize: 17, fontWeight: FontWeight.w800)),
@@ -163,7 +171,12 @@ class _TripDetailPageState extends State<TripDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết chuyến đi')),
+      appBar: AppBar(title: const Text('Chi tiết chuyến đi'), actions: [
+        IconButton(
+            tooltip: 'Xuất GPX',
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => exportTripGpx(context, widget.tripId))
+      ]),
       body: FutureBuilder<_TripDetailData>(
         future: _dataFuture,
         builder: (context, snapshot) {
@@ -215,6 +228,15 @@ class _TripDetailPageState extends State<TripDetailPage> {
                                     fontSize: 19, fontWeight: FontWeight.w800),
                               ),
                             ),
+                            if (data.trip.endedAt != null)
+                              IconButton(
+                                tooltip: 'Xóa chuyến đi',
+                                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                                onPressed: () async {
+                                  final deleted = await confirmDeleteTrip(context, data.trip);
+                                  if (deleted && context.mounted) Navigator.of(context).pop();
+                                },
+                              ),
                             IconButton(
                               tooltip: 'Đổi tên chuyến đi',
                               onPressed: () => _rename(data),
@@ -309,13 +331,22 @@ class _TripDetailPageState extends State<TripDetailPage> {
                 Row(
                   children: [
                     const _SectionTitle(
-                        icon: Icons.photo_library_rounded, text: 'Ảnh kỷ niệm'),
+                        icon: Icons.photo_library_rounded,
+                        text: 'Điểm mốc và ảnh'),
                     const Spacer(),
                     Text('${data.photos.length} ảnh',
                         style: const TextStyle(color: Colors.white54)),
                   ],
                 ),
                 const SizedBox(height: 8),
+                for (final wp
+                    in data.waypoints.where((w) => w.photoPath == null))
+                  ListTile(
+                      leading: const Icon(Icons.location_on_outlined),
+                      title: Text(wp.name),
+                      subtitle: Text(
+                          '${wp.position.latitude.toStringAsFixed(6)}, ${wp.position.longitude.toStringAsFixed(6)} · ${_dateTimeLabel(wp.position.recordedAt)}\n${wp.note ?? ""}'
+                              .trim())),
                 if (data.photos.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
@@ -376,10 +407,8 @@ class _TripDetailData {
   final List<GpsPoint> points;
   final List<WaypointEntity> waypoints;
 
-  List<WaypointEntity> get photos => waypoints
-      .where((point) =>
-          point.category == 'memory' && point.photoPath?.isNotEmpty == true)
-      .toList();
+  List<WaypointEntity> get photos =>
+      waypoints.where((point) => point.photoPath?.isNotEmpty == true).toList();
 
   List<List<GpsPoint>> get segments {
     final result = <List<GpsPoint>>[];

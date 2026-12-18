@@ -55,7 +55,10 @@ class TripLocalDatasource {
   /// Lấy chuyến đi đang hoạt động (chưa kết thúc)
   Future<TripEntity?> getActiveTrip() async {
     final row = await (db.select(db.trips)
-          ..where((t) => t.endedAt.isNull() & t.deletedAt.isNull())
+          ..where((t) =>
+              t.endedAt.isNull() &
+              t.deletedAt.isNull() &
+              (t.notes.isNull() | t.notes.like('MÔ PHỎNG GPX%').not()))
           ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
           ..limit(1))
         .getSingleOrNull();
@@ -101,15 +104,24 @@ class TripLocalDatasource {
   }
 
   /// Xoá mềm chuyến đi (đánh dấu deletedAt)
-  Future<void> softDeleteTrip(String id) async {
-    await (db.update(db.trips)..where((t) => t.id.equals(id))).write(
-      TripsCompanion(
-        deletedAt: Value(DateTime.now()),
-        updatedAt: Value(DateTime.now()),
-        synced: const Value(false),
-      ),
-    );
-  }
+  Future<void> softDeleteTrip(String id) => db.transaction(() async {
+        final now = DateTime.now();
+        final changed = await (db.update(db.trips)
+              ..where((t) => t.id.equals(id) & t.endedAt.isNotNull() & t.deletedAt.isNull()))
+            .write(TripsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          synced: const Value(false),
+        ));
+        if (changed == 0) throw StateError('Chuyến chưa kết thúc hoặc đã xóa.');
+        await (db.update(db.waypoints)
+              ..where((w) => w.tripId.equals(id) & w.deletedAt.isNull()))
+            .write(WaypointsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          synced: const Value(false),
+        ));
+      });
 
   /// Lấy danh sách chuyến đi chưa đồng bộ
   Future<List<TripEntity>> getUnsyncedTrips() async {
