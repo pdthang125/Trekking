@@ -4,6 +4,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$installOnly = $FlutterArguments -contains '--install-only'
+$flutterArguments = @($FlutterArguments | Where-Object { $_ -ne '--install-only' })
 if (Test-Path -LiteralPath 'E:\Gradle') {
   $env:GRADLE_USER_HOME = 'E:\Gradle'
 }
@@ -36,7 +38,45 @@ try {
   )
   Push-Location $projectRoot
   try {
-    & flutter run -t lib/main.dart "--dart-define-from-file=$defineFile" @FlutterArguments
+    if ($installOnly) {
+      $deviceId = 'emulator-5554'
+      $buildArguments = [System.Collections.Generic.List[string]]::new()
+      for ($i = 0; $i -lt $flutterArguments.Count; $i++) {
+        if ($flutterArguments[$i] -in @('-d', '--device-id')) {
+          if ($i + 1 -lt $flutterArguments.Count) {
+            $deviceId = $flutterArguments[++$i]
+          }
+          continue
+        }
+        if ($flutterArguments[$i] -like '--device-id=*') {
+          $deviceId = $flutterArguments[$i].Substring('--device-id='.Length)
+          continue
+        }
+        $buildArguments.Add($flutterArguments[$i])
+      }
+
+      Write-Host '[1/3] Building debug APK without starting the Dart VM service...'
+      & flutter build apk --debug "--dart-define-from-file=$defineFile" @buildArguments
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      $sdkRoot = $env:ANDROID_SDK_ROOT
+      if (-not $sdkRoot) { $sdkRoot = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+      $adb = Join-Path $sdkRoot 'platform-tools\adb.exe'
+      if (-not (Test-Path -LiteralPath $adb)) {
+        throw "Không tìm thấy ADB tại $adb. Khởi động emulator và kiểm tra Android SDK."
+      }
+
+      Write-Host "[2/3] Installing APK on $deviceId..."
+      & $adb -s $deviceId install -r 'build/app/outputs/flutter-apk/app-debug.apk'
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      Write-Host '[3/3] Launching TrekGuard AI...'
+      & $adb -s $deviceId shell am force-stop com.example.trekguard_ai
+      & $adb -s $deviceId shell monkey -p com.example.trekguard_ai 1
+      exit $LASTEXITCODE
+    }
+
+    & flutter run -t lib/main.dart "--dart-define-from-file=$defineFile" @flutterArguments
     exit $LASTEXITCODE
   }
   finally {

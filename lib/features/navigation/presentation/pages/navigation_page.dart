@@ -69,8 +69,9 @@ class _NavigationPageState extends State<NavigationPage>
   // ── Map ───────────────────────────────────────────────────────────────────
   final _mapController = MapController();
 
-  /// Vị trí mặc định: Bán đảo Sơn Trà, Đà Nẵng
-  static const _defaultCenter = LatLng(16.1189, 108.2782);
+  /// Vị trí mặc định: Trường ĐH CNTT & TT Việt - Hàn (VKU), Đà Nẵng
+  static const _defaultCenter = LatLng(15.9752, 108.2532);
+  bool _preloadingDaNang = false;
 
   final _recorder = sl<TrackRecorder>();
   final demo = DemoSession.current.value;
@@ -335,6 +336,11 @@ class _NavigationPageState extends State<NavigationPage>
                   .firstOrNull);
       if (!mounted) return;
       final changed = _offlinePackId != selected?.id || !_isOfflineMap;
+      if (demo == null &&
+          selected == null &&
+          (prefs.getBool('use_offline_map') ?? false)) {
+        await prefs.setBool('use_offline_map', false);
+      }
       setState(() {
         _offlineTileRoot = root.path;
         _offlinePack = selected;
@@ -351,6 +357,12 @@ class _NavigationPageState extends State<NavigationPage>
           _searchResults = [];
         }
       });
+      if (demo == null &&
+          !available.any((p) => p.id == 'da_nang') &&
+          !_preloadingDaNang &&
+          !Platform.environment.containsKey('FLUTTER_TEST')) {
+        unawaited(_preloadDaNangOfflinePack());
+      }
       if (changed &&
           _isOfflineMap &&
           selected != null &&
@@ -370,6 +382,39 @@ class _NavigationPageState extends State<NavigationPage>
       store.dispose();
       if (mounted) setState(() => _mapsReady = true);
     }
+  }
+
+  Future<void> _preloadDaNangOfflinePack() async {
+    _preloadingDaNang = true;
+    final store = OfflineTileStore();
+    try {
+      final daNangPack = OfflineTileStore.packs.firstWhere(
+        (p) => p.id == 'da_nang',
+      );
+      if (await store.isPackAvailable(daNangPack.id)) return;
+      final cancelToken = CancelToken();
+      await store.downloadPack(
+        daNangPack,
+        cancelToken: cancelToken,
+        onProgress: (_, __) {},
+      );
+      if (!mounted) return;
+      await _loadOfflineMapSelection();
+    } catch (e) {
+      debugPrint('Preload Da Nang offline pack skipped: $e');
+    } finally {
+      store.dispose();
+    }
+  }
+
+  bool _isPositionInOfflinePack(LatLng point) {
+    final pack = _offlinePack;
+    if (pack == null) return false;
+    final b = pack.bounds;
+    return point.longitude >= b[0] &&
+        point.longitude <= b[2] &&
+        point.latitude >= b[1] &&
+        point.latitude <= b[3];
   }
 
   Future<void> _toggleOfflineMap() async {
@@ -1558,9 +1603,10 @@ class _NavigationPageState extends State<NavigationPage>
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _defaultCenter,
-              initialZoom: 14,
+              initialZoom: 15,
               maxZoom: 18.4,
               minZoom: _isOfflineMap ? 9 : 3,
+              backgroundColor: const Color(0xFF1A2230),
               onPositionChanged: (camera, hasGesture) {
                 if (hasGesture && _isLockedToGPS) {
                   setState(() => _isLockedToGPS = false);
@@ -1811,6 +1857,48 @@ class _NavigationPageState extends State<NavigationPage>
                 ),
             ],
           ),
+
+          if (_isOfflineMap &&
+              (_offlinePack == null ||
+                  !_isPositionInOfflinePack(_position ?? _defaultCenter)))
+            Positioned(
+              top: 132,
+              left: 16,
+              right: 16,
+              child: Material(
+                color: const Color(0xEB1B2232),
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: _toggleOfflineMap,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border:
+                          Border.all(color: Colors.amberAccent.withAlpha(160)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.layers_clear_rounded,
+                            color: Colors.amberAccent, size: 18),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Vùng này chưa tải nền offline. Chạm để chuyển về bản đồ Online.',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
           // 2. TOP BAR, STATUS PILLS, HUD & COMPASS (Zero-overlap SafeArea layout)
           // ═══════════════════════════════════════════

@@ -18,6 +18,8 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
   final GetFirstAidGuideByIdUseCase getGuideByIdUseCase;
   final SeedFirstAidDatabaseUseCase seedDatabaseUseCase;
   final FlutterTts _tts = FlutterTts();
+  bool _ttsConfigured = false;
+  int _speakSession = 0;
 
   FirstAidBlocHandler({
     required this.service,
@@ -112,20 +114,45 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
     );
   }
 
+  Future<void> _ensureTtsConfigured() async {
+    if (_ttsConfigured) return;
+    _ttsConfigured = true;
+    await _tts.awaitSpeakCompletion(true);
+    await _tts.setLanguage('vi-VN');
+    await _tts.setSpeechRate(0.45);
+    await _tts.setVolume(1.0);
+    await _tts.setPitch(1.0);
+  }
+
   Future<void> _onSpeak(
     SpeakGuideEvent event,
     Emitter<FirstAidState> emit,
   ) async {
     final guide = event.guide;
+    final session = ++_speakSession;
+    await _tts.stop();
+    await _ensureTtsConfigured();
+    if (session != _speakSession || isClosed) return;
+
     emit(FirstAidSpeaking(guide: guide, currentStep: 0));
 
-    // Read each step sequentially
+    // Read each step sequentially, waiting for each utterance to finish.
     for (int i = 0; i < guide.steps.length; i++) {
-      if (state is! FirstAidSpeaking) break; // user stopped
+      if (session != _speakSession || isClosed || state is! FirstAidSpeaking) {
+        break;
+      }
       emit(FirstAidSpeaking(guide: guide, currentStep: i));
-      final text = 'Bước ${i + 1}: ${guide.steps[i].instructionVi}';
+      final stepText = guide.steps[i].instructionVi.trim();
+      final text = 'Bước ${i + 1}. $stepText';
       await _tts.speak(text);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (session != _speakSession || isClosed || state is! FirstAidSpeaking) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    }
+
+    if (session == _speakSession && !isClosed && state is FirstAidSpeaking) {
+      emit(FirstAidDetailLoaded(guide: guide));
     }
   }
 
@@ -133,6 +160,7 @@ class FirstAidBlocHandler extends Bloc<FirstAidEvent, FirstAidState> {
     StopSpeakingEvent event,
     Emitter<FirstAidState> emit,
   ) async {
+    _speakSession++;
     await _tts.stop();
     emit(const FirstAidInitial());
   }

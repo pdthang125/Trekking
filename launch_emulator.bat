@@ -43,7 +43,7 @@ if not errorlevel 1 (
     echo An emulator process is already running. Waiting for ADB instead of opening another one...
 ) else (
     echo Starting %AVD_NAME%...
-    start "TrekGuard Android Emulator" "%EMULATOR%" -avd %AVD_NAME% -gpu auto -memory 3072 -cores 4
+    start "TrekGuard Android Emulator" "%EMULATOR%" -avd %AVD_NAME% -gpu auto -memory 1536 -cores 2
 )
 
 echo Waiting for %SERIAL% to connect to ADB...
@@ -76,8 +76,10 @@ timeout /t 2 /nobreak >nul
 goto boot_loop
 
 :ready
+"%ADB%" -s %SERIAL% emu geo fix 108.2532 15.9752 >nul 2>&1
 echo.
-echo [READY] Android Emulator is booted. Run: .\run_demo.bat rebuild
+echo [READY] Android Emulator is booted (GPS: VKU Da Nang 15.9752, 108.2532).
+echo Run app: .\run_full_app.bat -d %SERIAL% --no-pub
 echo.
 pause
 exit /b 0
