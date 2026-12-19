@@ -115,7 +115,7 @@ class AppTheme {
       scaffoldBackgroundColor: _darkBackground,
       textTheme: _buildTextTheme(_darkTextPrimary),
       iconTheme: const IconThemeData(color: _darkTextPrimary),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: _darkCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -169,7 +169,7 @@ class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      dialogTheme: DialogThemeData(
+      dialogTheme: DialogTheme(
         backgroundColor: _darkCard,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: const TextStyle(
@@ -265,7 +265,7 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: _lightBackground,
       textTheme: _buildTextTheme(const Color(0xFF1A2332)),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: _lightCard,
         elevation: 2,
         shadowColor: Colors.black.withAlpha(20),
