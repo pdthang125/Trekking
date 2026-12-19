@@ -1,3 +1,4 @@
+import '../../../navigation/data/track_recorder.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -30,8 +31,9 @@ class _TrailPageState extends State<TrailPage> {
     final records = <_TripRecord>[];
     for (final trip in trips) {
       if (trip.notes?.startsWith('MÔ PHỎNG GPX') ?? false) continue;
-      final points =
-          await sl<NavigationLocalDatasource>().getTrackPoints(trip.id);
+      final points = trip.totalDistanceKm > 0 && trip.elapsedSeconds > 0
+          ? const <GpsPoint>[]
+          : await sl<NavigationLocalDatasource>().getTrackPoints(trip.id);
       final waypoints =
           await sl<NavigationLocalDatasource>().getWaypoints(trip.id);
       records
@@ -123,7 +125,8 @@ class _TrailPageState extends State<TrailPage> {
                     record: trip,
                     onTap: () => _showTrip(trip),
                     onDelete: () async {
-                      final deleted = await confirmDeleteTrip(context, trip.trip);
+                      final deleted =
+                          await confirmDeleteTrip(context, trip.trip);
                       if (deleted && mounted) await _refresh();
                     },
                   ),
@@ -170,7 +173,8 @@ class _TripRecord {
 }
 
 class _TripCard extends StatelessWidget {
-  const _TripCard({required this.record, required this.onTap, required this.onDelete});
+  const _TripCard(
+      {required this.record, required this.onTap, required this.onDelete});
   final VoidCallback onDelete;
   final _TripRecord record;
   final VoidCallback onTap;
@@ -234,12 +238,21 @@ class _TripCard extends StatelessWidget {
                     ),
                   ),
                   if (isActive)
-                    const Icon(Icons.pause_circle_outline_rounded, color: Colors.amberAccent)
+                    IconButton(
+                        tooltip: 'Trở lại bản đồ',
+                        onPressed: () => context.go('/navigation'),
+                        icon: Icon(
+                            sl<TrackRecorder>().recording &&
+                                    sl<TrackRecorder>().tripId == record.trip.id
+                                ? Icons.fiber_manual_record
+                                : Icons.pause_circle_outline_rounded,
+                            color: Colors.amberAccent))
                   else
                     IconButton(
                       tooltip: 'Xóa chuyến đi',
                       onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                      icon: const Icon(Icons.delete_outline,
+                          color: Colors.redAccent),
                     ),
                 ],
               ),

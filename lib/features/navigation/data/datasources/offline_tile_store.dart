@@ -79,6 +79,34 @@ class OfflineMapPack {
     return result;
   }
 
+  bool covers(Iterable<LatLng> points) {
+    if (points.isEmpty) return false;
+    final available = tiles;
+    final size = 1 << maxZoom;
+    return points.every((point) {
+      if (!point.latitude.isFinite ||
+          !point.longitude.isFinite ||
+          point.latitude.abs() > 85.0511 ||
+          point.longitude.abs() > 180) return false;
+      return available.contains((
+        z: maxZoom,
+        x: _x(point.longitude, size),
+        y: _y(point.latitude, size)
+      ));
+    });
+  }
+
+  static int _x(double lon, int size) =>
+      ((lon + 180) / 360 * size).floor().clamp(0, size - 1);
+  static int _y(double lat, int size) {
+    final rad = lat * math.pi / 180;
+    return ((1 - math.log(math.tan(rad) + 1 / math.cos(rad)) / math.pi) /
+            2 *
+            size)
+        .floor()
+        .clamp(0, size - 1);
+  }
+
   int get tileCount => tiles.length;
   static void _addBounds(
       Set<TileAddress> result, List<double> bounds, int min, int max) {
@@ -92,21 +120,10 @@ class OfflineMapPack {
     }
     for (var z = max; z >= min; z--) {
       final size = 1 << z;
-      int x(double lon) =>
-          ((lon + 180) / 360 * size).floor().clamp(0, size - 1);
-      int y(double lat) {
-        final rad = lat * math.pi / 180;
-        return ((1 - math.log(math.tan(rad) + 1 / math.cos(rad)) / math.pi) /
-                2 *
-                size)
-            .floor()
-            .clamp(0, size - 1);
-      }
-
-      final x1 = x(bounds[0]),
-          x2 = x(bounds[2]),
-          y1 = y(bounds[3]),
-          y2 = y(bounds[1]);
+      final x1 = _x(bounds[0], size),
+          x2 = _x(bounds[2], size),
+          y1 = _y(bounds[3], size),
+          y2 = _y(bounds[1], size);
       for (var tx = x1; tx <= x2; tx++) {
         for (var ty = y1; ty <= y2; ty++) {
           result.add((z: z, x: tx, y: ty));

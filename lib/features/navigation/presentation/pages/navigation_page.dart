@@ -1,11 +1,12 @@
+import 'package:battery_plus/battery_plus.dart';
+import '../../data/demo_session.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import '../../data/gpx_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -32,6 +33,8 @@ import '../widgets/nearby_trails_sheet.dart';
 import '../widgets/route_preview_sheet.dart';
 import '../widgets/waypoint_dialog.dart';
 
+part 'journey_sheets.dart';
+
 // ─── Kết quả tìm kiếm địa điểm (Nominatim) ─────────────────────────────────
 class _SearchResult {
   final String displayName;
@@ -54,7 +57,8 @@ class _SearchResult {
 ///   • Chụp ảnh kỷ niệm → thumbnail tròn trên bản đồ
 class NavigationPage extends StatefulWidget {
   /// Creates the navigation map page.
-  const NavigationPage({super.key});
+  const NavigationPage({super.key, this.action});
+  final String? action;
 
   @override
   State<NavigationPage> createState() => _NavigationPageState();
@@ -69,8 +73,46 @@ class _NavigationPageState extends State<NavigationPage>
   static const _defaultCenter = LatLng(16.1189, 108.2782);
 
   final _recorder = sl<TrackRecorder>();
+  final demo = DemoSession.current.value;
   bool _busy = false;
   bool _mapsReady = false;
+  bool _routeCovered = false;
+  bool _initializing = true;
+  bool _preparing = false;
+  late final _roads =
+      rootBundle.loadString('assets/maps/roads.json').then((raw) {
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    LatLng point(dynamic p) =>
+        LatLng((p[0] as num).toDouble(), (p[1] as num).toDouble());
+    return <Widget>[
+      PolylineLayer(polylines: [
+        for (final road in data['roads'] as List)
+          Polyline(
+              points: (road as List).map(point).toList(),
+              color: const Color(0xfff5d698),
+              borderColor: Colors.black54,
+              borderStrokeWidth: 0.7,
+              strokeWidth: 2.2)
+      ]),
+      MarkerLayer(markers: [
+        for (final item in data['labels'] as List)
+          Marker(
+              point: point(item),
+              width: 110,
+              height: 36,
+              child: IgnorePointer(
+                  child: Center(
+                      child: Text(item[2] as String,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              backgroundColor: Colors.black54)))))
+      ]),
+    ];
+  });
   bool _returnedFromSettings = false;
   bool _previousAlert = false;
   LatLng? _lastCameraPosition;
@@ -134,7 +176,9 @@ class _NavigationPageState extends State<NavigationPage>
   final _searchController = TextEditingController();
 
   // ── Utilities ─────────────────────────────────────────────────────────────
-  final _dio = Dio();
+  final _dio = Dio(BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15)));
   final _picker = ImagePicker();
 
   // ── Animation (blue dot pulse) ────────────────────────────────────────────
@@ -168,41 +212,37 @@ class _NavigationPageState extends State<NavigationPage>
     _recorder.addListener(_changed);
     _startCompass();
     _restoreSavedWaypoints();
-    _loadOfflineMapSelection();
     _initialize();
   }
 
   Future<void> _initialize() async {
     try {
-      await _recorder.attach();
+      await Future.wait([_recorder.attach(), _loadOfflineMapSelection()]);
       if (!mounted) return;
-      if (_gpxRoute == null) {
-        final prefs = await SharedPreferences.getInstance();
-        final raw = prefs.getString('offline_gpx_route');
-        if (raw != null && mounted && _gpxRoute == null) {
-          final json = jsonDecode(raw) as Map<String, dynamic>;
-          final points = (json['points'] as List<dynamic>)
-              .cast<Map<String, dynamic>>()
-              .map((p) => GpxRoutePoint(
-                    position: LatLng((p['lat'] as num).toDouble(),
-                        (p['lon'] as num).toDouble()),
-                    elevationMeters: (p['elevation'] as num?)?.toDouble(),
-                    segmentIndex: p['segment'] as int? ?? 0,
-                  ))
-              .toList();
-          if (points.length >= 2)
-            _recorder.setRoute(
-                GpxRoute(name: json['name'] as String, points: points));
+      if (demo == null && _gpxRoute == null && sl.isRegistered<GpxLibrary>()) {
+        try {
+          final saved = await sl<GpxLibrary>().current();
+          if (!mounted) return;
+          if (saved != null && _gpxRoute == null) _recorder.setRoute(saved);
+        } catch (_) {
+          _message('Không đọc được tuyến đã chọn. Bạn vẫn có thể ghi tự do.');
         }
       }
       if (!mounted) return;
+      _selectedTrail = demo?.trail;
       _prepareCorridor();
-      if (_gpxRoute != null && !_recorder.active && !_isTrackSaved) {
+      if (_gpxRoute != null &&
+          (widget.action == 'preview' ||
+              (!_recorder.active && !_isTrackSaved))) {
         _previewRoute();
       } else if (_position == null && _trackPoints.isNotEmpty) {
         _mapController.move(_trackPoints.last, 15);
       }
+      setState(() => _initializing = false);
+      if (widget.action == 'prepare' && !_recorder.active)
+        await _startNavigationFromPreview();
     } catch (error) {
+      if (mounted) setState(() => _initializing = false);
       _message('Không thể khôi phục dữ liệu chuyến đi. $error');
     }
   }
@@ -232,7 +272,15 @@ class _NavigationPageState extends State<NavigationPage>
     }
   }
 
+  List<double> _elevations = const [];
   void _prepareCorridor() {
+    final heights = _gpxRoute?.elevations.toList() ?? const <double>[];
+    final stride = math.max(1, (heights.length / 500).ceil());
+    _elevations = [for (var i = 0; i < heights.length; i += stride) heights[i]];
+
+    _routeCovered = _gpxRoute != null &&
+        _offlinePack != null &&
+        _offlinePack!.covers(_gpxRoute!.points.map((p) => p.position));
     _corridor = null;
     _corridorError = null;
     if (_gpxRoute == null) return;
@@ -257,33 +305,17 @@ class _NavigationPageState extends State<NavigationPage>
         maxZoom: 17));
   }
 
-  Future<void> _chooseRoute(GpxRoute route, {TrekkingTrail? trail}) async {
-    if (route.points.length < 2 || !route.segments.any((s) => s.length >= 2)) {
-      _message('GPX cần ít nhất 2 điểm trong cùng một đoạn.');
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    final saved = await prefs.setString(
-        'offline_gpx_route',
-        jsonEncode({
-          'name': route.name,
-          'points': [
-            for (final p in route.points)
-              {
-                'lat': p.position.latitude,
-                'lon': p.position.longitude,
-                'elevation': p.elevationMeters,
-                'segment': p.segmentIndex,
-              },
-          ],
-        }));
-    if (!mounted) return;
-    if (!saved) throw StateError('Không thể lưu GPX.');
+  void _refreshRoute(bool preview, {TrekkingTrail? trail}) {
     _selectedTrail = trail;
-    _clearRoute();
-    _recorder.setRoute(route);
     _prepareCorridor();
-    _previewRoute();
+    if (_gpxRoute != null && preview) {
+      _clearRoute();
+      _previewRoute();
+    } else {
+      setState(() {
+        if (_gpxRoute == null) _isPreviewingRoute = false;
+      });
+    }
   }
 
   Future<void> _loadOfflineMapSelection() async {
@@ -292,18 +324,28 @@ class _NavigationPageState extends State<NavigationPage>
       final root = await store.root;
       final prefs = await SharedPreferences.getInstance();
       final available = await store.availablePacks();
-      final savedId = prefs.getString('active_offline_map_pack');
+      final savedId = demo?.trail.offlinePackId ??
+          prefs.getString('active_offline_map_pack');
       final selected = available.where((p) => p.id == savedId).firstOrNull ??
-          available.firstOrNull;
+          (demo == null
+              ? available.firstOrNull
+              : available
+                  .where((p) =>
+                      p.covers(demo!.route.points.map((p) => p.position)))
+                  .firstOrNull);
       if (!mounted) return;
       final changed = _offlinePackId != selected?.id || !_isOfflineMap;
       setState(() {
         _offlineTileRoot = root.path;
         _offlinePack = selected;
+        _routeCovered = _gpxRoute != null &&
+            selected != null &&
+            selected.covers(_gpxRoute!.points.map((p) => p.position));
         _terrain = selected == null ? null : TerrainProvider(selected.tiles);
         _offlinePackId = selected?.id;
         _downloadedPackIds = available.map((p) => p.id).toSet();
-        _isOfflineMap = prefs.getBool('use_offline_map') ?? false;
+        _isOfflineMap = demo?.offline ??
+            (selected != null && (prefs.getBool('use_offline_map') ?? false));
         if (_isOfflineMap) {
           _showSearch = false;
           _searchResults = [];
@@ -331,12 +373,26 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   Future<void> _toggleOfflineMap() async {
+    if (demo == null && !_isOfflineMap && _offlinePack == null) {
+      _message('Tải hoặc chọn một gói để bật bản đồ ngoại tuyến.');
+      await _openOfflineMapManager();
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('use_offline_map', !_isOfflineMap);
+    if (demo != null) {
+      demo!.offline = !_isOfflineMap;
+    } else {
+      await prefs.setBool('use_offline_map', !_isOfflineMap);
+    }
     await _loadOfflineMapSelection();
   }
 
   Future<void> _openOfflineMapManager() async {
+    if (demo != null) {
+      _message(
+          'Tải gói ${demo!.trail.offlinePackId} ở Trang chủ trước khi vào mô phỏng.');
+      return;
+    }
     final b = _mapController.camera.visibleBounds;
     final suggestions = <OfflineMapPack>[if (_corridor != null) _corridor!];
     final region = OfflineMapPack.region([b.west, b.south, b.east, b.north]);
@@ -381,6 +437,7 @@ class _NavigationPageState extends State<NavigationPage>
   // ─────────────────────────────────────────────────────────────────────────
 
   void _startCompass() {
+    if (demo != null) return;
     _compassSub = FlutterCompass.events?.listen(
       (CompassEvent event) {
         if (!mounted) return;
@@ -389,9 +446,12 @@ class _NavigationPageState extends State<NavigationPage>
 
         if (heading == null || !heading.isFinite) return;
 
-        setState(() {
-          _heading = (heading + 360) % 360;
-        });
+        final degrees = (heading + 360) % 360;
+        if (_heading != null && (_heading! - degrees).abs() < 2) return;
+        setState(() => _heading = degrees);
+      },
+      onError: (Object error) {
+        if (mounted) setState(() => _heading = null);
       },
     );
   }
@@ -407,16 +467,20 @@ class _NavigationPageState extends State<NavigationPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Cách dùng bản đồ', style: Theme.of(sheet).textTheme.titleLarge),
+              Text('Cách dùng bản đồ',
+                  style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 14),
-              const Text('1. Bật vị trí chính xác cho TrekGuard và ra nơi thoáng. '
+              const Text(
+                  '1. Bật vị trí chính xác cho TrekGuard và ra nơi thoáng. '
                   'Số sau dấu ± càng nhỏ thì vị trí càng chính xác.'),
               const SizedBox(height: 10),
-              const Text('2. Nhấn “Bắt đầu đi” để ghi tự do. Muốn đi theo tuyến, '
+              const Text(
+                  '2. Nhấn “Bắt đầu đi” để ghi tự do. Muốn đi theo tuyến, '
                   'chọn “Tuyến khác” hoặc nhập GPX trước khi bắt đầu. '
                   'Tải bản đồ trước khi mất mạng.'),
               const SizedBox(height: 10),
-              const Text('3. Nhấn giữ bản đồ để ghim điểm, ghi chú và chụp ảnh. '
+              const Text(
+                  '3. Nhấn giữ bản đồ để ghim điểm, ghi chú và chụp ảnh. '
                   'Khi nghỉ, nhấn “Tạm dừng”, sau đó “Tiếp tục”.'),
               const SizedBox(height: 10),
               const Text('4. Chọn “Kết thúc chuyến” rồi “Lưu chuyến”. '
@@ -476,14 +540,31 @@ class _NavigationPageState extends State<NavigationPage>
     _mapController.move(_currentPosition, 16.5);
   }
 
+  Future<void> _startNavigationFromPreview() async {
+    if (_busy || _initializing || _preparing) return;
+    _preparing = true;
+    try {
+      await _prepareJourney();
+    } catch (_) {
+      _message('Không mở được phần chuẩn bị. Hãy thử lại.');
+    } finally {
+      if (mounted) setState(() => _preparing = false);
+    }
+  }
+
   Future<void> _toggleTracking({bool finish = false}) async {
-    if (_busy) return;
+    if (_busy || _initializing) return;
     setState(() => _busy = true);
     try {
       if (finish || _isTracking) {
         await _recorder.pause(finish: finish);
         if (!mounted) return;
-        if (finish)
+        if (finish &&
+            _displayedTripId != null &&
+            GoRouter.maybeOf(context) != null) {
+          await context.push('/trail/$_displayedTripId');
+          if (mounted) await _restoreSavedWaypoints();
+        } else if (finish)
           _message(
               'Đã lưu chuyến · ${_trackPoints.length} điểm · ${_totalDistanceKm.toStringAsFixed(2)} km');
       } else {
@@ -568,7 +649,7 @@ class _NavigationPageState extends State<NavigationPage>
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       await _finishTracking();
     }
   }
@@ -609,6 +690,13 @@ class _NavigationPageState extends State<NavigationPage>
               ),
               const SizedBox(height: 8),
               ListTile(
+                  leading: const Icon(Icons.sos, color: Colors.redAccent),
+                  title: const Text('SOS • Vị trí của tôi'),
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    context.push('/sos');
+                  }),
+              ListTile(
                 leading:
                     const Icon(Icons.search_rounded, color: AppTheme.safeColor),
                 title: const Text('Tìm kiếm địa điểm',
@@ -641,13 +729,14 @@ class _NavigationPageState extends State<NavigationPage>
                       Navigator.pop(sheetCtx);
                       _previewRoute();
                     }),
-                ListTile(
-                    leading: const Icon(Icons.layers_clear),
-                    title: const Text('Bỏ tuyến GPX'),
-                    onTap: () {
-                      Navigator.pop(sheetCtx);
-                      _clearImportedRoute();
-                    }),
+                if (demo == null)
+                  ListTile(
+                      leading: const Icon(Icons.layers_clear),
+                      title: const Text('Bỏ tuyến GPX'),
+                      onTap: () {
+                        Navigator.pop(sheetCtx);
+                        _clearImportedRoute();
+                      }),
               ],
               if (_routePoints.isNotEmpty)
                 ListTile(
@@ -711,16 +800,25 @@ class _NavigationPageState extends State<NavigationPage>
                   _openOfflineMapManager();
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.file_open_rounded,
-                    color: Colors.amberAccent),
-                title: const Text('Nhập tuyến GPX từ máy',
-                    style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  _importGpxRoute();
-                },
-              ),
+              if (demo == null)
+                ListTile(
+                    leading: const Icon(Icons.folder),
+                    title: const Text('Thư viện GPX'),
+                    onTap: () {
+                      Navigator.pop(sheetCtx);
+                      _library();
+                    }),
+              if (demo == null)
+                ListTile(
+                  leading: const Icon(Icons.file_open_rounded,
+                      color: Colors.amberAccent),
+                  title: const Text('Nhập tuyến GPX từ máy',
+                      style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _importGpxRoute();
+                  },
+                ),
               if (_trackPoints.isNotEmpty)
                 ListTile(
                   leading: const Icon(Icons.ios_share_rounded,
@@ -777,13 +875,18 @@ class _NavigationPageState extends State<NavigationPage>
 
   Future<void> _selectTrailFromCatalog(TrekkingTrail trail) async {
     try {
-      await _chooseRoute(await trail.loadGpxRoute(), trail: trail);
+      if (demo != null) return;
+      final library = sl<GpxLibrary>();
+      final id = await library.save(await trail.loadGpxRoute());
+      if (!mounted) return;
+      final route = await library.select(id);
+      _recorder.setRoute(route);
+      if (mounted) _refreshRoute(true, trail: trail);
     } catch (error) {
       _message('Không thể tải tuyến ${trail.name}. $error');
     }
   }
 
-  Future<void> _startNavigationFromPreview() => _toggleTracking();
   void _navigateBackAlongTrack() {
     if (_trackPoints.length < 2) return;
     final reverseTrack = _trackPoints.reversed.toList(growable: false);
@@ -825,7 +928,7 @@ class _NavigationPageState extends State<NavigationPage>
       longitude: position.longitude,
       altitude: position == _position ? _currentAltitude : null,
       accuracy: position == _position ? _currentAccuracy : null,
-      recordedAt: DateTime.now(),
+      recordedAt: demo?.time ?? DateTime.now(),
     );
 
     await showDialog<WaypointEntity>(
@@ -1049,7 +1152,7 @@ class _NavigationPageState extends State<NavigationPage>
     final pos = _currentPosition;
     final altitude = _currentAltitude;
     final accuracy = _currentAccuracy;
-    final capturedAt = DateTime.now();
+    final capturedAt = demo?.time ?? DateTime.now();
     final capturedDistanceKm = _totalDistanceKm;
     final capturedElapsedSeconds = _trackElapsed.inSeconds;
     final capturedSpeedMps =
@@ -1062,7 +1165,7 @@ class _NavigationPageState extends State<NavigationPage>
         maxWidth: 1920,
       );
 
-      if (photo == null) return;
+      if (photo == null || !mounted) return;
 
       final savedPath = photo.path;
       final gpsPoint = GpsPoint(
@@ -1131,6 +1234,7 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   Future<void> _searchLocations(String query) async {
+    if (_isOfflineMap) return;
     setState(() => _isSearching = true);
 
     try {
@@ -1308,124 +1412,17 @@ class _NavigationPageState extends State<NavigationPage>
     return 2 * r * math.asin(math.sqrt(x));
   }
 
-  Future<void> _importGpxRoute() async {
-    FilePickerResult? result;
-    try {
-      result = await FilePicker.platform.pickFiles(
-        // Android's MimeTypeMap may not know the GPX extension and FilePicker
-        // then rejects the resulting empty custom MIME filter. Validate the
-        // selected filename below instead of relying on that native filter.
-        type: FileType.any,
-        withData: false,
-        withReadStream: true,
-      );
-    } on PlatformException catch (error, stackTrace) {
-      debugPrint('GPX picker failed: $error\n$stackTrace');
-      _message(
-        'Không mở được trình chọn tệp (${error.code}): '
-        '${error.message ?? 'unknown platform error'}',
-      );
-      return;
-    } catch (error, stackTrace) {
-      debugPrint('GPX picker failed: $error\n$stackTrace');
-      _message('Không mở được trình chọn tệp: $error');
-      return;
-    }
-
-    // A cancelled picker is not an import failure and must not alter the
-    // currently displayed GPX route.
-    if (!mounted || result == null || result.files.isEmpty) return;
-
-    final file = result.files.single;
-    if (file.size > 16 * 1024 * 1024) {
-      _message('Tệp GPX vượt 16 MB. Hãy chia nhỏ tuyến.');
-      return;
-    }
-    if (!file.name.toLowerCase().endsWith('.gpx')) {
-      _message('Vui lòng chọn tệp có đuôi .gpx.');
-      return;
-    }
-
-    late final List<int> bytes;
-    try {
-      bytes = await _readPickedGpx(file);
-    } on FileSystemException catch (error, stackTrace) {
-      debugPrint('GPX file read failed: $error\n$stackTrace');
-      _message('Không đọc được tệp: ${error.message}');
-      return;
-    } catch (error, stackTrace) {
-      debugPrint('GPX file read failed: $error\n$stackTrace');
-      _message('Không đọc được tệp: $error');
-      return;
-    }
-    if (bytes.isEmpty) {
-      _message('Tệp GPX trống.');
-      return;
-    }
-
-    late final String source;
-    try {
-      source = GpxRoute.decodeBytes(bytes);
-    } on FormatException catch (error, stackTrace) {
-      debugPrint('GPX text decoding failed: $error\n$stackTrace');
-      _message('Không giải mã được GPX: ${error.message}');
-      return;
-    }
-
-    late final GpxRoute route;
-    try {
-      route = GpxRoute.parse(source, fallbackName: file.name);
-    } on FormatException catch (error, stackTrace) {
-      debugPrint('GPX parse failed: $error\n$stackTrace');
-      _message('GPX không hợp lệ hoặc thiếu tọa độ.');
-      return;
-    } catch (error, stackTrace) {
-      debugPrint('Unexpected GPX parser failure: $error\n$stackTrace');
-      _message('Lỗi đọc tuyến GPX: $error');
-      return;
-    }
-
-    if (!mounted) return;
-    try {
-      await _chooseRoute(route);
-    } catch (e) {
-      _message('Không thể lưu tuyến. $e');
-    }
-  }
-
-  Future<List<int>> _readPickedGpx(PlatformFile file) async {
-    if (file.bytes != null) return file.bytes!;
-
-    final stream = file.readStream;
-    if (stream != null) {
-      final builder = BytesBuilder(copy: false);
-      await for (final chunk in stream) {
-        builder.add(chunk);
-      }
-      return builder.takeBytes();
-    }
-
-    // FilePicker's Android implementation caches SAF content URIs into its
-    // app cache and exposes that cached path here. Never treat the URI itself
-    // as an ordinary filesystem path.
-    final path = file.path;
-    if (path != null && path.isNotEmpty) {
-      return File(path).readAsBytes();
-    }
-
-    throw const FileSystemException(
-      'FilePicker returned no bytes, stream, or cached file path.',
-    );
-  }
+  Future<void> _importGpxRoute() => _library(pick: true);
 
   Future<void> _clearImportedRoute() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('offline_gpx_route');
-    if (!mounted) return;
-    _selectedTrail = null;
-    _recorder.setRoute(null);
-    _prepareCorridor();
-    setState(() => _isPreviewingRoute = false);
+    if (demo != null) return;
+    try {
+      await sl<GpxLibrary>().clear();
+      _recorder.setRoute(null);
+      if (mounted) _refreshRoute(false);
+    } catch (_) {
+      _message('Không bỏ được tuyến. Hãy thử lại.');
+    }
   }
 
   void _message(String message) {
@@ -1512,9 +1509,7 @@ class _NavigationPageState extends State<NavigationPage>
     final gpxRoute = _gpxRoute;
     final gpxPoints = gpxRoute?.points ?? const <GpxRoutePoint>[];
     final gpxPositions = _gpxCoordinates ?? const <LatLng>[];
-    final gpxElevations = _isPreviewingRoute
-        ? gpxRoute?.elevations.toList() ?? const <double>[]
-        : const <double>[];
+    final gpxElevations = _isPreviewingRoute ? _elevations : const <double>[];
     final hasJourneyTrack = _isTracking || _isTrackPaused || _isTrackSaved;
     final totalRouteKm = _recorder.routeKm;
     final completionPct = totalRouteKm > 0
@@ -1537,7 +1532,7 @@ class _NavigationPageState extends State<NavigationPage>
                       title: const Text('Nguồn bản đồ'),
                       content: SingleChildScrollView(
                           child: SelectableText(_isOfflineMap
-                              ? terrainCredits
+                              ? '$terrainCredits\nĐường và địa danh quanh 3 tuyến mẫu © OpenStreetMap contributors · ODbL 1.0\nhttps://www.openstreetmap.org/copyright'
                               : '© OpenStreetMap contributors · ODbL 1.0\nhttps://www.openstreetmap.org/copyright')),
                       actions: [
                         TextButton(
@@ -1549,7 +1544,7 @@ class _NavigationPageState extends State<NavigationPage>
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(
                     _isOfflineMap
-                        ? 'Mapzen Terrain · USGS · NOAA · Thông tin nguồn'
+                        ? 'Mapzen · USGS · NOAA · © OpenStreetMap contributors'
                         : '© OpenStreetMap contributors · ODbL',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11))),
@@ -1586,6 +1581,17 @@ class _NavigationPageState extends State<NavigationPage>
                   maxNativeZoom: _isOfflineMap ? 14 : 19,
                   panBuffer: 0,
                 ),
+              if (_isOfflineMap)
+                FutureBuilder<List<Widget>>(
+                    future: _roads,
+                    builder: (ctx, snapshot) {
+                      final layers = snapshot.data;
+                      if (layers == null) return const SizedBox.shrink();
+                      return Stack(fit: StackFit.expand, children: [
+                        layers.first,
+                        if (MapCamera.of(ctx).zoom >= 14) layers.last
+                      ]);
+                    }),
               // 1. Tuyến trekking có sẵn (mỏng & mờ, 3 px)
               if (gpxPositions.length >= 2)
                 PolylineLayer(
@@ -1895,9 +1901,7 @@ class _NavigationPageState extends State<NavigationPage>
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          _selectedTrail?.name ??
-                                              gpxRoute?.name ??
-                                              'Bản đồ',
+                                          gpxRoute?.name ?? 'Bản đồ',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
@@ -1915,10 +1919,11 @@ class _NavigationPageState extends State<NavigationPage>
 
                         // Nút 1: Tuyến khác
                         ElevatedButton.icon(
-                          onPressed: _openNearbyTrailsSheet,
+                          onPressed:
+                              demo == null ? _openNearbyTrailsSheet : _controls,
                           icon: const Icon(Icons.alt_route_rounded, size: 17),
-                          label: const Text(
-                            'Tuyến khác',
+                          label: Text(
+                            demo == null ? 'Tuyến khác' : 'Điều khiển',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -1961,8 +1966,11 @@ class _NavigationPageState extends State<NavigationPage>
                                 : Icons.gps_off,
                             label: [
                               _recorder.issue?.message ??
-                                  (!_recorder.reliable ? 'Đang chờ GPS'
-                                      : _recorder.precise ? 'GPS' : 'GPS gần đúng'),
+                                  (!_recorder.reliable
+                                      ? 'Đang chờ GPS'
+                                      : _recorder.precise
+                                          ? 'GPS'
+                                          : 'GPS gần đúng'),
                               if (_currentAccuracy != null)
                                 '±${_currentAccuracy!.round()} m',
                             ].join(' · '),
@@ -1978,7 +1986,9 @@ class _NavigationPageState extends State<NavigationPage>
                           color: Colors.lightBlueAccent,
                         ),
                       ),
-                      if (_isTracking && _gpxRoute != null && !_recorder.precise)
+                      if (_isTracking &&
+                          _gpxRoute != null &&
+                          !_recorder.precise)
                         const _MapStatusPill(
                           icon: Icons.notifications_paused_outlined,
                           label: 'Tạm ngưng báo lệch tuyến · Cần GPS ±25 m',
@@ -1991,7 +2001,9 @@ class _NavigationPageState extends State<NavigationPage>
                                 icon: Icons.offline_pin_rounded,
                                 label: _offlinePack == null
                                     ? 'OFFLINE · CHƯA TẢI NỀN'
-                                    : 'OFFLINE · ĐỊA HÌNH',
+                                    : _gpxRoute != null && !_routeCovered
+                                        ? 'OFFLINE · THIẾU VÙNG TUYẾN'
+                                        : 'OFFLINE · ĐỊA HÌNH',
                                 color: AppTheme.safeColor)),
                     ]),
 
@@ -2244,12 +2256,11 @@ class _NavigationPageState extends State<NavigationPage>
               left: 12,
               right: 12,
               child: RoutePreviewCard(
-                title: _selectedTrail?.name ??
-                    gpxRoute?.name ??
-                    _destinationName ??
-                    'Tuyến đường dự kiến',
-                distanceKm: gpxRoute?.distanceKm ??
-                    (_destinationPoint != null && _position != null
+                title:
+                    gpxRoute?.name ?? _destinationName ?? 'Tuyến đường dự kiến',
+                distanceKm: gpxRoute != null
+                    ? _recorder.routeKm
+                    : (_destinationPoint != null && _position != null
                         ? _haversineKm(_currentPosition, _destinationPoint!)
                         : 0),
                 estimatedMinutes: _selectedTrail?.estimatedMinutes ??
@@ -2261,8 +2272,7 @@ class _NavigationPageState extends State<NavigationPage>
                 elevationLossM: gpxRoute?.elevationLossMeters.round() ??
                     _selectedTrail?.elevationLossM ??
                     0,
-                isOfflineReady: _downloadedPackIds.contains(_corridor?.id) ||
-                    _downloadedPackIds.contains(_selectedTrail?.offlinePackId),
+                isOfflineReady: _routeCovered,
                 trailMeta: _selectedTrail,
                 onDownloadOffline: _openOfflineMapManager,
                 onStartNavigation: _startNavigationFromPreview,
@@ -2342,7 +2352,8 @@ class _NavigationPageState extends State<NavigationPage>
                 ),
               ),
             )
-          else if (_displayedTripId != null && _trackPoints.isNotEmpty)
+          else if (_displayedTripId != null &&
+              (_trackPoints.isNotEmpty || _isTrackPaused))
             Positioned(
               bottom: 16,
               left: 12,
@@ -2381,7 +2392,8 @@ class _NavigationPageState extends State<NavigationPage>
                           size: 17,
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        Flexible(
+                            child: Text(
                           _isTracking
                               ? 'ĐANG ĐI'
                               : _isTrackPaused
@@ -2397,8 +2409,15 @@ class _NavigationPageState extends State<NavigationPage>
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
                           ),
-                        ),
+                        )),
                         const Spacer(),
+                        if (_isTracking || _isTrackPaused)
+                          IconButton(
+                              tooltip: 'Đánh dấu vị trí',
+                              onPressed: _addWaypoint,
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.add_location_alt_outlined,
+                                  color: Colors.amberAccent)),
                         if (_isTracking || _isTrackPaused || _isTrackSaved)
                           IconButton(
                             tooltip: 'Chụp ảnh kỷ niệm',
@@ -2534,7 +2553,8 @@ class _NavigationPageState extends State<NavigationPage>
                           const SizedBox(width: 8),
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: _busy ? null : _toggleTracking,
+                              onPressed:
+                                  _busy ? null : _startNavigationFromPreview,
                               icon: const Icon(Icons.play_arrow_rounded,
                                   size: 17),
                               label: const Text('Đi chuyến mới'),
@@ -2559,7 +2579,11 @@ class _NavigationPageState extends State<NavigationPage>
               left: 16,
               right: 76,
               child: FilledButton.icon(
-                onPressed: _busy ? null : _startNavigationFromPreview,
+                onPressed: _busy || _initializing || _preparing
+                    ? null
+                    : _gpxRoute == null
+                        ? _toggleTracking
+                        : _startNavigationFromPreview,
                 icon: const Icon(Icons.play_arrow_rounded, size: 22),
                 label: const Text(
                   'Bắt đầu đi',

@@ -1,3 +1,5 @@
+import '../database/app_database.dart';
+import '../../features/navigation/data/gpx_library.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
@@ -29,6 +31,7 @@ Future<void> init() async {
 
   // ─── Run injectable generated code ───────────────────────────
   await sl.init();
+  sl.registerLazySingleton<GpxLibrary>(() => GpxLibrary(sl<AppDatabase>()));
   sl.registerLazySingleton<TrackRecorder>(() => TrackRecorder(
       sl<TripLocalDatasource>(), sl<NavigationLocalDatasource>()));
 }

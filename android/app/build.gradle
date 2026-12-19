@@ -8,7 +8,8 @@ plugins {
 // Flutter run does not read .env unless --dart-define-from-file is passed.
 def debugGroq = [:]
 def envFile = rootProject.file('../.env')
-if (envFile.isFile()) {
+// Set ORG_GRADLE_PROJECT_trekguardSkipLocalKeys=true for a shareable debug APK.
+if (envFile.isFile() && project.findProperty('trekguardSkipLocalKeys') != 'true') {
     envFile.eachLine('UTF-8') { line ->
         def entry = line.split('=', 2)
         if (entry.size() == 2 && entry[0].trim() in ['GROQ_API_KEY', 'GROQ_MODEL']) {

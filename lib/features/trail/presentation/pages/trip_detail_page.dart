@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import '../../../navigation/data/track_recorder.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -231,10 +233,13 @@ class _TripDetailPageState extends State<TripDetailPage> {
                             if (data.trip.endedAt != null)
                               IconButton(
                                 tooltip: 'Xóa chuyến đi',
-                                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                                icon: const Icon(Icons.delete_outline,
+                                    color: Colors.redAccent),
                                 onPressed: () async {
-                                  final deleted = await confirmDeleteTrip(context, data.trip);
-                                  if (deleted && context.mounted) Navigator.of(context).pop();
+                                  final deleted = await confirmDeleteTrip(
+                                      context, data.trip);
+                                  if (deleted && context.mounted)
+                                    Navigator.of(context).pop();
                                 },
                               ),
                             IconButton(
@@ -253,10 +258,15 @@ class _TripDetailPageState extends State<TripDetailPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${_dateTimeLabel(data.trip.startedAt)} · ${data.trip.endedAt == null ? 'Đang tạm dừng' : 'Đã kết thúc'}',
+                          '${_dateTimeLabel(data.trip.startedAt)} · ${data.trip.endedAt != null ? 'Đã kết thúc' : sl<TrackRecorder>().recording && sl<TrackRecorder>().tripId == data.trip.id ? 'Đang ghi' : 'Đang tạm dừng'}',
                           style: const TextStyle(
                               color: Colors.white60, fontSize: 12),
                         ),
+                        if (data.trip.endedAt == null)
+                          TextButton.icon(
+                              onPressed: () => context.go('/navigation'),
+                              icon: const Icon(Icons.map),
+                              label: const Text('Trở lại bản đồ')),
                         if (data.trip.notes?.isNotEmpty == true) ...[
                           const SizedBox(height: 8),
                           Text(data.trip.notes!,
@@ -294,6 +304,11 @@ class _TripDetailPageState extends State<TripDetailPage> {
                         icon: Icons.my_location_rounded,
                         label: 'ĐIỂM GPS',
                         value: '${data.points.length}'),
+                    _StatCard(
+                        icon: Icons.flag_outlined,
+                        label: 'ĐIỂM MỐC',
+                        value:
+                            '${data.waypoints.where((w) => w.photoPath == null).length}'),
                     _StatCard(
                         icon: Icons.photo_camera_rounded,
                         label: 'ẢNH KỶ NIỆM',

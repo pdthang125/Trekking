@@ -1,3 +1,7 @@
+import '../../features/navigation/data/demo_session.dart';
+import '../../features/navigation/domain/trail_catalog.dart';
+import '../../features/navigation/data/track_recorder.dart';
+import '../di/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_router.dart';
@@ -55,7 +59,8 @@ class _SplashPageState extends State<SplashPage>
               children: [
                 // ── Logo Icon ──────────────────────────────────
                 Container(
-                  width: 100, height: 100,
+                  width: 100,
+                  height: 100,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
@@ -137,261 +142,205 @@ class _SplashPageState extends State<SplashPage>
   }
 }
 
-/// Home Dashboard — Quick access to all features
-class HomeDashboardPage extends StatelessWidget {
+class HomeDashboardPage extends StatefulWidget {
   const HomeDashboardPage({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // ── SliverAppBar ────────────────────────────────────
-          SliverAppBar(
-            expandedHeight: 150,
-            pinned: true,
-            backgroundColor: const Color(0xFF0F1320),
-            foregroundColor: Colors.white,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white),
-                tooltip: 'Bản đồ ngoại tuyến',
-                onPressed: () => context.push(AppRoutes.offlineMaps),
-              ),
-              IconButton(
-                icon: const Icon(Icons.emergency_rounded, color: AppTheme.dangerColor),
-                tooltip: 'Cứu nạn SOS',
-                onPressed: () => context.push(AppRoutes.sos),
-              ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-              title: const Text(
-                'TrekGuard AI',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      const Color(0xFF0F1320),
-                      const Color(0xFF172B24),
-                      AppTheme.safeColor.withAlpha(65),
-                    ],
-                  ),
-                ),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 24, top: 20),
-                    child: Icon(
-                      Icons.terrain_rounded,
-                      size: 68,
-                      color: AppTheme.safeColor.withAlpha(45),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // ── SOS Quick Emergency Banner ──────────────────────
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => context.push(AppRoutes.sos),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2B1419),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.dangerColor.withAlpha(180), width: 1.5),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.emergency_rounded, color: AppTheme.dangerColor, size: 30),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'TRUNG TÂM CỨU NẠN SOS',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                letterSpacing: 0.4,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Toạ độ GPS ngoại tuyến, chớp đèn Flash mã Morse, còi hú',
-                              style: TextStyle(color: Color(0xFFE8C4C8), fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.arrow_forward_ios_rounded, color: AppTheme.dangerColor, size: 16),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // ── Quick Action Grid ────────────────────────────────
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverGrid(
-              delegate: SliverChildListDelegate([
-                _QuickActionCard(
-                  icon: Icons.medical_services_rounded,
-                  label: 'Sơ Cứu AI',
-                  subtitle: 'Hướng dẫn offline',
-                  color: AppTheme.dangerColor,
-                  route: AppRoutes.firstAid,
-                ),
-                _QuickActionCard(
-                  icon: Icons.map_rounded,
-                  label: 'Bản Đồ',
-                  subtitle: 'Định vị GPS',
-                  color: AppTheme.infoColor,
-                  route: AppRoutes.navigation,
-                ),
-                _QuickActionCard(
-                  icon: Icons.terrain_rounded,
-                  label: 'Lộ Trình',
-                  subtitle: 'Đồ thị độ cao',
-                  color: AppTheme.accentColor,
-                  route: AppRoutes.trail,
-                ),
-                _QuickActionCard(
-                  icon: Icons.auto_awesome_rounded,
-                  label: 'AI Chat',
-                  subtitle: 'Groq Cloud',
-                  color: AppTheme.safeColor,
-                  route: AppRoutes.aiAssistant,
-                ),
-              ]),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.2,
-              ),
-            ),
-          ),
-
-          // ── Status Banner ─────────────────────────────────────
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10, height: 10,
-                        decoration: const BoxDecoration(
-                          color: AppTheme.safeColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chuẩn bị dùng ngoại tuyến',
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            Text(
-                              'Sơ cứu có sẵn · Tải bản đồ trước chuyến đi',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-        ],
-      ),
-    );
-  }
+  State<HomeDashboardPage> createState() => _Dashboard();
 }
 
-class _QuickActionCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color color;
-  final String route;
-  const _QuickActionCard({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.color,
-    required this.route,
-  });
+class _Dashboard extends State<HomeDashboardPage> {
+  bool busy = false;
+  @override
+  void initState() {
+    super.initState();
+    if (sl.isRegistered<TrackRecorder>()) _restoreTrip();
+  }
+
+  Future<void> _restoreTrip() async {
+    try {
+      await sl<TrackRecorder>().restorePending();
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content:
+                Text('Chưa đọc được chuyến đang dở. Mở Bản đồ để thử lại.')));
+    }
+  }
+
+  Future<void> _session({bool exit = false}) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final old = DemoSession.current.value;
+      var trail = old?.trail ?? TrailCatalog.daNangCentralTrails.first;
+      var speed = old?.speed ?? 5;
+      final ok = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (ctx) => StatefulBuilder(
+              builder: (ctx, update) => SafeArea(
+                  child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                                exit ? 'Thoát mô phỏng?' : 'Trung tâm mô phỏng',
+                                style:
+                                    Theme.of(context).textTheme.headlineSmall),
+                            const SizedBox(height: 12),
+                            Text(old == null
+                                ? 'GPS giả lập • Không cần di chuyển. Chuyến và ảnh mô phỏng chỉ lưu trong phiên.'
+                                : 'Chuyến và ảnh của phiên hiện tại sẽ bị xóa. Hãy xuất GPX trước nếu cần.'),
+                            if (!exit) ...[
+                              for (final t in TrailCatalog.daNangCentralTrails)
+                                ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(t == trail
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_off),
+                                    title: Text(t.name),
+                                    selected: t == trail,
+                                    onTap: () => update(() => trail = t)),
+                              const Text('Tốc độ di chuyển'),
+                              Wrap(spacing: 6, children: [
+                                for (final v in DemoSession.speeds)
+                                  ChoiceChip(
+                                      label: Text('$v×'),
+                                      selected: speed == v,
+                                      onSelected: (_) =>
+                                          update(() => speed = v))
+                              ]),
+                              const Text(
+                                  'Trên bản đồ, bấm Bắt đầu rồi mở Điều khiển để tạo tình huống.'),
+                            ],
+                            const SizedBox(height: 16),
+                            FilledButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: Text(exit
+                                    ? 'Xóa phiên và thoát'
+                                    : old == null
+                                        ? 'Mở bản đồ mô phỏng'
+                                        : 'Xóa phiên và chạy lại')),
+                            TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('Hủy'))
+                          ])))));
+      if (ok != true || !mounted) return;
+      await old?.close();
+      if (!exit) {
+        await DemoSession.start(trail, speed);
+        if (mounted) context.go('/navigation?action=prepare');
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.go(route),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(30),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: color, size: 24),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final demo = DemoSession.current.value;
+    final recorder =
+        sl.isRegistered<TrackRecorder>() ? sl<TrackRecorder>() : null;
+    final active = recorder?.active == true;
+    Widget link(IconData icon, String title, String subtitle, VoidCallback tap,
+            {Color? color}) =>
+        Card(
+            child: ListTile(
+                leading: Icon(icon, color: color ?? AppTheme.safeColor),
+                title: Text(title),
+                subtitle: Text(subtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: tap));
+    return Scaffold(
+        body: SafeArea(
+            child: AbsorbPointer(
+                absorbing: busy,
+                child: ListView(padding: const EdgeInsets.all(18), children: [
+                  Row(children: [
+                    const Icon(Icons.terrain,
+                        size: 32, color: AppTheme.safeColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text('TrekGuard AI',
+                            style: Theme.of(context).textTheme.titleLarge)),
+                    FilledButton(
+                        style: FilledButton.styleFrom(
+                            backgroundColor: Colors.red.shade800,
+                            foregroundColor: Colors.white),
+                        onPressed: () => context.push('/sos'),
+                        child: const Text('SOS'))
+                  ]),
+                  const SizedBox(height: 22),
+                  Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          gradient: const LinearGradient(
+                              colors: [Color(0xff174738), Color(0xff10242c)])),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                                demo?.trail.name ??
+                                    (active
+                                        ? recorder!.paused
+                                            ? 'Chuyến đang tạm dừng'
+                                            : 'Đang ghi chuyến đi'
+                                        : 'Sẵn sàng lên đường?'),
+                                style:
+                                    Theme.of(context).textTheme.headlineSmall),
+                            const SizedBox(height: 8),
+                            Text(demo != null
+                                ? 'GPS giả lập • ${demo.speed}×'
+                                : active
+                                    ? '${recorder!.distanceKm.toStringAsFixed(2)} km • ${recorder.points.length} điểm GPS. Mở bản đồ để ${recorder.paused ? "tiếp tục" : "theo dõi"} hoặc kết thúc.'
+                                    : 'Đi tự do hoặc theo tuyến GPX. Kiểm tra GPS, pin và bản đồ trước khi đi.'),
+                            const SizedBox(height: 18),
+                            FilledButton.icon(
+                                onPressed: () => context.go(active
+                                    ? '/navigation'
+                                    : '/navigation?action=prepare'),
+                                icon: const Icon(Icons.explore),
+                                label: Text(active
+                                    ? 'Trở lại bản đồ'
+                                    : 'Bắt đầu chuyến đi'))
+                          ])),
+                  const SizedBox(height: 16),
+                  if (busy) const LinearProgressIndicator(),
+                  if (demo == null) ...[
+                    link(Icons.route, 'Thư viện GPX',
+                        'Nhập, chọn, đổi tên hoặc xóa tuyến', () async {
+                      final selected = await context.push<bool>('/gpx');
+                      if (context.mounted && selected == true)
+                        context.go('/navigation?action=preview');
+                    }),
+                    link(
+                        Icons.download_for_offline,
+                        'Bản đồ ngoại tuyến',
+                        'Tải vùng trước khi mất mạng',
+                        () => context.push('/offline-maps')),
+                  ],
+                  link(Icons.medical_services_outlined, 'Sơ cứu ngoại tuyến',
+                      'Tra cứu ngay trên máy', () => context.go('/first-aid')),
+                  link(Icons.history, 'Nhật ký chuyến đi',
+                      'Thống kê, ảnh và xuất GPX', () => context.go('/trail')),
+                  link(
+                      Icons.science_outlined,
+                      demo == null ? 'Trung tâm mô phỏng' : 'Đặt lại mô phỏng',
+                      '3 tuyến • Tự điều khiển tình huống',
+                      () => _session(),
+                      color: Colors.orange),
+                  if (demo != null)
+                    OutlinedButton(
+                        onPressed: () => _session(exit: true),
+                        child: const Text('Thoát mô phỏng'))
+                ]))));
   }
 }

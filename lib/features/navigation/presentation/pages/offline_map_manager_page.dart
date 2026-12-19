@@ -107,6 +107,21 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
   }
 
   Future<void> _delete(OfflineMapPack pack) async {
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+                title: const Text('Xóa bản đồ đã tải?'),
+                content: Text(
+                    'Gói “${pack.name}” sẽ bị xóa khỏi máy. GPX, chuyến đi và ảnh vẫn được giữ.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(d),
+                      child: const Text('Hủy')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(d, true),
+                      child: const Text('Xóa gói'))
+                ]));
+    if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     try {
       await _store.deletePack(pack.id);
@@ -139,9 +154,10 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           const Text(
-              'Địa hình tô bóng · Zoom 10–14 · Không có tên đường. Gói tải xong tự bật trên bản đồ. GPX và điểm mốc lưu riêng.'),
+              'Địa hình tô bóng • Zoom 10–14. Gói tải xong tự bật. Có thêm đường và nhãn quanh 3 tuyến mẫu ở Đà Nẵng. GPX và mốc lưu riêng.'),
           const SizedBox(height: 8),
-          const Text('Mapzen Terrain Tiles · USGS · NOAA',
+          const Text(
+              'Mapzen Terrain Tiles · USGS · NOAA · © OpenStreetMap contributors (ODbL)',
               style: TextStyle(color: Colors.white60)),
           const SizedBox(height: 16),
           if (_busy && _downloading == null) const LinearProgressIndicator(),

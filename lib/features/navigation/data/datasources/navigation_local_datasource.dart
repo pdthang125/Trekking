@@ -43,7 +43,10 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
   StreamSubscription<Position>? _positionSub;
   StreamController<GpsPoint>? _streamController;
 
-  NavigationLocalDatasourceImpl(this.db);
+  @factoryMethod
+  NavigationLocalDatasourceImpl(this.db) : demoFolder = null;
+  final Directory? demoFolder;
+  NavigationLocalDatasourceImpl.demo(this.db, this.demoFolder);
 
   @override
   Stream<GpsPoint> startLocationStream({int intervalSeconds = 10}) {
@@ -275,8 +278,10 @@ class NavigationLocalDatasourceImpl implements NavigationLocalDatasource {
         .toList();
   }
 
-  Future<Directory> _photoDirectory() async => Directory(
-      '${(await getApplicationDocumentsDirectory()).path}/trek_photos');
+  Future<Directory> _photoDirectory() async =>
+      demoFolder ??
+      Directory(
+          '${(await getApplicationDocumentsDirectory()).path}/trek_photos');
 
   // Legacy rows contain absolute paths. iOS may change the sandbox prefix.
   File _photoFile(Directory dir, String path) {

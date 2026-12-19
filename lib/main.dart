@@ -1,3 +1,4 @@
+import 'features/navigation/data/demo_session.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,10 +20,12 @@ Future<void> main() async {
       );
       syncAvailable = true;
     } else {
-      debugPrint('ℹ️ [Offline Mode] Supabase URL chưa thiết lập. Khởi động ở chế độ 100% Ngoại tuyến.');
+      debugPrint(
+          'ℹ️ [Offline Mode] Supabase URL chưa thiết lập. Khởi động ở chế độ 100% Ngoại tuyến.');
     }
   } catch (e) {
-    debugPrint('⚠️ Không thể kết nối Supabase, chuyển sang chế độ ngoại tuyến: $e');
+    debugPrint(
+        '⚠️ Không thể kết nối Supabase, chuyển sang chế độ ngoại tuyến: $e');
   }
 
   // Initialize Dependency Injection
@@ -50,6 +53,22 @@ class TrekGuardApp extends StatelessWidget {
       // Ưu tiên Dark Mode tương phản cao ngoài trời — đồng bộ chữ sáng / nền tối trên mọi màn hình
       themeMode: ThemeMode.dark,
       routerConfig: AppRouter.router,
+      builder: (context, child) => ValueListenableBuilder<DemoSession?>(
+          valueListenable: DemoSession.current,
+          child: child,
+          builder: (context, demo, child) => Column(children: [
+                if (demo != null)
+                  Material(
+                      color: Colors.orange,
+                      child: SafeArea(
+                          bottom: false,
+                          child: Center(
+                              child: Text('ĐANG MÔ PHỎNG  •  Dữ liệu tạm',
+                                  style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold))))),
+                Expanded(key: const ValueKey('router'), child: child!)
+              ])),
     );
   }
 }

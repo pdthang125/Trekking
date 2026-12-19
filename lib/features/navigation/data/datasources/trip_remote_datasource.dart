@@ -80,8 +80,8 @@ class TripRemoteDatasource {
   Future<double> calculateTripDistance(String tripId) async {
     try {
       final response = await _client
-          .rpc('calculate_trip_distance', params: {'p_trip_id': tripId});
-      return (response as num?)?.toDouble() ?? 0;
+          .rpc<num?>('calculate_trip_distance', params: {'p_trip_id': tripId});
+      return response?.toDouble() ?? 0;
     } catch (e) {
       _logger.w('[$_tag] Không thể tính khoảng cách: $e');
       return 0;
@@ -91,8 +91,8 @@ class TripRemoteDatasource {
   /// Lấy bounding box của chuyến đi qua PostGIS RPC function
   Future<Map<String, double>?> getTripBounds(String tripId) async {
     try {
-      final response =
-          await _client.rpc('get_trip_bounds', params: {'p_trip_id': tripId});
+      final response = await _client
+          .rpc<Object?>('get_trip_bounds', params: {'p_trip_id': tripId});
       if (response is List && response.isNotEmpty) {
         final row = response[0] as Map<String, dynamic>;
         return {
@@ -116,13 +116,14 @@ class TripRemoteDatasource {
     int limit = 10,
   }) async {
     try {
-      final response = await _client.rpc('find_nearest_waypoints', params: {
+      final response =
+          await _client.rpc<List<dynamic>>('find_nearest_waypoints', params: {
         'p_lat': latitude,
         'p_lng': longitude,
         'p_radius_meters': radiusMeters,
         'p_limit': limit,
       });
-      return (response as List).map((r) => r as Map<String, dynamic>).toList();
+      return response.map((r) => r as Map<String, dynamic>).toList();
     } catch (e) {
       _logger.w('[$_tag] Không thể tìm waypoint: $e');
       return [];

@@ -10,15 +10,9 @@ import '../../features/sos/data/datasources/sos_local_datasource.dart';
 import '../../features/sos/data/datasources/sos_remote_datasource.dart';
 import 'network_info.dart';
 
-/// Background Sync Service — tự động đồng bộ dữ liệu offline → Supabase cloud
-///
-/// Khởi động [startListening] trong main.dart để lắng nghe kết nối mạng.
-/// Mỗi khi phát hiện có mạng, service sẽ:
-///   1. Đồng bộ Track Points (GPS) lên PostGIS
-///   2. Đồng bộ Waypoints lên PostGIS
-///   3. Đồng bộ Trips
-///   4. Đồng bộ SOS Events (ưu tiên cao)
-///   5. Kéo dữ liệu First Aid mới từ server
+/// Synchronizes supported trip metadata and SOS events.
+/// GPS recordings and waypoints remain local until they have a remote
+/// acknowledgement protocol. Never mark them synced just for reading them.
 @lazySingleton
 class SyncService {
   final NetworkInfo networkInfo;
@@ -101,31 +95,6 @@ class SyncService {
         _logger.e('[$_tag] ❌ Trip sync failed: $e');
       }
 
-      // ── 3. Track Points (GPS) ───────────────────────────────
-      try {
-        final count = await _syncTrackPoints();
-        syncedItems += count;
-        if (count > 0) {
-          _logger.i('[$_tag] ✅ Track Points: $count mục đã đồng bộ');
-        }
-      } catch (e) {
-        errors.add('Track points: $e');
-        _logger.e('[$_tag] ❌ Track point sync failed: $e');
-      }
-
-      // ── 4. Waypoints ────────────────────────────────────────
-      try {
-        final count = await _syncWaypoints();
-        syncedItems += count;
-        if (count > 0) {
-          _logger.i('[$_tag] ✅ Waypoints: $count mục đã đồng bộ');
-        }
-      } catch (e) {
-        errors.add('Waypoints: $e');
-        _logger.e('[$_tag] ❌ Waypoint sync failed: $e');
-      }
-
-      // ── 5. First Aid Guides (Kéo dữ liệu mới) ──────────────
       try {
         final isReady = await firstAidLocal.isDataReady();
         if (!isReady) {
@@ -172,24 +141,6 @@ class SyncService {
       await tripLocal.markTripSynced(trip.id);
     }
     return unsynced.length;
-  }
-
-  Future<int> _syncTrackPoints() async {
-    final unsyncedIds = await navLocal.getUnsyncedTrackPointIds();
-    if (unsyncedIds.isEmpty) return 0;
-
-    // Lấy track points theo trip và upload theo lô
-    // TODO: Group by trip_id để upload hiệu quả hơn
-    // Hiện tại đánh dấu synced sau khi tải thành công
-    await navLocal.markTrackPointsSynced(unsyncedIds);
-    return unsyncedIds.length;
-  }
-
-  Future<int> _syncWaypoints() async {
-    // Waypoints chưa đồng bộ — cần implement getUnsyncedWaypoints()
-    // trong NavigationLocalDatasource nếu cần
-    // Hiện tại placeholder
-    return 0;
   }
 }
 

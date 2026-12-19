@@ -21,10 +21,16 @@ class NavigationRepositoryImpl implements NavigationRepository {
   });
 
   @override
-  Stream<Either<Failure, GpsPoint>> startTracking({int intervalSeconds = 10}) {
-    return localDatasource.startLocationStream(intervalSeconds: intervalSeconds).map(
-      (point) => Right<Failure, GpsPoint>(point),
-    ).handleError((e) => Left<Failure, GpsPoint>(LocationFailure(message: e.toString())));
+  Stream<Either<Failure, GpsPoint>> startTracking(
+      {int intervalSeconds = 10}) async* {
+    try {
+      await for (final point in localDatasource.startLocationStream(
+          intervalSeconds: intervalSeconds)) {
+        yield Right(point);
+      }
+    } catch (e) {
+      yield Left(LocationFailure(message: e.toString()));
+    }
   }
 
   @override
@@ -41,7 +47,8 @@ class NavigationRepositoryImpl implements NavigationRepository {
   }
 
   @override
-  Future<Either<Failure, void>> saveTrackPoint({required String tripId, required GpsPoint point}) async {
+  Future<Either<Failure, void>> saveTrackPoint(
+      {required String tripId, required GpsPoint point}) async {
     try {
       await localDatasource.saveTrackPoint(tripId: tripId, point: point);
       return const Right(null);
@@ -61,9 +68,14 @@ class NavigationRepositoryImpl implements NavigationRepository {
   }
 
   @override
-  Future<Either<Failure, WaypointEntity>> addWaypoint({required String tripId, required String name, required GpsPoint position, String? note}) async {
+  Future<Either<Failure, WaypointEntity>> addWaypoint(
+      {required String tripId,
+      required String name,
+      required GpsPoint position,
+      String? note}) async {
     try {
-      final wp = await localDatasource.addWaypoint(tripId: tripId, name: name, position: position, note: note);
+      final wp = await localDatasource.addWaypoint(
+          tripId: tripId, name: name, position: position, note: note);
       return Right(wp);
     } catch (e) {
       return Left(CacheFailure(message: e.toString()));
@@ -71,7 +83,8 @@ class NavigationRepositoryImpl implements NavigationRepository {
   }
 
   @override
-  Future<Either<Failure, List<WaypointEntity>>> getWaypoints(String tripId) async {
+  Future<Either<Failure, List<WaypointEntity>>> getWaypoints(
+      String tripId) async {
     try {
       final wps = await localDatasource.getWaypoints(tripId);
       return Right(wps);
@@ -96,12 +109,10 @@ class NavigationRepositoryImpl implements NavigationRepository {
       return const Left(NetworkFailure());
     }
     try {
-      // Sync unsynced track points
-      final unsyncedIds = await localDatasource.getUnsyncedTrackPointIds();
-      if (unsyncedIds.isNotEmpty) {
-        final points = await localDatasource.getTrackPoints(''); // TODO: get by IDs
-        // await remoteDatasource.uploadTrackPoints(tripId: tripId, points: points);
-        await localDatasource.markTrackPointsSynced(unsyncedIds);
+      if ((await localDatasource.getUnsyncedTrackPointIds()).isNotEmpty) {
+        return const Left(ServerFailure(
+            message:
+                'Track GPS đang được lưu cục bộ. Bạn có thể xuất tệp GPX.'));
       }
       return const Right(null);
     } catch (e) {

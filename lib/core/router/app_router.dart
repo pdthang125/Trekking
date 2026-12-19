@@ -1,3 +1,4 @@
+import '../../features/navigation/presentation/pages/gpx_library_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +40,10 @@ class AppRouter {
         builder: (context, state) => OfflineMapManagerPage(
             suggestions: state.extra as List<OfflineMapPack>? ?? const []),
       ),
+      GoRoute(
+          path: '/gpx',
+          builder: (context, state) => GpxLibraryPage(
+              importOnOpen: state.uri.queryParameters['pick'] == '1')),
       ShellRoute(
         builder: (context, state, child) => HomeScaffold(child: child),
         routes: [
@@ -59,7 +64,8 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.navigation,
             name: 'navigation',
-            builder: (context, state) => const NavigationPage(),
+            builder: (context, state) =>
+                NavigationPage(action: state.uri.queryParameters['action']),
           ),
           GoRoute(
             path: AppRoutes.trail,
@@ -109,10 +115,8 @@ class HomeScaffold extends StatefulWidget {
 }
 
 class _HomeScaffoldState extends State<HomeScaffold> {
-  int _selectedIndex = 0;
-
   final _tabs = const [
-    (path: AppRoutes.home, icon: Icons.dashboard_rounded, label: 'Home'),
+    (path: AppRoutes.home, icon: Icons.dashboard_rounded, label: 'Trang chủ'),
     (
       path: AppRoutes.firstAid,
       icon: Icons.medical_services_rounded,
@@ -132,9 +136,12 @@ class _HomeScaffoldState extends State<HomeScaffold> {
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: _tabs
+            .indexWhere(
+                (t) => GoRouterState.of(context).uri.path.startsWith(t.path))
+            .clamp(0, _tabs.length - 1)
+            .toInt(),
         onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
           context.go(_tabs[index].path);
         },
         destinations: _tabs

@@ -1,6 +1,3 @@
-import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-
 /// Entity sự kiện SOS khẩn cấp
 class SosEvent {
   final String id;
@@ -25,4 +22,3 @@ class SosEvent {
 }
 
 enum SosStatus { active, resolved, falseAlarm }
-

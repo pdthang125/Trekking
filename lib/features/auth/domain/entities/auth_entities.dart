@@ -1,6 +1,3 @@
-import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-
 /// Entity người dùng
 class UserProfile {
   final String id;
@@ -19,4 +16,3 @@ class UserProfile {
     this.createdAt,
   });
 }
-

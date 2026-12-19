@@ -14,6 +14,7 @@ import 'datasources/navigation_local_datasource.dart';
 import 'datasources/trip_local_datasource.dart';
 
 class DeviceGps {
+  bool approximateOnly = false;
   Future<void> authorize() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const GpsIssue('GPS đang tắt', Geolocator.openLocationSettings);
@@ -29,6 +30,15 @@ class DeviceGps {
     if (permission != LocationPermission.whileInUse &&
         permission != LocationPermission.always) {
       throw const GpsIssue('Chưa cấp quyền vị trí');
+    }
+    approximateOnly = false;
+    try {
+      approximateOnly = await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced;
+    } on PlatformException {
+      // Some devices don't expose the precision permission separately.
+    } on UnsupportedError {
+      // Measured horizontal accuracy still determines whether to record.
     }
   }
 
@@ -67,6 +77,7 @@ class TrackRecorder extends ChangeNotifier {
   TrackRecorder(this._trips, this._store,
       {DeviceGps? gps,
       DateTime Function()? now,
+      this.simulatedTime,
       Future<void> Function()? alert})
       : _gps = gps ?? DeviceGps(),
         _now = now ?? DateTime.now,
@@ -96,7 +107,19 @@ class TrackRecorder extends ChangeNotifier {
   final segments = <List<LatLng>>[];
   final _watch = Stopwatch();
   Duration _previous = Duration.zero;
-  Duration get elapsed => _previous + _watch.elapsed;
+  final Duration Function()? simulatedTime;
+  Duration _origin = Duration.zero;
+  int deviations = 0;
+  String? _tripNotes;
+  static final _deviationSuffix = RegExp(r' · Lệch tuyến (\d+) lần$');
+  Duration get elapsed =>
+      _previous +
+      (simulatedTime == null
+          ? _watch.elapsed
+          : recording
+              ? simulatedTime!() - _origin
+              : Duration.zero);
+
   double distanceKm = 0;
   double? _maxAltitude;
   int _segment = 0;
@@ -111,7 +134,8 @@ class TrackRecorder extends ChangeNotifier {
   double? accuracy;
   GpsIssue? issue;
   static const maxRecordingError = 50.0;
-  bool get precise => reliable && accuracy! <= OffRouteMonitor.maximumAccuracyMeters;
+  bool get precise =>
+      reliable && accuracy! <= OffRouteMonitor.maximumAccuracyMeters;
   bool get reliable =>
       fix != null &&
       issue == null &&
@@ -146,22 +170,37 @@ class TrackRecorder extends ChangeNotifier {
     return result;
   }
 
+  /// Restore an interrupted trip in the paused state without asking for GPS.
+  Future<void> restorePending() => _enqueue(() async {
+        if (_restored) return;
+        await _restore();
+        notifyListeners();
+      });
+
+  Future<void> _restore() async {
+    if (_restored) return;
+    final trip = await _trips.getActiveTrip();
+    if (trip != null) {
+      final saved = await _store.getTrackPoints(trip.id);
+      tripId = trip.id;
+      _previous = Duration(seconds: trip.elapsedSeconds);
+      _maxAltitude = trip.maxAltitude;
+      final notes = trip.notes ?? '';
+      deviations =
+          int.tryParse(_deviationSuffix.firstMatch(notes)?.group(1) ?? '') ?? 0;
+      _tripNotes = notes.replaceFirst(_deviationSuffix, '');
+      for (final point in saved) {
+        _append(point);
+      }
+      if (route != null) setRoute(route);
+    }
+    _restored = true;
+  }
+
   Future<void> attach() {
     _attached = true;
     return _enqueue(() async {
-      if (!_restored) {
-        final trip = await _trips.getActiveTrip();
-        if (trip != null) {
-          final saved = await _store.getTrackPoints(trip.id);
-          tripId = trip.id;
-          _previous = Duration(seconds: trip.elapsedSeconds);
-          _maxAltitude = trip.maxAltitude;
-          for (final point in saved) {
-            _append(point);
-          }
-        }
-        _restored = true;
-      }
+      await _restore();
       if (_attached && _subscription == null) await _listen();
       notifyListeners();
     });
@@ -176,6 +215,10 @@ class TrackRecorder extends ChangeNotifier {
 
   Future<void> retry() => _enqueue(() async {
         await _listen();
+        if (recording && _subscription == null) {
+          _pause();
+          await _checkpoint(distanceKm, _maxAltitude);
+        }
         notifyListeners();
       });
 
@@ -230,7 +273,7 @@ class TrackRecorder extends ChangeNotifier {
             fix == null && issue == null && !_fresh(startedListening)) {
           _invalidate(const GpsIssue('Mất tín hiệu GPS'));
         }
-        if (_attached) notifyListeners();
+        if (hasListeners) notifyListeners();
       });
     } on GpsIssue catch (error) {
       _invalidate(error);
@@ -259,8 +302,10 @@ class TrackRecorder extends ChangeNotifier {
       return;
     }
     _lastSeen = p.timestamp;
-    if (!p.latitude.isFinite || !p.longitude.isFinite ||
-        p.latitude.abs() > 90 || p.longitude.abs() > 180) {
+    if (!p.latitude.isFinite ||
+        !p.longitude.isFinite ||
+        p.latitude.abs() > 90 ||
+        p.longitude.abs() > 180) {
       _invalidate(const GpsIssue('Tọa độ không hợp lệ'));
       return;
     }
@@ -269,7 +314,10 @@ class TrackRecorder extends ChangeNotifier {
       return;
     }
     if (p.accuracy > maxRecordingError) {
-      _invalidate(const GpsIssue('GPS yếu · Chạm để xử lý'));
+      _invalidate(_gps.approximateOnly
+          ? const GpsIssue(
+              'Cần vị trí chính xác · Mở cài đặt', Geolocator.openAppSettings)
+          : const GpsIssue('GPS yếu · Chạm để xử lý'));
       accuracy = p.accuracy;
       return;
     }
@@ -315,9 +363,17 @@ class TrackRecorder extends ChangeNotifier {
         accuracyMeters: horizontalAccuracy,
         isTracking: true);
     if (transition == OffRouteTransition.wentOffRoute) {
+      deviations++;
       unawaited(_alert().catchError((Object e) => debugPrint('GPS alert: $e')));
     }
     _updateProgress(monitor.match, horizontalAccuracy);
+  }
+
+  void renameRoute(String name) {
+    final current = route;
+    if (current == null) return;
+    route = GpxRoute(name: name, points: current.points);
+    notifyListeners();
   }
 
   void setRoute(GpxRoute? value) {
@@ -411,6 +467,8 @@ class TrackRecorder extends ChangeNotifier {
     segments.clear();
     distanceKm = 0;
     _lastSaved = null;
+    deviations = 0;
+    _tripNotes = null;
     _maxAltitude = null;
     _previous = Duration.zero;
     _resetProgress();
@@ -433,13 +491,15 @@ class TrackRecorder extends ChangeNotifier {
               : (await _trips.createTrip(
                   name: route?.name ??
                       'Trekking ${_now().toLocal().toString().substring(0, 16)}',
-                  notes: 'Track GPS thực',
+                  notes: simulatedTime == null ? 'Track GPS thực' : 'Mô phỏng',
                 ))
                   .id;
           await _store.saveTrackPoint(tripId: id, point: first);
           return id;
         });
         if (!resume) {
+          deviations = 0;
+          _tripNotes = simulatedTime == null ? "Track GPS thực" : "Mô phỏng";
           points.clear();
           segments.clear();
           _lastSaved = null;
@@ -451,18 +511,26 @@ class TrackRecorder extends ChangeNotifier {
         tripId = id;
         _append(first);
         finished = false;
+        _origin = simulatedTime?.call() ?? Duration.zero;
         recording = true;
         _follow(first.toLatLng(), first.accuracy!);
         _watch
           ..reset()
           ..start();
         await _listen();
-        if (_subscription == null) _pause();
+        if (_subscription == null) {
+          _pause();
+          notifyListeners();
+          throw StateError(
+              issue?.message ?? 'Không mở được GPS. Chuyến đã tạm dừng.');
+        }
         notifyListeners();
       });
 
   Future<void> _checkpoint(double km, double? peak) => _trips.updateTrip(
       id: tripId!,
+      notes:
+          "${_tripNotes?.isNotEmpty == true ? _tripNotes : 'Track GPS thực'} · Lệch tuyến $deviations lần",
       totalDistanceKm: km,
       maxAltitude: peak,
       elapsedSeconds: elapsed.inSeconds);
