@@ -4,8 +4,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../data/gpx_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -71,7 +73,6 @@ class _NavigationPageState extends State<NavigationPage>
 
   /// Vị trí mặc định: Trường ĐH CNTT & TT Việt - Hàn (VKU), Đà Nẵng
   static const _defaultCenter = LatLng(15.9752, 108.2532);
-  bool _preloadingDaNang = false;
 
   final _recorder = sl<TrackRecorder>();
   final demo = DemoSession.current.value;
@@ -80,39 +81,113 @@ class _NavigationPageState extends State<NavigationPage>
   bool _routeCovered = false;
   bool _initializing = true;
   bool _preparing = false;
+  double? _lastPreload;
   late final _roads =
       rootBundle.loadString('assets/maps/roads.json').then((raw) {
     final data = jsonDecode(raw) as Map<String, dynamic>;
     LatLng point(dynamic p) =>
         LatLng((p[0] as num).toDouble(), (p[1] as num).toDouble());
-    return <Widget>[
-      PolylineLayer(polylines: [
-        for (final road in data['roads'] as List)
+    List<Polyline> parseLines(
+      String key, {
+      required Color color,
+      required double strokeWidth,
+      Color? borderColor,
+      double borderStrokeWidth = 0,
+    }) {
+      final list = data[key] as List?;
+      if (list == null) return const [];
+      return [
+        for (final line in list)
           Polyline(
-              points: (road as List).map(point).toList(),
-              color: const Color(0xfff5d698),
-              borderColor: Colors.black54,
-              borderStrokeWidth: 0.7,
-              strokeWidth: 2.2)
-      ]),
-      MarkerLayer(markers: [
-        for (final item in data['labels'] as List)
-          Marker(
-              point: point(item),
-              width: 110,
-              height: 36,
-              child: IgnorePointer(
-                  child: Center(
-                      child: Text(item[2] as String,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              backgroundColor: Colors.black54)))))
-      ]),
-    ];
+            points: (line as List).map(point).toList(),
+            color: color,
+            strokeWidth: strokeWidth,
+            borderColor: borderColor ?? Colors.transparent,
+            borderStrokeWidth: borderStrokeWidth,
+          ),
+      ];
+    }
+
+    Marker buildLabel(dynamic item, {required bool isMajor}) => Marker(
+          point: point(item),
+          width: isMajor ? 132 : 112,
+          height: isMajor ? 28 : 26,
+          child: IgnorePointer(
+            child: Center(
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMajor ? 6 : 4,
+                  vertical: isMajor ? 2.5 : 1.5,
+                ),
+                decoration: BoxDecoration(
+                  color: isMajor
+                      ? const Color(0xCC111827)
+                      : const Color(0x99000000),
+                  borderRadius: BorderRadius.circular(isMajor ? 6 : 4),
+                  border: isMajor
+                      ? Border.all(color: Colors.white30, width: 0.6)
+                      : null,
+                ),
+                child: Text(
+                  item[2] as String,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: isMajor ? 10.5 : 9.5,
+                    fontWeight: isMajor ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    final waterwayLayer = PolylineLayer(
+      polylines: parseLines(
+        'waterways',
+        color: const Color(0xCC5FA8D3),
+        strokeWidth: 3.2,
+      ),
+    );
+    final localRoadLayer = PolylineLayer(
+      polylines: parseLines(
+        'roads',
+        color: const Color(0xFFEBD09E),
+        borderColor: Colors.black45,
+        borderStrokeWidth: 0.5,
+        strokeWidth: 1.8,
+      ),
+    );
+    final majorRoadLayer = PolylineLayer(
+      polylines: parseLines(
+        'major',
+        color: const Color(0xFFFFD166),
+        borderColor: Colors.black87,
+        borderStrokeWidth: 0.8,
+        strokeWidth: 3.0,
+      ),
+    );
+    final majorLabelsList = data['majorLabels'] as List? ?? const [];
+    final majorLabelLayer = MarkerLayer(
+      markers: [
+        for (final item in majorLabelsList) buildLabel(item, isMajor: true),
+      ],
+    );
+    final labelsList = data['labels'] as List? ?? const [];
+    final labelLayer = MarkerLayer(
+      markers: [
+        for (final item in labelsList) buildLabel(item, isMajor: false),
+      ],
+    );
+    return (
+      waterways: waterwayLayer,
+      localRoads: localRoadLayer,
+      majorRoads: majorRoadLayer,
+      majorLabels: majorLabelLayer,
+      labels: labelLayer,
+    );
   });
   bool _returnedFromSettings = false;
   bool _previousAlert = false;
@@ -122,6 +197,7 @@ class _NavigationPageState extends State<NavigationPage>
   String? _corridorError;
   OfflineMapPack? _offlinePack;
   TerrainProvider? _terrain;
+  TerrainProvider? _daNangTerrain;
   bool _isOfflineMap = false;
   String? _offlineTileRoot;
   String? _offlinePackId;
@@ -211,14 +287,34 @@ class _NavigationPageState extends State<NavigationPage>
 
     WidgetsBinding.instance.addObserver(this);
     _recorder.addListener(_changed);
+    _lastPreload = OfflineTileStore.daNangPreloadProgress.value;
+    OfflineTileStore.daNangPreloadProgress.addListener(_onPreloadChanged);
     _startCompass();
     _restoreSavedWaypoints();
     _initialize();
   }
 
+  void _onPreloadChanged() {
+    if (!mounted) return;
+    final next = OfflineTileStore.daNangPreloadProgress.value;
+    final finished = _lastPreload != null && next == null;
+    _lastPreload = next;
+    if (finished) {
+      unawaited(_loadOfflineMapSelection());
+    } else {
+      setState(() {});
+    }
+  }
+
   Future<void> _initialize() async {
     try {
-      await Future.wait([_recorder.attach(), _loadOfflineMapSelection()]);
+      // Load map selection asynchronously without blocking GPS attach/UI.
+      unawaited(_loadOfflineMapSelection());
+      try {
+        await _recorder.attach();
+      } catch (error) {
+        _message('Không thể khôi phục dữ liệu chuyến đi. $error');
+      }
       if (!mounted) return;
       if (demo == null && _gpxRoute == null && sl.isRegistered<GpxLibrary>()) {
         try {
@@ -240,11 +336,13 @@ class _NavigationPageState extends State<NavigationPage>
         _mapController.move(_trackPoints.last, 15);
       }
       setState(() => _initializing = false);
-      if (widget.action == 'prepare' && !_recorder.active)
+      if (widget.action == 'prepare' && !_recorder.active) {
         await _startNavigationFromPreview();
-    } catch (error) {
-      if (mounted) setState(() => _initializing = false);
-      _message('Không thể khôi phục dữ liệu chuyến đi. $error');
+      }
+    } finally {
+      if (mounted && _initializing) {
+        setState(() => _initializing = false);
+      }
     }
   }
 
@@ -336,11 +434,8 @@ class _NavigationPageState extends State<NavigationPage>
                   .firstOrNull);
       if (!mounted) return;
       final changed = _offlinePackId != selected?.id || !_isOfflineMap;
-      if (demo == null &&
-          selected == null &&
-          (prefs.getBool('use_offline_map') ?? false)) {
-        await prefs.setBool('use_offline_map', false);
-      }
+      final daNangAvailable =
+          available.where((p) => p.id == 'da_nang').firstOrNull;
       setState(() {
         _offlineTileRoot = root.path;
         _offlinePack = selected;
@@ -348,20 +443,22 @@ class _NavigationPageState extends State<NavigationPage>
             selected != null &&
             selected.covers(_gpxRoute!.points.map((p) => p.position));
         _terrain = selected == null ? null : TerrainProvider(selected.tiles);
+        _daNangTerrain = daNangAvailable == null
+            ? null
+            : TerrainProvider(daNangAvailable.tiles);
         _offlinePackId = selected?.id;
         _downloadedPackIds = available.map((p) => p.id).toSet();
-        _isOfflineMap = demo?.offline ??
-            (selected != null && (prefs.getBool('use_offline_map') ?? false));
+        _isOfflineMap =
+            demo?.offline ?? (prefs.getBool('use_offline_map') ?? false);
         if (_isOfflineMap) {
           _showSearch = false;
           _searchResults = [];
         }
       });
       if (demo == null &&
-          !available.any((p) => p.id == 'da_nang') &&
-          !_preloadingDaNang &&
+          daNangAvailable == null &&
           !Platform.environment.containsKey('FLUTTER_TEST')) {
-        unawaited(_preloadDaNangOfflinePack());
+        unawaited(OfflineTileStore.ensureDaNangPreloaded());
       }
       if (changed &&
           _isOfflineMap &&
@@ -381,29 +478,6 @@ class _NavigationPageState extends State<NavigationPage>
     } finally {
       store.dispose();
       if (mounted) setState(() => _mapsReady = true);
-    }
-  }
-
-  Future<void> _preloadDaNangOfflinePack() async {
-    _preloadingDaNang = true;
-    final store = OfflineTileStore();
-    try {
-      final daNangPack = OfflineTileStore.packs.firstWhere(
-        (p) => p.id == 'da_nang',
-      );
-      if (await store.isPackAvailable(daNangPack.id)) return;
-      final cancelToken = CancelToken();
-      await store.downloadPack(
-        daNangPack,
-        cancelToken: cancelToken,
-        onProgress: (_, __) {},
-      );
-      if (!mounted) return;
-      await _loadOfflineMapSelection();
-    } catch (e) {
-      debugPrint('Preload Da Nang offline pack skipped: $e');
-    } finally {
-      store.dispose();
     }
   }
 
@@ -468,6 +542,7 @@ class _NavigationPageState extends State<NavigationPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    OfflineTileStore.daNangPreloadProgress.removeListener(_onPreloadChanged);
     _recorder.removeListener(_changed);
     unawaited(_recorder.detach());
     _compassSub?.cancel();
@@ -597,21 +672,30 @@ class _NavigationPageState extends State<NavigationPage>
     }
   }
 
-  Future<void> _toggleTracking({bool finish = false}) async {
+  Future<void> _toggleTracking({
+    bool finish = false,
+    bool persistDemo = true,
+  }) async {
     if (_busy || _initializing) return;
     setState(() => _busy = true);
     try {
       if (finish || _isTracking) {
+        final finishedDemoId = finish && demo != null ? _displayedTripId : null;
         await _recorder.pause(finish: finish);
         if (!mounted) return;
+        if (finishedDemoId != null && persistDemo) {
+          await demo!.persistTripToRealArchive(finishedDemoId);
+          _message('Đã lưu chuyến mô phỏng và ảnh vào Lộ Trình!');
+        }
         if (finish &&
             _displayedTripId != null &&
             GoRouter.maybeOf(context) != null) {
           await context.push('/trail/$_displayedTripId');
           if (mounted) await _restoreSavedWaypoints();
-        } else if (finish)
+        } else if (finish) {
           _message(
               'Đã lưu chuyến · ${_trackPoints.length} điểm · ${_totalDistanceKm.toStringAsFixed(2)} km');
+        }
       } else {
         if (!_recorder.reliable) {
           _message(_recorder.issue?.message ??
@@ -664,38 +748,62 @@ class _NavigationPageState extends State<NavigationPage>
   }
 
   Future<void> _confirmFinishTracking() async {
+    var persistDemo = true;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1B2232),
-        title: const Text(
-          'Lưu chuyến đi này?',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-        content: Text(
-          'Thời gian: ${_formatDuration(_trackElapsed)} · '
-          'Quãng đường: ${_totalDistanceKm.toStringAsFixed(2)} km.\n'
-          'Chuyến đi sẽ được lưu vào Lịch sử và giữ trên bản đồ để bạn xem lại hoặc xuất GPX.',
-          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy', style: TextStyle(color: Colors.white70)),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => AlertDialog(
+          backgroundColor: const Color(0xFF1B2232),
+          title: const Text(
+            'Lưu chuyến đi này?',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.safeColor,
-              foregroundColor: Colors.black,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Thời gian: ${_formatDuration(_trackElapsed)} · '
+                'Quãng đường: ${_totalDistanceKm.toStringAsFixed(2)} km.\n'
+                'Chuyến đi sẽ được lưu vào Lịch sử và giữ trên bản đồ để bạn xem lại hoặc xuất GPX.',
+                style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+              ),
+              if (demo != null) ...[
+                const SizedBox(height: 10),
+                CheckboxListTile(
+                  value: persistDemo,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: AppTheme.safeColor,
+                  onChanged: (v) => update(() => persistDemo = v ?? true),
+                  title: const Text(
+                    'Lưu vào Lộ Trình (giữ cả sau khi thoát mô phỏng)',
+                    style: TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child:
+                  const Text('Hủy', style: TextStyle(color: Colors.white70)),
             ),
-            child: const Text('Lưu chuyến'),
-          ),
-        ],
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.safeColor,
+                foregroundColor: Colors.black,
+              ),
+              child: const Text('Lưu chuyến'),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed == true && mounted) {
-      await _finishTracking();
+      await _finishTracking(persistDemo: persistDemo);
     }
   }
 
@@ -822,6 +930,22 @@ class _NavigationPageState extends State<NavigationPage>
                 },
               ),
               ListTile(
+                leading: const Icon(Icons.photo_camera_rounded,
+                    color: Colors.pinkAccent),
+                title: const Text('Chụp ảnh kỷ niệm',
+                    style: TextStyle(color: Colors.white)),
+                subtitle: Text(
+                  demo != null
+                      ? 'Camera, thư viện hoặc tạo ảnh mô phỏng tức thì'
+                      : 'Chụp ảnh hoặc chọn từ thư viện',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                ),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _capturePhotoMemory();
+                },
+              ),
+              ListTile(
                 leading: const Icon(Icons.download_for_offline_rounded,
                     color: AppTheme.safeColor),
                 title: const Text('Quản lý bản đồ offline',
@@ -909,6 +1033,7 @@ class _NavigationPageState extends State<NavigationPage>
       ),
       builder: (sheetCtx) => NearbyTrailsSheet(
         userPosition: _position,
+        fallbackPosition: _defaultCenter,
         downloadedPackIds: _downloadedPackIds,
         onSelectTrail: (trail) {
           Navigator.of(sheetCtx).pop();
@@ -961,7 +1086,8 @@ class _NavigationPageState extends State<NavigationPage>
     );
   }
 
-  Future<void> _finishTracking() => _toggleTracking(finish: true);
+  Future<void> _finishTracking({bool persistDemo = true}) =>
+      _toggleTracking(finish: true, persistDemo: persistDemo);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Waypoints
@@ -1189,6 +1315,103 @@ class _NavigationPageState extends State<NavigationPage>
   // Chụp ảnh kỷ niệm
   // ─────────────────────────────────────────────────────────────────────────
 
+  Future<String> _createDemoSnapshotImage(
+    LatLng pos,
+    double? altitude,
+    DateTime capturedAt,
+  ) async {
+    const width = 960.0;
+    const height = 540.0;
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+
+    final bgPaint = ui.Paint()
+      ..shader = ui.Gradient.linear(
+        ui.Offset.zero,
+        const ui.Offset(width, height),
+        const [Color(0xFF0E3A2F), Color(0xFF10242C), Color(0xFF1D3557)],
+        const [0.0, 0.55, 1.0],
+      );
+    canvas.drawRect(const ui.Rect.fromLTWH(0, 0, width, height), bgPaint);
+
+    // Stylized mountain silhouette
+    final peakPath = ui.Path()
+      ..moveTo(0, height)
+      ..lineTo(0, 380)
+      ..lineTo(180, 250)
+      ..lineTo(350, 340)
+      ..lineTo(570, 175)
+      ..lineTo(760, 315)
+      ..lineTo(width, 225)
+      ..lineTo(width, height)
+      ..close();
+    canvas.drawPath(
+      peakPath,
+      ui.Paint()..color = const Color(0x40FFFFFF),
+    );
+
+    void drawText(String text, double y, double size,
+        {Color color = Colors.white,
+        FontWeight weight = FontWeight.w600}) {
+      final builder = ui.ParagraphBuilder(
+        ui.ParagraphStyle(textAlign: TextAlign.left, maxLines: 2),
+      )
+        ..pushStyle(ui.TextStyle(
+          color: color,
+          fontSize: size,
+          fontWeight: weight,
+        ))
+        ..addText(text);
+      final p = builder.build()
+        ..layout(const ui.ParagraphConstraints(width: width - 96));
+      canvas.drawParagraph(p, ui.Offset(48, y));
+    }
+
+    drawText(
+      'TREKGUARD AI · ẢNH MÔ PHỎNG',
+      52,
+      24,
+      color: AppTheme.safeColor,
+      weight: FontWeight.w800,
+    );
+    drawText(
+      demo?.trail.name ?? 'Hành trình mô phỏng',
+      102,
+      36,
+      weight: FontWeight.w800,
+    );
+    drawText(
+      'Tọa độ: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}'
+      '${altitude == null ? '' : '  ·  Cao độ: ${altitude.toStringAsFixed(0)} m'}',
+      385,
+      24,
+    );
+    drawText(
+      'Thời điểm mô phỏng: ${capturedAt.toLocal().toString().substring(0, 19)}',
+      432,
+      22,
+      color: Colors.white70,
+    );
+
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(width.toInt(), height.toInt());
+    try {
+      final bytes =
+          (await image.toByteData(format: ui.ImageByteFormat.png))!
+              .buffer
+              .asUint8List();
+      final tempDir = await getTemporaryDirectory();
+      final out = File(
+        '${tempDir.path}/demo_photo_${DateTime.now().microsecondsSinceEpoch}.png',
+      );
+      await out.writeAsBytes(bytes, flush: true);
+      return out.path;
+    } finally {
+      image.dispose();
+      picture.dispose();
+    }
+  }
+
   Future<void> _capturePhotoMemory() async {
     if (!_recorder.reliable) {
       _message('Chờ GPS ổn định để chụp ảnh tại vị trí hiện tại.');
@@ -1203,16 +1426,75 @@ class _NavigationPageState extends State<NavigationPage>
     final capturedSpeedMps =
         _currentSpeed == null ? null : math.max(0.0, _currentSpeed!);
 
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: const Color(0xFF151B28),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            const Text(
+              'Thêm ảnh kỷ niệm',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            ListTile(
+              leading:
+                  const Icon(Icons.camera_alt_rounded, color: Colors.pinkAccent),
+              title: const Text('Chụp ảnh bằng Camera'),
+              onTap: () => Navigator.pop(sheetCtx, 'camera'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded,
+                  color: Colors.lightBlueAccent),
+              title: const Text('Chọn ảnh từ Thư viện'),
+              onTap: () => Navigator.pop(sheetCtx, 'gallery'),
+            ),
+            if (demo != null)
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded,
+                    color: Colors.orangeAccent),
+                title: const Text('Tạo ảnh mô phỏng tức thì'),
+                subtitle: const Text(
+                  'Dùng khi máy ảo không có camera',
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
+                ),
+                onTap: () => Navigator.pop(sheetCtx, 'demo_snapshot'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+
     try {
-      final XFile? photo = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 85,
-        maxWidth: 1920,
-      );
+      String? savedPath;
+      if (choice == 'demo_snapshot') {
+        savedPath = await _createDemoSnapshotImage(pos, altitude, capturedAt);
+      } else {
+        final XFile? photo = await _picker.pickImage(
+          source: choice == 'camera'
+              ? ImageSource.camera
+              : ImageSource.gallery,
+          imageQuality: 85,
+          maxWidth: 1920,
+        );
+        if (photo == null || !mounted) return;
+        savedPath = photo.path;
+      }
 
-      if (photo == null || !mounted) return;
+      if (!mounted) return;
 
-      final savedPath = photo.path;
       final gpsPoint = GpsPoint(
         latitude: pos.latitude,
         longitude: pos.longitude,
@@ -1225,17 +1507,20 @@ class _NavigationPageState extends State<NavigationPage>
       if (tripId == null) {
         final photoTrip = await sl<TripLocalDatasource>().createTrip(
           name:
-              'Kỷ niệm ${DateTime.now().toLocal().toString().substring(0, 10)}',
-          notes: 'Chuyến chứa ảnh kỷ niệm được tạo tự động',
+              'Kỷ niệm ${capturedAt.toLocal().toString().substring(0, 10)}',
+          notes: demo != null
+              ? 'Mô phỏng · ảnh kỷ niệm'
+              : 'Chuyến chứa ảnh kỷ niệm được tạo tự động',
         );
         tripId = photoTrip.id;
         await sl<TripLocalDatasource>().endTrip(tripId);
         _standaloneId = tripId;
       }
+      final localTime = capturedAt.toLocal();
       final wp = await sl<NavigationLocalDatasource>().addWaypoint(
         tripId: tripId,
         name:
-            'Ảnh kỷ niệm ${DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')}',
+            'Ảnh kỷ niệm ${localTime.hour}:${localTime.minute.toString().padLeft(2, '0')}',
         position: gpsPoint,
         category: 'memory',
         photoPath: savedPath,
@@ -1565,6 +1850,11 @@ class _NavigationPageState extends State<NavigationPage>
     final isCompassCompact = _compassCompactOverride ?? true;
     final hasActiveNavHud = _isTracking && (gpxPoints.length >= 2 || hasRoute);
     final navGuidance = _nearestRouteGuidance();
+    final isPreEntryFar = _offRouteMonitor.isOffRoute &&
+        !_recorder.hasJoinedRoute &&
+        navGuidance != null &&
+        navGuidance.meters > 500;
+    final preloadProgress = OfflineTileStore.daNangPreloadProgress.value;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -1615,27 +1905,56 @@ class _NavigationPageState extends State<NavigationPage>
               onLongPress: (tapPos, latLng) => _addWaypointAt(latLng),
             ),
             children: [
-              if (_mapsReady && (!_isOfflineMap || _offlinePack != null))
+              // Always keep a preloaded Da Nang terrain fallback underneath online tiles
+              // so Da Nang never goes blank when internet drops.
+              if (!_isOfflineMap &&
+                  _daNangTerrain != null &&
+                  _offlineTileRoot != null)
                 TileLayer(
-                  key: ValueKey(_isOfflineMap ? _offlinePackId : 'online'),
-                  urlTemplate: _isOfflineMap
-                      ? '$_offlineTileRoot/$_offlinePackId/{z}/{x}/{y}.png'
-                      : OfflineTileStore.tileServerTemplate,
-                  tileProvider: _isOfflineMap ? _terrain! : InteractiveTiles(),
+                  key: const ValueKey('danang_fallback'),
+                  urlTemplate: '$_offlineTileRoot/da_nang/{z}/{x}/{y}.png',
+                  tileProvider: _daNangTerrain!,
                   userAgentPackageName: 'com.example.trekguard_ai',
-                  minNativeZoom: _isOfflineMap ? 10 : 0,
-                  maxNativeZoom: _isOfflineMap ? 14 : 19,
+                  minNativeZoom: 10,
+                  maxNativeZoom: 14,
                   panBuffer: 0,
                 ),
-              if (_isOfflineMap)
-                FutureBuilder<List<Widget>>(
+              // Online OSM tiles (only after checking offline preference so
+              // offline mode never sends unwanted network requests)
+              if (_mapsReady && !_isOfflineMap)
+                TileLayer(
+                  key: const ValueKey('online'),
+                  urlTemplate: OfflineTileStore.tileServerTemplate,
+                  tileProvider: InteractiveTiles(),
+                  userAgentPackageName: 'com.example.trekguard_ai',
+                  minNativeZoom: 0,
+                  maxNativeZoom: 19,
+                  panBuffer: 0,
+                ),
+              // Active offline terrain pack
+              if (_isOfflineMap && _offlinePack != null && _terrain != null)
+                TileLayer(
+                  key: ValueKey(_offlinePackId),
+                  urlTemplate: '$_offlineTileRoot/$_offlinePackId/{z}/{x}/{y}.png',
+                  tileProvider: _terrain!,
+                  userAgentPackageName: 'com.example.trekguard_ai',
+                  minNativeZoom: 10,
+                  maxNativeZoom: 14,
+                  panBuffer: 0,
+                ),
+              if (_isOfflineMap && _offlinePack != null)
+                FutureBuilder(
                     future: _roads,
                     builder: (ctx, snapshot) {
                       final layers = snapshot.data;
                       if (layers == null) return const SizedBox.shrink();
+                      final zoom = MapCamera.of(ctx).zoom;
                       return Stack(fit: StackFit.expand, children: [
-                        layers.first,
-                        if (MapCamera.of(ctx).zoom >= 14) layers.last
+                        layers.waterways,
+                        if (zoom >= 11.5) layers.localRoads,
+                        layers.majorRoads,
+                        if (zoom >= 11.0) layers.majorLabels,
+                        if (zoom >= 13.5) layers.labels,
                       ]);
                     }),
               // 1. Tuyến trekking có sẵn (mỏng & mờ, 3 px)
@@ -1879,15 +2198,17 @@ class _NavigationPageState extends State<NavigationPage>
                       border:
                           Border.all(color: Colors.amberAccent.withAlpha(160)),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.layers_clear_rounded,
+                        const Icon(Icons.layers_clear_rounded,
                             color: Colors.amberAccent, size: 18),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Vùng này chưa tải nền offline. Chạm để chuyển về bản đồ Online.',
-                            style: TextStyle(
+                            _offlinePack == null && preloadProgress != null
+                                ? 'Đang tải sẵn nền Đà Nẵng (${(preloadProgress * 100).floor()}%)… Đang hiển thị bản đồ đệm.'
+                                : 'Vùng này chưa tải nền offline. Chạm để chuyển về bản đồ Online.',
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600),
@@ -2228,7 +2549,9 @@ class _NavigationPageState extends State<NavigationPage>
                                                 _offRouteMonitor.isOffRoute
                                                     ? navGuidance == null
                                                         ? 'LỆCH TUYẾN · Chờ GPS'
-                                                        : 'LỆCH TUYẾN (${navGuidance.meters.round()} m)'
+                                                        : isPreEntryFar
+                                                            ? 'CHƯA VÀO TUYẾN (cách ${(navGuidance.meters / 1000).toStringAsFixed(1)} km)'
+                                                            : 'LỆCH TUYẾN (${navGuidance.meters.round()} m)'
                                                     : _isReturningAlongTrack
                                                         ? 'Quay về điểm đầu'
                                                         : 'Hướng tham khảo: ${_nextRouteDirection()} · ${_distanceToNextPointMeters().round()} m',
@@ -2261,8 +2584,10 @@ class _NavigationPageState extends State<NavigationPage>
                                             navGuidance != null) ...[
                                           const SizedBox(height: 3),
                                           Text(
-                                            'Quay hướng ${navGuidance.direction} · '
-                                            '${navGuidance.meters.round()} m để về tuyến',
+                                            isPreEntryFar
+                                                ? 'Đi hướng ${navGuidance.direction} để tới điểm gần nhất trên tuyến'
+                                                : 'Quay hướng ${navGuidance.direction} · '
+                                                    '${navGuidance.meters.round()} m để về tuyến',
                                             style: const TextStyle(
                                               color: Colors.amberAccent,
                                               fontSize: 11,

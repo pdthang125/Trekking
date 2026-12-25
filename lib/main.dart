@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'features/navigation/data/datasources/offline_tile_store.dart';
 import 'features/navigation/data/demo_session.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,6 +37,10 @@ Future<void> main() async {
     await di.init();
     // Khởi động lắng nghe kết nối mạng để tự động đồng bộ ngầm
     if (syncAvailable) di.sl<SyncService>().startListening();
+    // Tải sẵn gói bản đồ Đà Nẵng ngay khi mở app để không bao giờ mất nền bản đồ
+    if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+      unawaited(OfflineTileStore.ensureDaNangPreloaded());
+    }
   } catch (e) {
     debugPrint('ℹ️ DI Init status: $e');
   }

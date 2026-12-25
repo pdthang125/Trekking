@@ -15,18 +15,28 @@ class TripRemoteDatasource {
 
   /// Tải chuyến đi lên Supabase
   Future<void> uploadTrip(TripEntity trip) async {
+    final payload = <String, dynamic>{
+      'id': trip.id,
+      'user_id': _client.auth.currentUser?.id,
+      'name': trip.name,
+      'notes': trip.notes,
+      'started_at': trip.startedAt?.toIso8601String(),
+      'ended_at': trip.endedAt?.toIso8601String(),
+      'total_distance_km': trip.totalDistanceKm,
+      'elapsed_seconds': trip.elapsedSeconds,
+      'max_altitude': trip.maxAltitude,
+    };
     try {
-      await _client.from('trips').upsert({
-        'id': trip.id,
-        'user_id': _client.auth.currentUser?.id,
-        'name': trip.name,
-        'notes': trip.notes,
-        'started_at': trip.startedAt?.toIso8601String(),
-        'ended_at': trip.endedAt?.toIso8601String(),
-        'total_distance_km': trip.totalDistanceKm,
-        'elapsed_seconds': trip.elapsedSeconds,
-        'max_altitude': trip.maxAltitude,
-      });
+      try {
+        await _client.from('trips').upsert(payload);
+      } on PostgrestException catch (e) {
+        if (e.code == 'PGRST204' && e.message.contains('elapsed_seconds')) {
+          payload.remove('elapsed_seconds');
+          await _client.from('trips').upsert(payload);
+        } else {
+          rethrow;
+        }
+      }
       _logger.i('[$_tag] ✅ Trip uploaded: ${trip.name}');
     } catch (e) {
       _logger.e('[$_tag] ❌ Upload trip failed: $e');

@@ -8,6 +8,7 @@
 .pub-cache/
 .pub/
 build/
+pubspec_overrides.yaml
 *.g.dart
 !lib/core/database/app_database.g.dart
 *.freezed.dart
@@ -15,6 +16,7 @@ build/
 
 # ─── Secrets & Environment ───────────────────────────────────
 .env
+.env.json
 *.keystore
 *.jks
 *.p12
@@ -75,3 +77,6 @@ deploy/maps/data/
 # ─── OS ──────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+~$*.docx
+~$*.doc
+~$*.xlsx

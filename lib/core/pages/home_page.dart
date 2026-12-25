@@ -192,8 +192,8 @@ class _Dashboard extends State<HomeDashboardPage> {
                                     Theme.of(context).textTheme.headlineSmall),
                             const SizedBox(height: 12),
                             Text(old == null
-                                ? 'GPS giả lập • Không cần di chuyển. Chuyến và ảnh mô phỏng chỉ lưu trong phiên.'
-                                : 'Chuyến và ảnh của phiên hiện tại sẽ bị xóa. Hãy xuất GPX trước nếu cần.'),
+                                ? 'GPS giả lập • Không cần di chuyển. Bạn có thể chụp ảnh và chọn lưu chuyến mô phỏng vào Lộ Trình khi kết thúc.'
+                                : 'Dữ liệu tạm chưa lưu của phiên hiện tại sẽ bị xóa (các chuyến bạn đã bấm Lưu vào Lộ Trình vẫn được giữ).'),
                             if (!exit) ...[
                               for (final t in TrailCatalog.daNangCentralTrails)
                                 ListTile(

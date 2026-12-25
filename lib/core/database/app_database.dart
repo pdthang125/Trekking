@@ -136,6 +136,31 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 3;
 
+  Future<Set<String>> _columnNames(String tableName) async {
+    final rows = await customSelect('PRAGMA table_info("$tableName")').get();
+    return {for (final row in rows) row.read<String>('name')};
+  }
+
+  Future<void> _addColumnIfMissing<T extends Table, D>(
+    Migrator m,
+    TableInfo<T, D> table,
+    GeneratedColumn column,
+  ) async {
+    final cols = await _columnNames(table.actualTableName);
+    if (!cols.contains(column.$name)) {
+      await m.addColumn(table, column);
+    }
+  }
+
+  Future<void> _ensureV3Columns(Migrator m) async {
+    await _addColumnIfMissing(m, trackPoints, trackPoints.segmentIndex);
+    await _addColumnIfMissing(m, trips, trips.elapsedSeconds);
+    await _addColumnIfMissing(m, waypoints, waypoints.capturedAt);
+    await _addColumnIfMissing(m, waypoints, waypoints.distanceKmAtCapture);
+    await _addColumnIfMissing(m, waypoints, waypoints.elapsedSecondsAtCapture);
+    await _addColumnIfMissing(m, waypoints, waypoints.speedMpsAtCapture);
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
@@ -151,17 +176,15 @@ class AppDatabase extends _$AppDatabase {
             await m.createAll();
           } else if (from < 3) {
             // v2 -> v3: persist track segment boundaries, active elapsed time,
-            // and photo capture metadata so trip details survive app restarts.
-            await m.addColumn(trackPoints, trackPoints.segmentIndex);
-            await m.addColumn(trips, trips.elapsedSeconds);
-            await m.addColumn(waypoints, waypoints.capturedAt);
-            await m.addColumn(waypoints, waypoints.distanceKmAtCapture);
-            await m.addColumn(waypoints, waypoints.elapsedSecondsAtCapture);
-            await m.addColumn(waypoints, waypoints.speedMpsAtCapture);
+            // and photo capture metadata idempotently so half-upgraded DBs never crash.
+            await _ensureV3Columns(m);
           }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          if (details.versionNow >= 3) {
+            await _ensureV3Columns(createMigrator());
+          }
         },
       );
 

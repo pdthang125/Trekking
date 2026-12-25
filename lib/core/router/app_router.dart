@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/first_aid/presentation/bloc/first_aid_bloc.dart';
 import '../../features/first_aid/presentation/pages/first_aid_page.dart';
+import '../../features/navigation/data/demo_session.dart';
 import '../../features/navigation/data/datasources/offline_tile_store.dart';
 import '../../features/navigation/presentation/pages/navigation_page.dart';
 import '../../features/navigation/presentation/pages/offline_map_manager_page.dart';
@@ -64,13 +65,17 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.navigation,
             name: 'navigation',
-            builder: (context, state) =>
-                NavigationPage(action: state.uri.queryParameters['action']),
+            builder: (context, state) => NavigationPage(
+              key: ValueKey(DemoSession.current.value),
+              action: state.uri.queryParameters['action'],
+            ),
           ),
           GoRoute(
             path: AppRoutes.trail,
             name: 'trail',
-            builder: (context, state) => const TrailPage(),
+            builder: (context, state) => TrailPage(
+              key: ValueKey(DemoSession.current.value),
+            ),
             routes: [
               GoRoute(
                 path: ':tripId',

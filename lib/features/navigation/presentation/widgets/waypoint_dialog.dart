@@ -91,16 +91,20 @@ class _WaypointDialogState extends State<WaypointDialog> {
     super.dispose();
   }
 
-  Future<void> _pickPhoto() async {
+  Future<void> _pickPhoto(ImageSource source) async {
     setState(() => _isSavingPhoto = true);
     try {
-      final file = await ImagePicker().pickImage(
-          source: ImageSource.camera, imageQuality: 85, maxWidth: 1920);
+      final file = await ImagePicker()
+          .pickImage(source: source, imageQuality: 85, maxWidth: 1920);
       if (mounted && file != null) setState(() => _pickedPhoto = file);
     } catch (_) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Không mở được máy ảnh. Kiểm tra quyền camera.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(source == ImageSource.camera
+              ? 'Không mở được máy ảnh. Kiểm tra quyền camera.'
+              : 'Không mở được thư viện ảnh.'),
+        ));
+      }
     } finally {
       if (mounted) setState(() => _isSavingPhoto = false);
     }
@@ -289,24 +293,48 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 ],
               ),
             ] else
-              OutlinedButton.icon(
-                onPressed: _isSavingPhoto ? null : _pickPhoto,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.pinkAccent,
-                  side: const BorderSide(color: Colors.pinkAccent),
-                  minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: _isSavingPhoto
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                            color: Colors.pinkAccent, strokeWidth: 2))
-                    : const Icon(Icons.camera_alt_rounded, size: 20),
-                label: Text(
-                    _isSavingPhoto ? 'Đang lưu ảnh...' : '📷 Chụp ảnh kỷ niệm'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _isSavingPhoto
+                          ? null
+                          : () => _pickPhoto(ImageSource.camera),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.pinkAccent,
+                        side: const BorderSide(color: Colors.pinkAccent),
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: _isSavingPhoto
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  color: Colors.pinkAccent, strokeWidth: 2))
+                          : const Icon(Icons.camera_alt_rounded, size: 18),
+                      label: Text(_isSavingPhoto ? 'Đang mở...' : 'Chụp ảnh'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _isSavingPhoto
+                          ? null
+                          : () => _pickPhoto(ImageSource.gallery),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.lightBlueAccent,
+                        side: const BorderSide(color: Colors.lightBlueAccent),
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.photo_library_rounded, size: 18),
+                      label: const Text('Thư viện'),
+                    ),
+                  ),
+                ],
               ),
             const SizedBox(height: 14),
 

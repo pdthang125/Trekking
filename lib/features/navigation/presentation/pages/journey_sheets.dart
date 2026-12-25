@@ -40,6 +40,15 @@ extension _JourneySheets on _NavigationPageState {
                   _position != null &&
                   pack.covers([_currentPosition])
               : pack != null && routeCovered;
+          final startMatch = route != null &&
+                  _position != null &&
+                  (_recorder.coordinates?.length ?? 0) >= 2
+              ? OffRouteMonitor.nearest(
+                  _currentPosition,
+                  _recorder.coordinates!,
+                  breaks: route.breaks,
+                )
+              : null;
           return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -52,6 +61,31 @@ extension _JourneySheets on _NavigationPageState {
                     subtitle: Text(route == null
                         ? 'Ghi track không cần GPX'
                         : '${_recorder.routeKm.toStringAsFixed(2)} km • Có cảnh báo lệch tuyến')),
+                if (startMatch != null && startMatch.meters > 100 && demo == null)
+                  Card(
+                    color: Colors.amber.withAlpha(28),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      leading: const Icon(Icons.warning_amber_rounded,
+                          color: Colors.amberAccent),
+                      title: Text(
+                        'Bạn đang cách tuyến ${(startMatch.meters / 1000).toStringAsFixed(1)} km',
+                        style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Bắt đầu từ xa sẽ hiển thị trạng thái Chưa vào tuyến. Dùng Trung tâm mô phỏng để chạy thử ngay.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      trailing: TextButton(
+                        onPressed: () => Navigator.pop(ctx, 'demo'),
+                        child: const Text('Mở mô phỏng'),
+                      ),
+                    ),
+                  ),
                 if (demo == null)
                   Wrap(spacing: 8, children: [
                     if (route != null)
@@ -113,6 +147,7 @@ extension _JourneySheets on _NavigationPageState {
     if (choice == 'start') await _toggleTracking();
     if (choice == 'library') await _library();
     if (choice == 'aid') context.go('/first-aid');
+    if (choice == 'demo') context.go('/home');
     if (choice == 'maps' || choice == 'free' || choice == 'enable') {
       if (choice == 'enable') {
         await _toggleOfflineMap();

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
@@ -15,12 +16,21 @@ import 'datasources/trip_local_datasource.dart';
 import 'track_recorder.dart';
 
 class DemoSession extends DeviceGps {
-  DemoSession._(this.trail, this.route, this.speed, this.folder);
+  DemoSession._(
+    this.trail,
+    this.route,
+    this.speed,
+    this.folder,
+    this._realTrips,
+    this._realStore,
+  );
   static final current = ValueNotifier<DemoSession?>(null);
   static const speeds = [1, 5, 10, 30, 60];
   final TrekkingTrail trail;
   final GpxRoute route;
   final Directory folder;
+  final TripLocalDatasource _realTrips;
+  final NavigationLocalDatasource _realStore;
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   late final TrackRecorder recorder;
   int speed;
@@ -48,9 +58,19 @@ class DemoSession extends DeviceGps {
         await sl<TripLocalDatasource>().getActiveTrip() != null) {
       throw StateError('Hãy kết thúc chuyến hiện tại trước.');
     }
+    final realTrips = sl<TripLocalDatasource>();
+    final realStore = sl<NavigationLocalDatasource>();
     final route = await trail.loadGpxRoute();
-    final demo = DemoSession._(trail, route, speed,
-        await (await getTemporaryDirectory()).createTemp('trek_demo_'));
+    // Simulation intentionally keeps a separate in-memory AppDatabase.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final demo = DemoSession._(
+      trail,
+      route,
+      speed,
+      await (await getTemporaryDirectory()).createTemp('trek_demo_'),
+      realTrips,
+      realStore,
+    );
     final store = NavigationLocalDatasourceImpl.demo(demo.db, demo.folder);
     final trips = TripLocalDatasource(demo.db);
     demo.recorder = TrackRecorder(trips, store,
@@ -64,6 +84,70 @@ class DemoSession extends DeviceGps {
           scope.registerSingleton<TrackRecorder>(demo.recorder);
         });
     current.value = demo;
+  }
+
+  /// Copy a finished simulated trip (track points, waypoints, and photos)
+  /// into the real persistent database using the same trip ID so both
+  /// simulation scope and real archive resolve the trip cleanly.
+  Future<String> persistTripToRealArchive(String demoTripId) async {
+    final demoTrips = TripLocalDatasource(db);
+    final demoStore = NavigationLocalDatasourceImpl.demo(db, folder);
+    final trip = await demoTrips.getTripById(demoTripId);
+    if (trip == null) {
+      throw StateError('Không tìm thấy chuyến mô phỏng để lưu.');
+    }
+    final points = await demoStore.getTrackPoints(demoTripId);
+    final waypoints = await demoStore.getWaypoints(demoTripId);
+    final notes = trip.notes?.trim().isNotEmpty == true
+        ? trip.notes!
+        : 'Mô phỏng · ${trail.name}';
+
+    final existingPoints = await _realStore.getTrackPoints(trip.id);
+    final now = DateTime.now();
+    await _realTrips.db.transaction(() async {
+      await _realTrips.db.into(_realTrips.db.trips).insertOnConflictUpdate(
+            TripsCompanion(
+              id: Value(trip.id),
+              name: Value(trip.name),
+              notes: Value(notes),
+              startedAt: Value(trip.startedAt ?? now),
+              endedAt: Value(trip.endedAt ?? now),
+              totalDistanceKm: Value(trip.totalDistanceKm),
+              elapsedSeconds: Value(trip.elapsedSeconds),
+              maxAltitude: Value(trip.maxAltitude),
+              createdAt: Value(trip.startedAt ?? now),
+              updatedAt: Value(now),
+              synced: const Value(false),
+            ),
+          );
+      if (existingPoints.isEmpty) {
+        for (final point in points) {
+          await _realStore.saveTrackPoint(tripId: trip.id, point: point);
+        }
+      }
+    });
+
+    if (existingPoints.isEmpty) {
+      for (final wp in waypoints) {
+        String? photoPath;
+        if (wp.photoPath != null && await File(wp.photoPath!).exists()) {
+          photoPath = wp.photoPath;
+        }
+        await _realStore.addWaypoint(
+          tripId: trip.id,
+          name: wp.name,
+          position: wp.position,
+          note: wp.note,
+          category: wp.category,
+          photoPath: photoPath,
+          capturedAt: wp.capturedAt,
+          distanceKmAtCapture: wp.distanceKmAtCapture,
+          elapsedSecondsAtCapture: wp.elapsedSecondsAtCapture,
+          speedMpsAtCapture: wp.speedMpsAtCapture,
+        );
+      }
+    }
+    return trip.id;
   }
 
   Future<void> close() async {

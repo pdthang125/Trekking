@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/first_aid/data/datasources/first_aid_local_datasource.dart';
 import '../../features/navigation/data/datasources/navigation_local_datasource.dart';
@@ -50,6 +51,14 @@ class SyncService {
     });
   }
 
+  bool get _hasAuthenticatedUser {
+    try {
+      return Supabase.instance.client.auth.currentUser != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Đồng bộ toàn bộ dữ liệu offline → cloud
   Future<SyncResult> syncAll() async {
     if (_isSyncing) {
@@ -71,28 +80,35 @@ class SyncService {
     final errors = <String>[];
 
     try {
-      // ── 1. SOS Events (Ưu tiên cao nhất) ───────────────────
-      try {
-        final count = await _syncSosEvents();
-        syncedItems += count;
-        if (count > 0) {
-          _logger.i('[$_tag] ✅ SOS Events: $count mục đã đồng bộ');
+      final signedIn = _hasAuthenticatedUser;
+      if (!signedIn) {
+        _logger.i(
+          '[$_tag] ℹ️ Chưa đăng nhập Supabase — giữ dữ liệu cục bộ, bỏ qua đồng bộ cloud.',
+        );
+      } else {
+        // ── 1. SOS Events (Ưu tiên cao nhất) ───────────────────
+        try {
+          final count = await _syncSosEvents();
+          syncedItems += count;
+          if (count > 0) {
+            _logger.i('[$_tag] ✅ SOS Events: $count mục đã đồng bộ');
+          }
+        } catch (e) {
+          errors.add('SOS: $e');
+          _logger.e('[$_tag] ❌ SOS sync failed: $e');
         }
-      } catch (e) {
-        errors.add('SOS: $e');
-        _logger.e('[$_tag] ❌ SOS sync failed: $e');
-      }
 
-      // ── 2. Trips ────────────────────────────────────────────
-      try {
-        final count = await _syncTrips();
-        syncedItems += count;
-        if (count > 0) {
-          _logger.i('[$_tag] ✅ Trips: $count mục đã đồng bộ');
+        // ── 2. Trips ────────────────────────────────────────────
+        try {
+          final count = await _syncTrips();
+          syncedItems += count;
+          if (count > 0) {
+            _logger.i('[$_tag] ✅ Trips: $count mục đã đồng bộ');
+          }
+        } catch (e) {
+          errors.add('Trips: $e');
+          _logger.e('[$_tag] ❌ Trip sync failed: $e');
         }
-      } catch (e) {
-        errors.add('Trips: $e');
-        _logger.e('[$_tag] ❌ Trip sync failed: $e');
       }
 
       try {
@@ -104,6 +120,13 @@ class SyncService {
       } catch (e) {
         errors.add('First Aid: $e');
         _logger.e('[$_tag] ❌ First Aid seed failed: $e');
+      }
+
+      if (!signedIn && errors.isEmpty) {
+        return const SyncResult(
+          success: true,
+          message: 'Giữ dữ liệu cục bộ (chưa đăng nhập cloud)',
+        );
       }
 
       final message = errors.isEmpty

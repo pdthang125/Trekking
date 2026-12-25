@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -23,16 +26,34 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
   String? _downloading;
   CancelToken? _cancel;
   double _progress = 0;
+  int _doneTiles = 0;
+  int _totalTiles = 0;
+  double? _lastPreload;
   bool _busy = true;
 
   @override
   void initState() {
     super.initState();
+    _lastPreload = OfflineTileStore.daNangPreloadProgress.value;
+    OfflineTileStore.daNangPreloadProgress.addListener(_onPreloadChanged);
     _refresh();
+  }
+
+  void _onPreloadChanged() {
+    if (!mounted) return;
+    final next = OfflineTileStore.daNangPreloadProgress.value;
+    final finished = _lastPreload != null && next == null;
+    _lastPreload = next;
+    if (finished) {
+      unawaited(_refresh());
+    } else {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    OfflineTileStore.daNangPreloadProgress.removeListener(_onPreloadChanged);
     _cancel?.cancel();
     _store.dispose();
     super.dispose();
@@ -83,18 +104,50 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
       _cancel = token;
       _downloading = pack.id;
       _progress = 0;
+      _doneTiles = 0;
+      _totalTiles = pack.tileCount;
     });
     try {
+      if (pack.id == 'da_nang') {
+        await OfflineTileStore.cancelDaNangPreload();
+      }
       await _store.downloadPack(pack, cancelToken: token,
           onProgress: (done, total) {
-        if (mounted) setState(() => _progress = done / total);
+        if (mounted) {
+          setState(() {
+            _doneTiles = done;
+            _totalTiles = total;
+            _progress = total > 0 ? done / total : 0;
+          });
+        }
       });
       await _select(pack.id);
       _message('Đã bật bản đồ địa hình · ${pack.name}');
-    } catch (e) {
-      if (!token.isCancelled)
+    } on DioException catch (e) {
+      if (!token.isCancelled) {
+        if (e.type == DioExceptionType.connectionError ||
+            e.error is SocketException) {
+          _message(
+              'Không có kết nối mạng. Kiểm tra Wi-Fi/4G rồi nhấn Tiếp tục.');
+        } else if (e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout) {
+          _message(
+              'Kết nối máy chủ bản đồ bị quá thời gian. Nhấn Tiếp tục để tải phần còn lại.');
+        } else {
+          _message(
+              'Chưa tải đủ bản đồ. Kiểm tra mạng và bộ nhớ rồi nhấn Tiếp tục.');
+        }
+      }
+    } on FileSystemException {
+      if (!token.isCancelled) {
+        _message(
+            'Không thể ghi dữ liệu bản đồ. Kiểm tra dung lượng bộ nhớ máy.');
+      }
+    } catch (_) {
+      if (!token.isCancelled) {
         _message(
             'Chưa tải đủ bản đồ. Kiểm tra mạng và bộ nhớ rồi nhấn Tiếp tục.');
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -171,6 +224,9 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
     final installed = _ready.contains(id);
     final active = installed && id == _selected;
     final loading = id == _downloading;
+    final preload = id == 'da_nang' && !installed && _downloading == null
+        ? OfflineTileStore.daNangPreloadProgress.value
+        : null;
     return Card(
         child: Padding(
             padding: const EdgeInsets.all(16),
@@ -188,7 +244,15 @@ class _OfflineMapManagerPageState extends State<OfflineMapManagerPage> {
                   LinearProgressIndicator(value: _progress),
                   TextButton(
                       onPressed: () => _cancel?.cancel(),
-                      child: Text('Dừng tải · ${(_progress * 100).floor()}%')),
+                      child: Text(
+                          'Dừng tải · $_doneTiles/$_totalTiles tile (${(_progress * 100).floor()}%)')),
+                ] else if (preload != null) ...[
+                  const SizedBox(height: 12),
+                  LinearProgressIndicator(value: preload),
+                  const SizedBox(height: 4),
+                  Text(
+                      'Đang tải sẵn Đà Nẵng · ${(preload * 100).floor()}%',
+                      style: const TextStyle(color: Colors.white70)),
                 ] else
                   Row(children: [
                     Expanded(

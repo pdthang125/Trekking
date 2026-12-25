@@ -103,6 +103,7 @@ class TrackRecorder extends ChangeNotifier {
   final DateTime Function() _now;
   final Future<void> Function() _alert;
   final monitor = OffRouteMonitor();
+  bool hasJoinedRoute = false;
   final points = <LatLng>[];
   final segments = <List<LatLng>>[];
   final _watch = Stopwatch();
@@ -362,7 +363,14 @@ class TrackRecorder extends ChangeNotifier {
         position: location,
         accuracyMeters: horizontalAccuracy,
         isTracking: true);
-    if (transition == OffRouteTransition.wentOffRoute) {
+    if (monitor.match != null &&
+        monitor.match!.meters <=
+            OffRouteMonitor.offRouteThresholdMeters + horizontalAccuracy) {
+      hasJoinedRoute = true;
+    }
+    if (transition == OffRouteTransition.wentOffRoute &&
+        (hasJoinedRoute ||
+            (monitor.match != null && monitor.match!.meters <= 500))) {
       deviations++;
       unawaited(_alert().catchError((Object e) => debugPrint('GPS alert: $e')));
     }
@@ -392,6 +400,7 @@ class TrackRecorder extends ChangeNotifier {
                   : _distance(path[i - 1], path[i]) / 1000));
     }
     monitor.reset();
+    hasJoinedRoute = false;
     _resetProgress();
     if (_lastSaved != null && path.length >= 2) {
       _updateProgress(
@@ -468,6 +477,7 @@ class TrackRecorder extends ChangeNotifier {
     distanceKm = 0;
     _lastSaved = null;
     deviations = 0;
+    hasJoinedRoute = false;
     _tripNotes = null;
     _maxAltitude = null;
     _previous = Duration.zero;
@@ -499,6 +509,7 @@ class TrackRecorder extends ChangeNotifier {
         });
         if (!resume) {
           deviations = 0;
+          hasJoinedRoute = false;
           _tripNotes = simulatedTime == null ? "Track GPS thực" : "Mô phỏng";
           points.clear();
           segments.clear();

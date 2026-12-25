@@ -11,9 +11,11 @@ class NearbyTrailsSheet extends StatefulWidget {
     required this.userPosition,
     required this.downloadedPackIds,
     required this.onSelectTrail,
+    this.fallbackPosition,
   });
 
   final LatLng? userPosition;
+  final LatLng? fallbackPosition;
   final Set<String> downloadedPackIds;
   final ValueChanged<TrekkingTrail> onSelectTrail;
 
@@ -25,20 +27,25 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
   TrailDifficulty? _selectedDifficulty;
   double? _maxDistanceToTrailheadKm;
 
+  LatLng? get _effectivePosition =>
+      widget.userPosition ?? widget.fallbackPosition;
+  bool get _usingFallback =>
+      widget.userPosition == null && widget.fallbackPosition != null;
+
   List<({TrekkingTrail trail, double distKm})> get _filteredTrails {
+    final pos = _effectivePosition;
     final items = TrailCatalog.daNangCentralTrails.map((trail) {
       return (
         trail: trail,
-        distKm: widget.userPosition == null
-            ? double.infinity
-            : trail.distanceFromUserKm(widget.userPosition!)
+        distKm:
+            pos == null ? double.infinity : trail.distanceFromUserKm(pos)
       );
     }).where((item) {
       if (_selectedDifficulty != null &&
           item.trail.difficulty != _selectedDifficulty) {
         return false;
       }
-      if (widget.userPosition != null &&
+      if (pos != null &&
           _maxDistanceToTrailheadKm != null &&
           item.distKm > _maxDistanceToTrailheadKm!) {
         return false;
@@ -99,6 +106,27 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
                 ],
               ),
             ),
+            if (_usingFallback)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded,
+                        size: 14, color: Colors.amberAccent),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Chưa có GPS · ước tính khoảng cách từ VKU Đà Nẵng',
+                        style: TextStyle(
+                          color: Colors.amberAccent,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -135,16 +163,38 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
                           _maxDistanceToTrailheadKm == 20 ? null : 20,
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: '≤ 30 km',
+                    selected: _maxDistanceToTrailheadKm == 30,
+                    onTap: () => setState(
+                      () => _maxDistanceToTrailheadKm =
+                          _maxDistanceToTrailheadKm == 30 ? null : 30,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 10),
             Expanded(
               child: items.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Không có tuyến phù hợp với bộ lọc.',
-                        style: TextStyle(color: AppTheme.textSecondary),
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Không có tuyến phù hợp với bộ lọc.',
+                            style: TextStyle(color: AppTheme.textSecondary),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _selectedDifficulty = null;
+                              _maxDistanceToTrailheadKm = null;
+                            }),
+                            child: const Text('Xóa bộ lọc'),
+                          ),
+                        ],
                       ),
                     )
                   : ListView.separated(
@@ -160,6 +210,7 @@ class _NearbyTrailsSheetState extends State<NearbyTrailsSheet> {
                         return _TrailCard(
                           trail: trail,
                           distanceToStartKm: item.distKm,
+                          isEstimatedDistance: _usingFallback,
                           isOfflineReady: isOfflineReady,
                           onTap: () => widget.onSelectTrail(trail),
                         );
@@ -205,12 +256,14 @@ class _TrailCard extends StatelessWidget {
   const _TrailCard({
     required this.trail,
     required this.distanceToStartKm,
+    required this.isEstimatedDistance,
     required this.isOfflineReady,
     required this.onTap,
   });
 
   final TrekkingTrail trail;
   final double distanceToStartKm;
+  final bool isEstimatedDistance;
   final bool isOfflineReady;
   final VoidCallback onTap;
 
@@ -274,7 +327,9 @@ class _TrailCard extends StatelessWidget {
                     child: Text(
                       distanceToStartKm.isInfinite
                           ? 'Chưa có GPS'
-                          : 'Cách ${distanceToStartKm.toStringAsFixed(1)} km',
+                          : isEstimatedDistance
+                              ? '~${distanceToStartKm.toStringAsFixed(1)} km'
+                              : 'Cách ${distanceToStartKm.toStringAsFixed(1)} km',
                       style: const TextStyle(
                         color: Colors.lightBlueAccent,
                         fontSize: 11,

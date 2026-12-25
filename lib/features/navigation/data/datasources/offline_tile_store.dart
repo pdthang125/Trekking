@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -174,7 +175,7 @@ class OfflineTileStore {
     OfflineMapPack(
         id: 'da_nang',
         name: 'Đà Nẵng & Sơn Trà',
-        bounds: [108.00, 15.95, 108.32, 16.25]),
+        bounds: [108.00, 15.90, 108.32, 16.25]),
     OfflineMapPack(
         id: 'ba_na',
         name: 'Bà Nà – Núi Chúa',
@@ -232,8 +233,16 @@ class OfflineTileStore {
     return size;
   }
 
-  Future<bool> isPackAvailable(String id) async =>
-      File('${(await _dir(id)).path}/.complete').exists();
+  Future<bool> isPackAvailable(String id) async {
+    final marker = File('${(await _dir(id)).path}/.complete');
+    if (!await marker.exists()) return false;
+    final builtIn = packs.where((p) => p.id == id).firstOrNull;
+    if (builtIn != null) {
+      final recorded = int.tryParse((await marker.readAsString()).trim());
+      if (recorded != builtIn.tileCount) return false;
+    }
+    return true;
+  }
   Future<List<OfflineMapPack>> availablePacks() async => [
         for (final pack in await allPacks())
           if (await isPackAvailable(pack.id)) pack,
@@ -243,9 +252,105 @@ class OfflineTileStore {
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 
+  static final ValueNotifier<double?> daNangPreloadProgress =
+      ValueNotifier<double?>(null);
+  static CancelToken? _daNangPreloadToken;
+  static Future<void>? _daNangPreloadFuture;
+
+  static Future<void> cancelDaNangPreload() async {
+    final token = _daNangPreloadToken;
+    final future = _daNangPreloadFuture;
+    if (token != null && !token.isCancelled) {
+      token.cancel('Manual download requested');
+    }
+    if (future != null) {
+      try {
+        await future;
+      } catch (_) {
+        // Preload errors are expected when cancelled.
+      }
+    }
+    _daNangPreloadToken = null;
+    _daNangPreloadFuture = null;
+    daNangPreloadProgress.value = null;
+  }
+
+  static Future<void> ensureDaNangPreloaded() {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) {
+      return Future<void>.value();
+    }
+    if (_daNangPreloadFuture != null) return _daNangPreloadFuture!;
+    final token = CancelToken();
+    _daNangPreloadToken = token;
+    final future = () async {
+      final store = OfflineTileStore();
+      try {
+        final pack = packs.firstWhere((p) => p.id == 'da_nang');
+        if (await store.isPackAvailable(pack.id)) return;
+        daNangPreloadProgress.value = 0;
+        await store.downloadPack(
+          pack,
+          cancelToken: token,
+          onProgress: (done, total) {
+            if (!token.isCancelled && total > 0) {
+              daNangPreloadProgress.value = done / total;
+            }
+          },
+        );
+      } catch (e) {
+        if (!token.isCancelled) {
+          debugPrint('Preload Da Nang offline pack skipped: $e');
+        }
+      } finally {
+        store.dispose();
+        if (identical(_daNangPreloadToken, token)) {
+          _daNangPreloadToken = null;
+          _daNangPreloadFuture = null;
+          daNangPreloadProgress.value = null;
+        }
+      }
+    }();
+    _daNangPreloadFuture = future;
+    return future;
+  }
+
+  Future<Response<List<int>>> _fetchTileWithRetry(
+    String url,
+    CancelToken cancelToken,
+  ) async {
+    const delays = [Duration(milliseconds: 300), Duration(milliseconds: 800)];
+    for (var attempt = 0;; attempt++) {
+      try {
+        final response = await _dio.get<List<int>>(
+          url,
+          options: Options(responseType: ResponseType.bytes),
+          cancelToken: cancelToken,
+        );
+        final status = response.statusCode ?? 0;
+        final data = response.data;
+        if (status != 200 || data == null || data.isEmpty) {
+          throw FormatException('Tile không hợp lệ (HTTP $status).');
+        }
+        return response;
+      } on DioException catch (e) {
+        final code = e.response?.statusCode;
+        final transient = !cancelToken.isCancelled &&
+            e.type != DioExceptionType.cancel &&
+            (code == null || code >= 500 || code == 429);
+        if (!transient || attempt >= delays.length) rethrow;
+        await Future<void>.delayed(delays[attempt]);
+      }
+    }
+  }
+
   Future<void> downloadPack(OfflineMapPack pack,
       {required CancelToken cancelToken,
       required TileDownloadProgress onProgress}) async {
+    if (pack.id == 'da_nang' &&
+        _daNangPreloadToken != null &&
+        !identical(cancelToken, _daNangPreloadToken)) {
+      await cancelDaNangPreload();
+    }
     final tiles = pack.tiles.toList();
     if (tiles.isEmpty) throw const FormatException('Vùng trống');
     final dir = await _dir(pack.id);
@@ -268,16 +373,24 @@ class OfflineTileStore {
               .replaceAll('{z}', '${t.z}')
               .replaceAll('{x}', '${t.x}')
               .replaceAll('{y}', '${t.y}');
-          final response = await _dio.get<List<int>>(url,
-              options: Options(responseType: ResponseType.bytes),
-              cancelToken: cancelToken);
+          final response = await _fetchTileWithRetry(url, cancelToken);
           check();
           final png =
               await terrainPng(Uint8List.fromList(response.data!), t.z, t.y);
           await file.parent.create(recursive: true);
           final tmp =
-              await File('${file.path}.part').writeAsBytes(png, flush: true);
-          await tmp.rename(file.path);
+              File('${file.path}.${identityHashCode(cancelToken)}.part');
+          try {
+            await tmp.writeAsBytes(png, flush: true);
+            await tmp.rename(file.path);
+          } catch (_) {
+            if (await tmp.exists()) {
+              try {
+                await tmp.delete();
+              } catch (_) {}
+            }
+            rethrow;
+          }
         }
         check();
         onProgress(++done, tiles.length);
